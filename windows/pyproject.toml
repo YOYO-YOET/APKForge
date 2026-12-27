@@ -1,0 +1,11 @@
+[project]
+name = "apk-forge-local"
+version = "0.7.0"
+description = "Local-first Android Gradle APK builder"
+requires-python = ">=3.11"
+dependencies = []
+license = "MIT"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 96

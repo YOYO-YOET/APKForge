@@ -1,0 +1,58 @@
+PASS https allowlist
+PASS 206 resume
+PASS 200 restarts
+PASS bad range
+PASS corrupt complete download
+PASS quarantine
+PASS path escape
+PASS reject script
+PASS allow numeric helper
+PASS interface
+PASS reject command
+PASS reject dummy
+actual model: Welcome!
+PASS staged and not written
+仅新增 · Additions only
+Rule / 规则 · 启动页，不推测权限 / launcher only  + app/src/main/AndroidManifest.xml
+Rule / 规则  + settings.gradle
+Rule / 规则 · SDK 23–34 · 需核对 / review defaults  + app/build.gradle
+AI  + app/src/main/res/values/forge_ai_string_welcome_message.xml
+
++++ app/src/main/AndroidManifest.xml
++ <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name="demo.app.MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
++ 
+
++++ settings.gradle
++ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
++ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
++ include ':app'
++ 
+
++++ app/build.gradle
++ plugins {
++ id 'com.android.application' version '8.5.2'
++ }
++ android {
++ namespace 'demo.app'
++ compileSdk 34
++ defaultConfig {
++ applicationId 'demo.app'
++ minSdk 23
++ targetSdk 34
++ versionCode 1
++ versionName '1.0'
++ }
++ }
++ 
+
++++ app/src/main/res/values/forge_ai_string_welcome_message.xml
++ <!-- AI generated / 请复核 -->
++ <resources><string name="welcome_message">Welcome!</string></resources>
++ 
+
+PASS manifest + build + resource
+PASS plan accepted
+PASS no overwrite
+PASS original ZIP unchanged
+PASS invalid result, limited retry
+PASS cancel

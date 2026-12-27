@@ -1,0 +1,119 @@
+"""One Gradle invocation resolves the real task graph and assembles all selected variants."""
+
+from pathlib import Path
+import re
+import shutil
+
+from ..dependencies import init_script
+from ..environment import EXE, num
+from ..process import run
+
+
+def build(job, root, info, env, modules, mode, offline, child):
+    local = root / "local.properties"
+    if local.is_file():
+        # Preserve the original in the immutable import. Remove only SDK path lines in the working copy.
+        data = local.read_bytes()
+        new = re.sub(rb"(?m)^[ \t]*sdk\.dir[ \t]*[:=][^\r\n]*(?:\r?\n)?", b"", data)
+        if new != data:
+            job.log(
+                "仅工作副本移除 local.properties 的 sdk.dir 行，改用已检测的 ANDROID_HOME。原件保留。"
+            )
+            local.write_bytes(new)
+    for module in modules:
+        old = root / module["path"] / "build/outputs/apk"
+        if old.is_dir():
+            shutil.rmtree(old)
+            job.log("已从本次工作副本排除上次生成的 APK 目录")
+    script = job.work / "resolve.gradle"
+    init_script(script)
+    # Google Maven's library plugin marker points at AGP with this identical version.
+    cache = Path(child["GRADLE_USER_HOME"]) / "caches/modules-2/files-2.1"
+    marker = cache / "com.android.library/com.android.library.gradle.plugin/8.5.2"
+    agp = cache / "com.android.tools.build/gradle/8.5.2"
+    if (offline and info.get("agp") == "8.5.2" and len(info["modules"]) > 1
+            and not any(marker.glob("*/*.pom")) and any(agp.glob("*/gradle-8.5.2.jar"))):
+        with script.open("a", encoding="utf8") as f:
+            f.write("""
+beforeSettings { s ->
+    s.pluginManagement.resolutionStrategy.eachPlugin {
+        if (requested.id.id == 'com.android.library' && requested.version == '8.5.2') {
+            useModule('com.android.tools.build:gradle:8.5.2')
+        }
+    }
+}
+""")
+        job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2")
+    tasks = [m["module"].rstrip(":") + ":assemble" + mode for m in modules]
+    command = [
+        Path(env["jdk"]) / "bin" / ("java" + EXE),
+        "-Dfile.encoding=UTF-8",
+        "-Duser.home=" + child["HOME"],
+        "-cp",
+        env["launcher"],
+        "org.gradle.launcher.GradleMain",
+        "--console=plain",
+        "--no-daemon",
+        "--max-workers=4",
+        "--no-watch-fs",
+        "-I",
+        script,
+        "-Pandroid.builder.sdkDownload=false",
+    ]
+    if num(env["gradle"]) >= (6, 6, 0):
+        command.append("--no-configuration-cache")
+    if offline:
+        command.append("--offline")
+    command.extend(tasks)
+    job.stage("正在检查项目依赖")
+    job.log(
+        "Gradle "
+        + env["gradle"]
+        + " · "
+        + " ".join(tasks)
+        + (" · 离线模式" if offline else "")
+    )
+
+    def line(s):
+        job.log(s)
+        if s.startswith("FORGE_GRAPH ") and s[12:].isdigit():
+            job.set(total=int(s[12:]))
+        if s == "FORGE_READY":
+            job.stage("正在准备构建任务")
+        if s.startswith("> Task "):
+            name = s.split(" ")[2]
+            job.set(tasks=job.data["tasks"] + 1, current=name)
+            if re.search(r":package\w*(Debug|Release)$", name):
+                job.stage("正在生成 APK")
+            elif job.data["stage"] != "正在生成 APK":
+                job.stage("正在编译项目")
+
+    status = run(command, root, child, job.check, line)
+    if status != 0:
+        raise RuntimeError("Gradle 构建失败，退出码 " + str(status))
+    job.check()
+    job.stage("正在查找 APK")
+    result = []
+    for m in modules:
+        directory = root / m["path"] / "build/outputs/apk"
+        candidates = [
+            p
+            for p in directory.rglob("*.apk")
+            if mode.lower() in [x.lower() for x in p.relative_to(directory).parts[:-1]]
+            and "androidtest"
+            not in [x.lower() for x in p.relative_to(directory).parts[:-1]]
+        ]
+        if not candidates:
+            raise RuntimeError(
+                m["module"] + " 未找到本次 " + mode + " APK，请检查自定义输出目录"
+            )
+        for p in sorted(candidates):
+            if (
+                not p.resolve().is_relative_to(root.resolve())
+                or p.is_symlink()
+                or not p.is_file()
+                or p.stat().st_nlink != 1
+            ):
+                raise RuntimeError("APK 输出指向非独立文件")
+            result.append((m["module"], p))
+    return result

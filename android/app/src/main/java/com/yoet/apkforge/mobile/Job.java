@@ -1,0 +1,111 @@
+package com.yoet.apkforge.mobile;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+/** A single build, with a bounded live tail and a full disk log. */
+final class Job implements Closeable {
+  final long start = System.nanoTime();
+  final File dir, transcript;
+  volatile boolean cancelled, finished, success;
+  volatile String stage = "准备工作区", detail = "", progress = "", summary = "", failure = "";
+  volatile long end;
+  volatile File apk; boolean repairTests;
+  volatile Process active;
+  volatile Closeable stream;
+  private final PrintWriter out;
+  private final StringBuilder tail = new StringBuilder();
+  private static final Pattern SECRET =
+      Pattern.compile(
+          "(?i)(password|storepass|keypass|authorization|secret|access.token|api.key)(\\s*[:=]\\s*)\\S+");
+  private static final Pattern AUTH = Pattern.compile("(https?://)[^/\\s]+@");
+
+  Job(File dir) throws IOException {
+    this.dir = dir;
+    Fileset.mkdir(dir);
+    transcript = new File(dir, "build.log");
+    out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(transcript), UTF_8), true);
+  }
+
+  static String clean(String line) {
+    return SECRET.matcher(AUTH.matcher(line).replaceAll("$1***@")).replaceAll("$1$2***");
+  }
+
+  synchronized void log(String msg) {
+    String line = clean(msg);
+    out.println(line);
+    tail.append(line).append('\n');
+    if (tail.length() > 14000) tail.delete(0, tail.length() - 10000);
+  }
+
+  synchronized void clearLog(){
+    if(finished)tail.setLength(0);
+  }
+
+  synchronized String recent() {
+    return tail.toString();
+  }
+
+  void phase(String name) {
+    stage = name;
+    progress = "";
+    log("\n▶ " + name);
+  }
+
+  long seconds() {
+    return TimeUnit.NANOSECONDS.toSeconds((end == 0 ? System.nanoTime() : end) - start);
+  }
+
+  void check() throws IOException {
+    if (cancelled) throw new InterruptedIOException("已取消");
+    if (seconds() >= 3600) throw new InterruptedIOException("任务超时，已达到 60 分钟上限");
+  }
+
+  void cancel() {
+    if (finished) return;
+    cancelled = true;
+    stage = "正在停止";
+    new Thread(
+            () -> {
+              try {
+                Process p = active;
+                if (p != null) p.getOutputStream().close();
+              } catch (IOException ignored) {
+              }
+              try {
+                Closeable c = stream;
+                if (c != null) c.close();
+              } catch (IOException ignored) {
+              }
+            },
+            "cancel-forge")
+        .start();
+  }
+
+  void fail(Throwable e) {
+    failure =
+        cancelled
+            ? "已取消"
+            : clean(e.getClass().getSimpleName() + " · " + String.valueOf(e.getMessage()));
+    stage = cancelled ? "已取消" : "任务失败";
+    log(stage + "  " + failure);
+    if (!cancelled) {
+      StringWriter sw = new StringWriter();
+      e.printStackTrace(new PrintWriter(sw));
+      log(sw.toString());
+    }
+  }
+
+  @Override
+  public synchronized void close() {
+    end = System.nanoTime();
+    log("用时 " + seconds() + " 秒");
+    out.close();
+    finished = true;
+  }
+}

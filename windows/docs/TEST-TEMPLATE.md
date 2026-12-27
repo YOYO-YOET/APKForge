@@ -1,0 +1,14 @@
+# Compatibility / 兼容验收
+- Version / 版本:
+- Test layer (host / user-mode emulation / physical device) / 测试层级:
+- OS, ABI, page size / 系统、架构、页大小:
+- Fixture, SHA-256 / 样本、哈希:
+- JDK, Gradle, AGP, Kotlin, SDK, Build Tools:
+- Static checks / 静态检查:
+- Missing tools and repair / 缺失与修复:
+- Commands and actual exit status / 命令及实际退出状态:
+- Dependency resolution and compilation / 依赖及编译:
+- APK signature and SHA-256 / 签名及哈希:
+- Regressions / 回归:
+- Pending items / 未验证项:
+- Decision (pass / fail / pending) / 结论:

@@ -1,0 +1,74 @@
+{
+  "openjdk-17": {
+    "Version": "17.0.21.1",
+    "Homepage": "https://openjdk.java.net",
+    "Filename": "pool/main/o/openjdk-17/openjdk-17_17.0.21.1_aarch64.deb",
+    "SHA256": "2a5d2dd9da2bca153877b664a100495262562c4a7bb6c850b00c1d6412b4c6b8"
+  },
+  "aapt2": {
+    "Version": "16.0.0.4-4",
+    "Homepage": "https://github.com/termux/android-build-tools",
+    "Filename": "pool/main/a/aapt2/aapt2_16.0.0.4-4_aarch64.deb",
+    "SHA256": "1b3e4d716670d78fed4a66e04a1ba92827a36fe3000e9bef98208392f3100050"
+  },
+  "libandroid-shmem": {
+    "Version": "0.7",
+    "Homepage": "https://github.com/termux/libandroid-shmem",
+    "Filename": "pool/main/liba/libandroid-shmem/libandroid-shmem_0.7_aarch64.deb",
+    "SHA256": "0da3a24d558b93c92bcf8d611e0826a99ff96e396b148e6cdf33b47c47c57ff6"
+  },
+  "libandroid-spawn": {
+    "Version": "0.3",
+    "Homepage": "https://man7.org/linux/man-pages/man3/posix_spawn.3.html",
+    "Filename": "pool/main/liba/libandroid-spawn/libandroid-spawn_0.3_aarch64.deb",
+    "SHA256": "7988fa788ef48ab5da9660443905a2e4099ac36221739d72f5c39acc644b4d1c"
+  },
+  "zlib": {
+    "Version": "1.4",
+    "Homepage": "https://www.zlib.net/",
+    "Filename": "pool/main/z/zlib/zlib_1.4_aarch64.deb",
+    "SHA256": "e3027565ae50bcd8ba5113c988b589754ae192c9cc3e6afbe3e4ed7c06b2598e"
+  },
+  "libc++": {
+    "Version": "30",
+    "Homepage": "https://libcxx.llvm.org/",
+    "Filename": "pool/main/libc/libc++/libc++_30_aarch64.deb",
+    "SHA256": "53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca"
+  },
+  "abseil-cpp": {
+    "Version": "20260817.0",
+    "Homepage": "https://abseil.io/",
+    "Filename": "pool/main/a/abseil-cpp/abseil-cpp_20260817.0_aarch64.deb",
+    "SHA256": "b698963bb7096494ad928ce89cd869a53e6adf0b05f5f407b40fda9c85c6e2b0"
+  },
+  "libprotobuf": {
+    "Version": "2:36.2-1",
+    "Homepage": "https://github.com/protocolbuffers/protobuf",
+    "Filename": "pool/main/libp/libprotobuf/libprotobuf_2:36.2-1_aarch64.deb",
+    "SHA256": "daa3b9169e094644ba95c35d40a5cc283473144decc7dae8396c49cc51440815"
+  },
+  "fmt": {
+    "Version": "1:12.2.1",
+    "Homepage": "https://fmt.dev/latest/index.html",
+    "Filename": "pool/main/f/fmt/fmt_1:12.2.1_aarch64.deb",
+    "SHA256": "562111c110ef5b8ebdfd0688c8d63c890aa255e0091567d2fabbe86f49a0b537"
+  },
+  "libexpat": {
+    "Version": "2.11.0",
+    "Homepage": "https://libexpat.github.io/",
+    "Filename": "pool/main/libe/libexpat/libexpat_2.11.0_aarch64.deb",
+    "SHA256": "ac744cb7cd047997da4410ca11d356ca9c952aa474b14a0032414d5677e0fbf1"
+  },
+  "libpng": {
+    "Version": "1.6.59",
+    "Homepage": "http://www.libpng.org/pub/png/libpng.html",
+    "Filename": "pool/main/libp/libpng/libpng_1.6.59_aarch64.deb",
+    "SHA256": "32d61f0b1a60cf7283aa3a80e288737493df2c6b84c8c749606b77c94a10f2b2"
+  },
+  "ca-certificates-java": {
+    "Version": "1:2026.12.03",
+    "Homepage": "https://curl.se/docs/caextract.html",
+    "Filename": "pool/main/c/ca-certificates-java/ca-certificates-java_1:2026.12.03_all.deb",
+    "SHA256": "a9573b7fe917f79f8e53ee7c0d92452d831fd1e6929f7adec396f5ec8b676957"
+  }
+}

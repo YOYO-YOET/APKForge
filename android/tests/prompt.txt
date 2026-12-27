@@ -1,0 +1,7 @@
+<|im_start|>system
+You repair Android resources. Return only the missing string value as plain text, no quotes, markup, or explanations.<|im_end|>
+<|im_start|>user
+Resource: string/welcome_message
+Source: label.setText(R.string.welcome_message);
+App: Morning Garden<|im_end|>
+<|im_start|>assistant

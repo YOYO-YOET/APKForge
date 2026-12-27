@@ -1,0 +1,163 @@
+"""Opt-in private tools. Fetch only from fixed official metadata endpoints."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+import time
+import urllib.request
+import xml.etree.ElementTree as XML
+import zipfile
+from .importer import unpack, MiB
+
+ANDROID = "https://dl.google.com/android/repository/"
+GRADLE = "https://downloads.gradle.org/distributions/"
+
+
+class HttpsRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise ValueError("禁止重定向到非 HTTPS 下载")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def request(url):
+    if not url.startswith("https://"):
+        raise ValueError("下载地址无效")
+    return urllib.request.build_opener(HttpsRedirect).open(url, timeout=25)
+
+
+def metadata(url):
+    with request(url) as response:
+        return response.read(6 * MiB)
+
+
+def android_package(tree, part):
+    host = {"win32": "windows", "darwin": "macosx", "linux": "linux"}[sys.platform]
+    choices = []
+    for pkg in tree.iter("remotePackage"):
+        if pkg.get("path") != part or pkg.find("obsolete") is not None:
+            continue
+        if pkg.find("channelRef").get("ref") != "channel-0":
+            continue
+        if pkg.find("uses-license").get("ref") != "android-sdk-license":
+            continue
+        if re.search(r"-ext\d+", pkg.findtext("display-name", "")):
+            continue
+        for archive in pkg.iter("archive"):
+            if archive.findtext("host-os") not in (None, host):
+                continue
+            url = archive.findtext("complete/url", "")
+            if re.fullmatch(r"[\w.-]+\.zip", url):
+                choices.append(
+                    (
+                        int(pkg.findtext("revision/major", "0")),
+                        ANDROID + url,
+                        archive.findtext("complete/checksum"),
+                    )
+                )
+    if not choices:
+        raise ValueError("官方目录没有匹配的稳定包 " + part)
+    return max(choices)[1:]
+
+
+def install(home, info, parts, check, log, progress):
+    tools = home / "tools"
+    tools.mkdir(exist_ok=True)
+    tree = None
+    for part in parts:
+        check()
+        category, v = part.split(";")
+        log("准备下载 " + part)
+        if category == "gradle":
+            name = info["distribution"]
+            if not info["official"] or not re.fullmatch(
+                r"gradle-[\d.]+-(bin|all)\.zip", name
+            ):
+                raise ValueError("只允许官方 Gradle 发行版")
+            url = GRADLE + name
+            digest = metadata(url + ".sha256").decode().strip().split()[0]
+            if info["checksum"] and digest.lower() != info["checksum"].lower():
+                raise ValueError("项目与官方 Gradle SHA-256 不一致")
+            target = tools / ("gradle-" + v)
+        elif category == "jdk" and v == "17":
+            release = json.loads(
+                metadata(
+                    "https://api.github.com/repos/adoptium/temurin17-binaries/releases/latest"
+                )
+            )
+            pkg = next(
+                (
+                    a
+                    for a in release["assets"]
+                    if a["name"].startswith("OpenJDK17U-jdk_x64_windows_hotspot_")
+                    and a["name"].endswith(".zip")
+                ),
+                None,
+            )
+            if not pkg:
+                raise ValueError("Temurin 缺少 Windows x64 JDK")
+            url = pkg["browser_download_url"]
+            digest = (pkg.get("digest") or "").removeprefix("sha256:")
+            if not url.startswith(
+                "https://github.com/adoptium/temurin17-binaries/"
+            ) or not url.endswith(".zip"):
+                raise ValueError("无法确认 Temurin 来源")
+            target = tools / "jdk-17"
+        elif category in {"platforms", "build-tools"} and re.fullmatch(
+            r"(android-)?[\d.]+", v
+        ):
+            if tree is None:
+                tree = XML.fromstring(metadata(ANDROID + "repository2-1.xml"))
+            url, digest = android_package(tree, part)
+            target = tools / "sdk" / category / v
+        else:
+            raise ValueError("不支持自动安装 " + part)
+        if target.exists():
+            raise ValueError("目标已存在，未覆盖，请先检查 " + str(target))
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", digest) and not (
+            category in {"platforms", "build-tools"}
+            and re.fullmatch(r"[a-fA-F0-9]{40}", digest)
+        ):
+            raise ValueError("官方元数据缺少校验值")
+        h = hashlib.sha256() if len(digest) == 64 else hashlib.sha1()
+        with tempfile.TemporaryDirectory(dir=tools) as temp:
+            folder = Path(temp)
+            path, extracted = folder / "download.zip", folder / "extracted"
+            with request(url) as response, path.open("xb") as out:
+                total = int(response.headers.get("Content-Length") or 0)
+                size = 0
+                stamp = 0
+                while True:
+                    check()
+                    block = response.read(256 * 1024)
+                    if not block:
+                        break
+                    size += len(block)
+                    if size > 512 * MiB:
+                        raise ValueError("工具包超出下载上限")
+                    h.update(block)
+                    out.write(block)
+                    if time.monotonic() - stamp > 0.25:
+                        progress(part, size, total)
+                        stamp = time.monotonic()
+            progress(part, size, total)
+            if h.hexdigest() != digest.lower():
+                raise ValueError("下载校验失败 " + part)
+            log(f"{part} 下载 {size:,} 字节，校验通过，正在安装")
+            unpack(path, extracted, check=check)
+            if os.name != "nt":
+                with zipfile.ZipFile(path) as z:
+                    for e in z.infolist():
+                        if not e.is_dir() and (e.external_attr >> 16) & 0o111:
+                            (extracted / e.filename).chmod(0o755)
+            children = list(extracted.iterdir())
+            if len(children) != 1 or not children[0].is_dir():
+                raise ValueError("官方安装包结构异常")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            children[0].rename(target)
+        log("已安装 " + part)
+    progress("", 0, 0)

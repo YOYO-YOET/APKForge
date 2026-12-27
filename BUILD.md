@@ -1,0 +1,23 @@
+# 0.7.0 构建记录
+
+源码包自带可用的运行时文件。下列步骤用于重编推理模块及桌面桥。先在源码根目录解压 third_party/llama.cpp-b5046.tar.gz。Android 使用 NDK r27c，Windows 跨编译使用 LLVM-MinGW 20241217 UCRT 工具链并将 bin 加入 PATH。使用 CMake 3.31.6 及 Ninja。
+
+    cmake -G Ninja -S android/native -B arm -DLLAMA_DIR="$PWD/llama.cpp-b5046" -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_static
+    cmake --build arm --target forgeai
+    cp arm/libforgeai.so android/app/src/main/jniLibs/arm64-v8a/
+    cmake -G Ninja -S android/native -B win -DLLAMA_DIR="$PWD/llama.cpp-b5046" -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DCMAKE_C_COMPILER=x86_64-w64-mingw32-clang -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++ -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres -DGGML_AVX2=OFF -DGGML_F16C=OFF -DGGML_FMA=OFF -DGGML_AVX=OFF -DGGML_BMI2=OFF
+    cmake --build win --target forgeai
+    cp win/forgeai.exe windows/native/
+    J=android/app/src/main/java/com/yoet/apkforge/mobile
+    mkdir -p bridge
+    javac --release 11 -encoding UTF-8 -d bridge "$J"/{Fileset,Job,Repair,Plan,Layouts,LocalLibraries}.java windows/native/Bridge.java
+    jar --create --file windows/native/repair.jar --main-class com.yoet.apkforge.mobile.Bridge -C bridge .
+    (cd android && ./gradlew :app:assembleDebug)
+    (cd windows && python -m unittest discover -v && python package_release.py)
+
+Linux 宿主机测试可在上述基础上运行以下命令。真实模型测试另外传入宿主机编译的 forgeai 与官方 GGUF 的绝对路径作为 RepairTest 参数。首次 Gradle 构建需要访问仓库。
+
+    javac --release 11 -encoding UTF-8 -cp bridge -d bridge "$J"/{ModelStore,Setup,Preflight}.java android/tests/RepairTest.java
+    java -cp bridge com.yoet.apkforge.mobile.RepairTest
+
+项目不会分发私钥。重新编译需使用自己的签名。预览 APK 由 Gradle 构建，再由 Android SDK apksigner 使用独立测试证书签名。发行工作流将已签名 APK 的头、未压缩的运行时和尾部还原为完全相同的字节，避免重复存储同一个 59 MB 运行时。Windows 便携包及第三方源码采用同样的分卷管理。工作流执行哈希、APK 签名、ELF 和 ZIP 检查，发布本地构建的产物。

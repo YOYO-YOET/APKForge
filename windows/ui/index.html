@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APK Forge · 本地构建</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="i18n.js" defer></script>
+    <script src="guide.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button class="brand" data-action="home">
+          <img src="mark.svg" width="35" height="35" alt="" />APK Forge
+        </button>
+        <span class="spacer"></span><span class="local"><i></i>本机运行</span>
+        <button
+          class="quit"
+          data-action="quit"
+          title="退出本地服务"
+          aria-label="退出本地服务"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M12 2v10M6 5a9 9 0 1 0 12 0" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <nav id="dock" aria-label="Navigation"></nav>
+    <div id="workspace">
+    <main class="wrap" id="main" aria-live="polite"></main>
+    <div class="wrap foot">
+      <span id="version"></span><span id="path"></span>
+    </div>
+    </div>
+    <input type="file" id="archive" accept=".zip,.tar,.tar.gz,.tgz" hidden />
+    <input type="file" id="folder" webkitdirectory multiple hidden />
+    <div role="alert" id="toast" hidden></div>
+    <noscript>请在本机浏览器中启用 JavaScript。</noscript>
+  </body>
+</html>

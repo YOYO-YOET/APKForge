@@ -1,0 +1,30 @@
+test_bomb (tests.test_core.Core.test_bomb) ... ok
+test_case_duplicate (tests.test_core.Core.test_case_duplicate) ... ok
+test_catalog (tests.test_core.Core.test_catalog) ... ok
+test_count_and_bytes (tests.test_core.Core.test_count_and_bytes) ... ok
+test_diagnostic_priority (tests.test_core.Core.test_diagnostic_priority) ... ok
+test_folder_protocol (tests.test_core.Core.test_folder_protocol) ... ok
+test_framework_block (tests.test_core.Core.test_framework_block) ... ok
+test_http_auth (tests.test_core.Core.test_http_auth) ... ok
+test_incompatible (tests.test_core.Core.test_incompatible) ... ok
+test_kotlin (tests.test_core.Core.test_kotlin) ... ok
+test_multi_root (tests.test_core.Core.test_multi_root) ... ok
+test_redaction (tests.test_core.Core.test_redaction) ... ok
+test_sandbox_config (tests.test_core.Core.test_sandbox_config) ... ok
+test_scan_multi (tests.test_core.Core.test_scan_multi) ... ok
+test_tar_common_prefix (tests.test_core.Core.test_tar_common_prefix) ... ok
+test_tar_link (tests.test_core.Core.test_tar_link) ... ok
+test_tar_without_dot (tests.test_core.Core.test_tar_without_dot) ... ok
+test_timeout_stops_process (tests.test_core.Core.test_timeout_stops_process) ... ok
+test_unknown (tests.test_core.Core.test_unknown) ... ok
+test_untrusted_never_executes (tests.test_core.Core.test_untrusted_never_executes) ... ok
+test_zip_slip_and_devices (tests.test_core.Core.test_zip_slip_and_devices) ... ok
+test_zip_symlink (tests.test_core.Core.test_zip_symlink) ... ok
+test_source_binding (tests.test_evidence.Evidence.test_source_binding) ... ok
+test_copy_and_replay (tests.test_repair.RepairFlow.test_copy_and_replay) ... ok
+test_reject_escape (tests.test_repair.RepairFlow.test_reject_escape) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.740s
+
+OK

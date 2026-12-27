@@ -1,0 +1,1 @@
+PASS: themes, English text checks, saved settings restored after clearing browser storage, reduced motion/contrast, dock clearance at 320–1280px, dock blur/fallback, compact layout, guide/legal, ZIP preflight, JSON export, build gate, unsupported source.

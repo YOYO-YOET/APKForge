@@ -1,0 +1,203 @@
+[
+  {
+    "case": "bad-dependency",
+    "mode": "Debug",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [],
+    "state": "failed",
+    "elapsed": 33.42,
+    "artifacts": [],
+    "diagnosis": {
+      "category": "依赖",
+      "title": "依赖或插件无法解析",
+      "detail": "Could not find com.example.forge:does-not-exist:0.0.987654.",
+      "fix": "核对关键日志中的依赖坐标、仓库和版本。离线缓存不足时请联网重试。"
+    },
+    "id": "20261226-201126-a35df3c4e843",
+    "tasks": 0,
+    "total": 41,
+    "pass": true,
+    "sourceUnchanged": true
+  },
+  {
+    "case": "java",
+    "mode": "Debug",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [],
+    "state": "success",
+    "elapsed": 39.73,
+    "artifacts": [
+      {
+        "file": "app-debug.apk",
+        "module": ":app",
+        "package": "example.forge.demojava",
+        "versionName": "1.2.0",
+        "versionCode": "7",
+        "min": "23",
+        "target": "34",
+        "abis": [],
+        "size": 8806,
+        "sha256": "9e75ab5f2685b523269c552590e93c5739a106f52991dcf6f91500cca08aaab5",
+        "signed": true,
+        "signature": "调试证书 · 验证通过",
+        "certificate": "f631b1e275426c47bed4d64e0ebd490ab70f85ba8e8d74658910545382f3a1df",
+        "mode": "Debug"
+      }
+    ],
+    "diagnosis": null,
+    "id": "20261226-201200-9a9f021401c6",
+    "tasks": 41,
+    "total": 41,
+    "pass": true,
+    "sourceUnchanged": true
+  },
+  {
+    "case": "kotlin",
+    "mode": "Debug",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [],
+    "state": "success",
+    "elapsed": 52.03,
+    "artifacts": [
+      {
+        "file": "app-debug.apk",
+        "module": ":app",
+        "package": "example.forge.demokotlin",
+        "versionName": "1.2.0",
+        "versionCode": "7",
+        "min": "23",
+        "target": "34",
+        "abis": [],
+        "size": 798066,
+        "sha256": "17afc51d61dd6bc4d1c59abe0e91ed33a68f908e8b138836614cbc0b2b4ec346",
+        "signed": true,
+        "signature": "调试证书 · 验证通过",
+        "certificate": "f631b1e275426c47bed4d64e0ebd490ab70f85ba8e8d74658910545382f3a1df",
+        "mode": "Debug"
+      }
+    ],
+    "diagnosis": null,
+    "id": "20261226-201240-5f13a19f7747",
+    "tasks": 43,
+    "total": 43,
+    "pass": true,
+    "sourceUnchanged": true
+  },
+  {
+    "case": "multi",
+    "mode": "Debug",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [],
+    "state": "success",
+    "elapsed": 31.67,
+    "artifacts": [
+      {
+        "file": "mobile-debug.apk",
+        "module": ":mobile",
+        "package": "example.forge.demomulti",
+        "versionName": "1.2.0",
+        "versionCode": "7",
+        "min": "23",
+        "target": "34",
+        "abis": [],
+        "size": 9516,
+        "sha256": "b4bdbe59c55dc4449cfa93efddaaeaffce5931a58fc222cbb064606ac197b3b8",
+        "signed": true,
+        "signature": "调试证书 · 验证通过",
+        "certificate": "f631b1e275426c47bed4d64e0ebd490ab70f85ba8e8d74658910545382f3a1df",
+        "mode": "Debug"
+      }
+    ],
+    "diagnosis": null,
+    "id": "20261226-201332-71ee43aa619e",
+    "tasks": 64,
+    "total": 64,
+    "pass": true,
+    "sourceUnchanged": true
+  },
+  {
+    "case": "flutter",
+    "mode": "Debug",
+    "kind": "Flutter",
+    "issues": [
+      "已识别 Flutter。本版只执行原生 Android Gradle 构建，请使用该框架的 SDK 和官方构建流程。"
+    ],
+    "envErrors": [],
+    "pass": true,
+    "state": "blocked",
+    "sourceUnchanged": true
+  },
+  {
+    "case": "missing-sdk",
+    "mode": "Debug",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [
+      "缺少本地 Gradle 8.7",
+      "SDK 缺少 platforms;android-34、build-tools;34.0.0"
+    ],
+    "state": "failed",
+    "elapsed": 0.01,
+    "artifacts": [],
+    "diagnosis": {
+      "category": "本机环境",
+      "title": "Android SDK 缺少所需组件",
+      "detail": "缺少本地 Gradle 8.7；SDK 缺少 platforms;android-34、build-tools;34.0.0",
+      "fix": "安装日志列出的 Platform 和 Build Tools，检查 SDK 路径及许可。"
+    },
+    "id": "20261226-201403-7e04c739a0e1",
+    "tasks": 0,
+    "total": 0,
+    "pass": true,
+    "sourceUnchanged": true
+  },
+  {
+    "case": "plain",
+    "mode": "Debug",
+    "kind": "未识别",
+    "issues": [
+      "没有找到 settings.gradle(.kts)、build.gradle(.kts) 或可识别的 Android 工程。"
+    ],
+    "envErrors": [],
+    "pass": true,
+    "state": "blocked",
+    "sourceUnchanged": true
+  },
+  {
+    "case": "java",
+    "mode": "Release",
+    "kind": "Android Gradle",
+    "issues": [],
+    "envErrors": [],
+    "state": "unsigned",
+    "elapsed": 28.87,
+    "artifacts": [
+      {
+        "file": "app-release-unsigned.apk",
+        "module": ":app",
+        "package": "example.forge.demojava",
+        "versionName": "1.2.0",
+        "versionCode": "7",
+        "min": "23",
+        "target": "34",
+        "abis": [],
+        "size": 2296,
+        "sha256": "1546c0741a46e394343b178968c94322e876cb86494f2df4388a492b9b42d30c",
+        "signed": false,
+        "signature": "未签名 · 不能直接安装或发布",
+        "certificate": "",
+        "mode": "Release"
+      }
+    ],
+    "diagnosis": null,
+    "id": "20261226-201403-919ead69adc9",
+    "tasks": 52,
+    "total": 52,
+    "pass": true,
+    "sourceUnchanged": true
+  }
+]

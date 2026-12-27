@@ -1,0 +1,36 @@
+// Gradle 8.7 only. Never print URL query strings, coordinates or credentials here.
+import org.gradle.internal.operations.*
+import org.gradle.internal.resource.ExternalResourceReadBuildOperationType as Read
+import java.util.concurrent.ConcurrentHashMap
+
+class ForgeDownloads implements BuildOperationListener {
+    private final Map<OperationIdentifier,Long> active = new ConcurrentHashMap<>()
+
+    void started(BuildOperationDescriptor op, OperationStartEvent event) {
+        if (op.details instanceof Read.Details) active.put(op.id, 0L)
+    }
+
+    void progress(OperationIdentifier id, OperationProgressEvent event) {
+        def detail = event.details
+        if (detail instanceof OperationProgressDetails && active.containsKey(id)) {
+            long n = detail.progress
+            long total = detail.total
+            long previous = active.getOrDefault(id,0L)
+            if (n - previous >= 524288L || n == total) {
+                active.replace(id, n)
+                println("[ForgeBytes] " + n + " " + total)
+            }
+        }
+    }
+
+    void finished(BuildOperationDescriptor op, OperationFinishEvent event) {
+        if (active.remove(op.id) != null && event.result instanceof Read.Result) {
+            println("[ForgeRead] " + event.result.bytesRead)
+        }
+    }
+}
+
+def manager = gradle.services.get(BuildOperationListenerManager)
+def probe = new ForgeDownloads()
+manager.addListener(probe)
+gradle.buildFinished { manager.removeListener(probe) }
