@@ -1,6 +1,8 @@
 # APK Forge
 
-YOET 出品 · 在 Android ARM64 或 Windows x64 上检查源码、构建 Android APK、核验签名。
+YOET 出品 · APK Forge 让你在 Android 9 及以上的 ARM64 手机上，或在 Windows x64 电脑上，从检查源码到构建 APK、核验签名，完成一次打包。
+
+如果项目缺少清单、构建脚本或字符串资源，可以先在独立副本中用规则或本地模型补齐文件，查看新增内容后再决定是否构建。安装包不含模型，使用规则模式无需下载模型。
 
 [下载 0.7.0 预览版](https://github.com/YOYO-YOET/APKForge/releases/tag/v0.7.0) · [Android](android/README.md) · [Windows](windows/README.md) · [测试范围](TEST-REPORT.md) · [更新日志](CHANGELOG.md)
 
