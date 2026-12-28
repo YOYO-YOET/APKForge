@@ -55,7 +55,7 @@ final class HistoryDialog {
 
   HistoryDialog(MainActivity activity){
     a=activity;store=new HistoryStore(ForgeService.history(a));
-    types=new String[]{tr("全部","All"),"APK",tr("日志","Logs"),tr("报告","Reports")};
+    types=new String[]{tr("全部","All"),"APK / AAB",tr("日志","Logs"),tr("报告","Reports")};
     dialog=a.fullDialog();
     LinearLayout body=new LinearLayout(a);
     body.setOrientation(LinearLayout.VERTICAL);body.setBackgroundColor(a.BG);

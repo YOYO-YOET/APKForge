@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+import os
 import shutil
 
 from ..dependencies import init_script
@@ -10,6 +11,11 @@ from ..process import run
 
 
 def build(job, root, info, env, modules, mode, offline, child):
+    bundle = (getattr(job, "options", None) or {}).get("format") == "AAB"
+    output = "build/outputs/bundle" if bundle else "build/outputs/apk"
+    workers = max(1, min(4, (os.cpu_count() or 2) // 2))
+    if shutil.disk_usage(root).free < 3 * 1024**3:
+        workers = 1
     local = root / "local.properties"
     if local.is_file():
         # Preserve the original in the immutable import. Remove only SDK path lines in the working copy.
@@ -21,10 +27,10 @@ def build(job, root, info, env, modules, mode, offline, child):
             )
             local.write_bytes(new)
     for module in modules:
-        old = root / module["path"] / "build/outputs/apk"
+        old = root / module["path"] / output
         if old.is_dir():
             shutil.rmtree(old)
-            job.log("已从本次工作副本排除上次生成的 APK 目录")
+            job.log("已从本次工作副本排除上次生成的产物目录")
     script = job.work / "resolve.gradle"
     init_script(script)
     # Google Maven's library plugin marker points at AGP with this identical version.
@@ -44,7 +50,7 @@ beforeSettings { s ->
 }
 """)
         job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2")
-    tasks = [m["module"].rstrip(":") + ":assemble" + mode for m in modules]
+    tasks = [m["module"].rstrip(":") + (":bundle" if bundle else ":assemble") + mode for m in modules]
     command = [
         Path(env["jdk"]) / "bin" / ("java" + EXE),
         "-Dfile.encoding=UTF-8",
@@ -54,7 +60,8 @@ beforeSettings { s ->
         "org.gradle.launcher.GradleMain",
         "--console=plain",
         "--no-daemon",
-        "--max-workers=4",
+        f"--max-workers={workers}",
+        "--build-cache",
         "--no-watch-fs",
         "-I",
         script,
@@ -84,22 +91,22 @@ beforeSettings { s ->
             name = s.split(" ")[2]
             job.set(tasks=job.data["tasks"] + 1, current=name)
             if re.search(r":package\w*(Debug|Release)$", name):
-                job.stage("正在生成 APK")
-            elif job.data["stage"] != "正在生成 APK":
+                job.stage("正在生成 APK / AAB")
+            elif job.data["stage"] != "正在生成 APK / AAB":
                 job.stage("正在编译项目")
 
     status = run(command, root, child, job.check, line)
     if status != 0:
         raise RuntimeError("Gradle 构建失败，退出码 " + str(status))
     job.check()
-    job.stage("正在查找 APK")
+    job.stage("正在查找 APK / AAB")
     result = []
     for m in modules:
-        directory = root / m["path"] / "build/outputs/apk"
+        directory = root / m["path"] / output
         candidates = [
             p
-            for p in directory.rglob("*.apk")
-            if mode.lower() in [x.lower() for x in p.relative_to(directory).parts[:-1]]
+            for p in directory.rglob("*.aab" if bundle else "*.apk")
+            if any(x.lower().endswith(mode.lower()) for x in p.relative_to(directory).parts[:-1])
             and "androidtest"
             not in [x.lower() for x in p.relative_to(directory).parts[:-1]]
         ]

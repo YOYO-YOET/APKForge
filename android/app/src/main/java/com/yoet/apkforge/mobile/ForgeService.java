@@ -38,12 +38,12 @@ public final class ForgeService extends Service {
   }
 
   static volatile String testedSource = "", testedHash = "";
-  static volatile boolean tested = false;
+  static volatile boolean tested = false, needsTrust=false;
   static final String CHANNEL = "forgeBuild";
   final ExecutorService worker = Executors.newSingleThreadExecutor();
 
   static String key(Intent i) {
-    return (i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
+    return i.getStringExtra("target")+":"+(i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
         ? "sample:" + i.getIntExtra("example", -1)
         : String.valueOf(i.getData()));
   }
@@ -115,7 +115,7 @@ public final class ForgeService extends Service {
                       : "test".equals(i.getAction())
                           ? "源码测试完成"
                           : job.apk != null
-                              ? "构建完成 · 已验签"
+                              ? (job.unsigned?"未签名产物 / Unsigned":"构建完成 · 已验签")
                               : Setup.missing(root(this)) == 0 ? "环境检查完成" : "仅导入部分工具";
               job.log(job.stage);
             } catch (Throwable t) {
@@ -148,7 +148,7 @@ public final class ForgeService extends Service {
               if (job.summary.startsWith("APK Forge")) {
                 if (note.contains("依赖解析: FAILED"))
                   job.summary = job.summary.replace("依赖解析: PENDING", "依赖解析: FAILED");
-                if (failedAt.contains("验证 APK"))
+                if (failedAt.contains("验证产物"))
                   job.summary = job.summary.replace("编译及验签: PENDING", "编译及验签: FAILED");
               }
               if ("test".equals(i.getAction())) tested = false;
@@ -197,6 +197,16 @@ public final class ForgeService extends Service {
     boolean offline = i.getBooleanExtra("offline", false);
     String action = i.getAction();
     File base = root(this), nativeDir = new File(getApplicationInfo().nativeLibraryDir);
+    if("drop-tool".equals(action)){
+      int k=i.getIntExtra("part",-1);
+      Plan.require(k>=0&&k<Setup.EXTRA.length,"Invalid tool");
+      Setup.Part part=Setup.EXTRA[k];
+      File dir=new File(base,part.target);
+      Plan.require(dir.getCanonicalFile().equals(dir.getAbsoluteFile()),"Invalid path");
+      Fileset.erase(dir);
+      j.summary=part.label+" · 已删除 / Deleted";
+      return;
+    }
     ModelStore store = new ModelStore(base);
     int index = i.getIntExtra("model", 0);
     if (index < 0 || index > 2) throw new IOException("Model ID");
@@ -207,6 +217,9 @@ public final class ForgeService extends Service {
       else if (action.equals("ai-clean")) {
         Fileset.erase(new File(base, "gradle-user/caches/modules-2"));
         Fileset.erase(new File(base, "gradle-original/caches/modules-2"));
+        for(String home:new String[]{"gradle-user","gradle-original"}){
+          Fileset.erase(new File(base,home+"/caches/build-cache-1"));
+        }
         Fileset.erase(new File(base, "downloads"));
       } else throw new IOException("Offline / 离线模式或不支持的操作");
       j.summary =
@@ -217,7 +230,7 @@ public final class ForgeService extends Service {
     }
     Setup setup = new Setup(base, j);
     j.log(
-        "APK Forge 0.7.1 · Android API "
+        "APK Forge 0.8.0 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)
@@ -229,7 +242,14 @@ public final class ForgeService extends Service {
       throw new IOException("需要 Android ARM64 进程");
     Plan plan = null;
     if ("build".equals(action) || "test".equals(action)) {
+      j.target=i.getStringExtra("target");
+      if(j.target==null)j.target="assembleDebug";
+      Plan.require(j.target.matches("(assemble|bundle)(Debug|Release)"),"Invalid task");
+      ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+      getSystemService(ActivityManager.class).getMemoryInfo(info);
+      j.budget(Math.max(0,info.availMem-info.threshold)/Fileset.M,Runtime.getRuntime().availableProcessors(),base.getUsableSpace()/Fileset.M);
       if ("test".equals(action)) {
+        needsTrust=false;
         tested = false;
         testedHash = "";
         testedSource = "";
@@ -279,7 +299,10 @@ public final class ForgeService extends Service {
         r.apply(src, j);
         j.log(String.join("\n", r.notes));
       }
-      plan = original ? Plan.original(j,src,new File(tmp,"project")) : Plan.inspect(j, src, new File(tmp, "project"));
+      plan=Plan.auto(j,src,new File(tmp,"project"),original,ai);
+      if("test".equals(action))needsTrust=plan.original;
+      else if(plan.original && (!needsTrust||!i.getBooleanExtra("trustedScripts",false)))
+        throw new IOException("原始脚本需授权 / Review original scripts");
       Fileset.erase(src);
       j.summary = Preflight.report(base, nativeDir, true, false, sha, plan, false);
       if (r != null) j.summary += "\n" + r.preview();
@@ -334,7 +357,7 @@ public final class ForgeService extends Service {
     e.probe();
     if (plan != null)
       j.summary = Preflight.report(base, nativeDir, true, false, testedHash, plan, true);
-    setup.prepare(offline);
+    setup.prepare(offline,plan);
     if (plan == null) {
       j.phase("检查 Gradle 8.7");
       List<String> args = e.gradle();
@@ -364,7 +387,7 @@ public final class ForgeService extends Service {
       e.build(plan, offline);
     } catch (IOException ex) {
       j.check();
-      if (!j.repairTests
+      if (plan.original
           || offline
           || !j.recent()
               .matches("(?is).*(read timed out|connection reset|HTTP 503|connect timed out).*"))
@@ -374,6 +397,10 @@ public final class ForgeService extends Service {
     }
     errorSha = "";
     diagnostic = "";
+    if(j.bundle()){
+      Fileset.write(new File(j.dir,"preflight.txt"),Preflight.report(base,nativeDir,true,true,testedHash,plan,true)+"\n"+j.summary);
+      return;
+    }
     PackageInfo pi = getPackageManager().getPackageArchiveInfo(j.apk.getPath(), 0);
     if (pi == null || pi.applicationInfo == null) throw new IOException("Android 无法读取 APK 包信息");
     String metadata =

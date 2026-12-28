@@ -10,6 +10,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipFile;
+import java.util.jar.*;
 
 /** Same Gradle path and verification gates for the phone and host acceptance runner. */
 final class Engine {
@@ -18,6 +19,7 @@ final class Engine {
   final boolean phone;
   String hint = "", cause = "";
   final Set<String> uncached = new LinkedHashSet<>();
+  String distribution="8.7";
   int tasks, downloads;
   long downloaded;
 
@@ -88,7 +90,7 @@ final class Engine {
   // hang while shutting down the Gradle UDP file-lock listener under QEMU.
   String workerArgs() {
     return phone
-        ? "-Xmx1500m -Dfile.encoding=UTF-8 -XX:ActiveProcessorCount=3 -XX:+UseSerialGC"
+        ? "-Xmx"+job.heap+"m -Dfile.encoding=UTF-8 -XX:ActiveProcessorCount="+(job.workers+1)+" -XX:+UseSerialGC"
               + " -XX:-UsePerfData -XX:TieredStopAtLevel=1 -Dorg.gradle.native=false"
               + " -Djdk.lang.Process.launchMechanism=VFORK -Duser.home="
             + home
@@ -118,7 +120,7 @@ final class Engine {
     Collections.addAll(
         args,
         "-cp",
-        base + "/gradle-8.7/lib/gradle-launcher-8.7.jar",
+        base + "/gradle-"+distribution+"/lib/gradle-launcher-"+distribution+".jar",
         "org.gradle.launcher.GradleMain");
     return args;
   }
@@ -136,6 +138,10 @@ final class Engine {
   void build(Plan plan, boolean offline) throws Exception {
     job.check();
     job.phase("准备 Gradle 工作副本");
+    distribution=plan.gradle;
+    Plan.require(distribution.matches("8[.](7|9|11[.]1|13)"),"Gradle "+distribution+" · 未收录，请使用受支持的版本");
+    Plan.require(job.target.matches("(assemble|bundle)(Debug|Release)"),"Invalid build task");
+    job.unsigned=false;
     String properties =
         plan.extra
             + "org.gradle.jvmargs="
@@ -148,7 +154,7 @@ final class Engine {
             + "android.builder.sdkDownload=false\n"
             + "kotlin.compiler.execution.strategy=in-process\n";
     Fileset.write(new File(plan.work, "gradle.properties"), properties);
-    job.log("运行参数 · 独立 Gradle 缓存、2 workers、Kotlin 进程内编译，SDK 自动下载关闭");
+    job.log("运行参数 · 独立 Gradle 缓存、"+job.workers+" workers、Kotlin 进程内编译，SDK 自动下载关闭");
     job.log("AAPT2 · " + aapt);
     List<String> args = gradle();
     Collections.addAll(
@@ -156,7 +162,8 @@ final class Engine {
         "--no-daemon",
         "--no-watch-fs",
         "--no-configuration-cache",
-        "--max-workers=2",
+        "--max-workers="+job.workers,
+        "--build-cache",
         "--console=plain",
         "--stacktrace",
         "--info");
@@ -174,8 +181,8 @@ final class Engine {
       Collections.addAll(args, "--init-script", mapping.getPath());
       job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2");
     }
-    args.add(plan.app + ":assembleDebug");
-    if(job.repairTests){
+    args.add(plan.task());
+    if(job.repairTests&&!job.release()){
       for(String mod:plan.modules){
         File tests=new File(plan.work,mod.substring(1)+"/src/test");
         if(Layouts.has(tests,".java")||Layouts.has(tests,".kt")){
@@ -192,16 +199,41 @@ final class Engine {
                 args.subList(args.indexOf("org.gradle.launcher.GradleMain") + 1, args.size())));
     run(plan.work, args, 3000);
     job.check();
-    job.phase("验证 APK 文件与数字签名");
-    File folder = new File(plan.work, plan.app.substring(1) + "/build/outputs/apk/debug");
-    File[] apks = folder.listFiles(f -> f.isFile() && f.getName().endsWith(".apk"));
-    if (apks == null || apks.length != 1) throw new IOException("Gradle 已退出，未找到唯一的 Debug APK");
-    File built = apks[0];
-    verify(built);
-    File out = new File(job.dir, built.getName());
+    job.phase("验证产物 / Verify output");
+    File folder=new File(plan.work,plan.appDir()+"build/outputs/"+(job.bundle()?"bundle":"apk"));
+    String suffix=job.bundle()?".aab":".apk";
+    List<File> outputs=new ArrayList<>();
+    if(folder.isDirectory())try(java.util.stream.Stream<Path> stream=Files.walk(folder.toPath(),6)){
+      for(Iterator<Path> it=stream.iterator();it.hasNext();){
+        job.check();
+        Path p=it.next();
+        if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)||!p.toString().endsWith(suffix))continue;
+        String variant=p.getParent().getFileName().toString().toLowerCase(Locale.ROOT);
+        if(variant.endsWith(job.variant()) && p.toFile().getCanonicalPath().startsWith(plan.work.getCanonicalPath()+File.separator))outputs.add(p.toFile());
+      }
+    }
+    Plan.require(outputs.size()==1,"需要一个产物 / Expected one output · "+job.target+" · "+outputs.size());
+    File built=outputs.get(0);
+    if(job.bundle())BundleCheck.verify(job,built);else verify(built);
+    File out=new File(job.dir,built.getName());
     job.check();
-    Fileset.move(built, out);
-    job.apk = out;
+    Fileset.move(built,out);
+    job.apk=out;
+  }
+
+  static boolean noSigningData(File apk)throws IOException{
+    try(ZipFile zip=new ZipFile(apk)){
+      if(zip.stream().anyMatch(e->e.getName().toUpperCase(Locale.ROOT).matches("META-INF/[^/]+[.](SF|RSA|DSA|EC)")))return false;
+    }
+    try(InputStream in=new BufferedInputStream(new FileInputStream(apk))){
+      byte[] buf=new byte[65536+16];
+      for(int keep=0,n;(n=in.read(buf,keep,65536))!=-1;){
+        int size=keep+n;
+        if(new String(buf,0,size,"ISO-8859-1").contains("APK Sig Block 42"))return false;
+        keep=Math.min(16,size); System.arraycopy(buf,size-keep,buf,0,keep);
+      }
+    }
+    return true;
   }
 
   void verify(File apk) throws Exception {
@@ -211,6 +243,12 @@ final class Engine {
           throw new IOException("无效 APK · 缺少 " + entry);
     }
     ApkVerifier.Result r = new ApkVerifier.Builder(apk).build().verify();
+    if(!r.isVerified()&&job.release()&&noSigningData(apk)&&apk.getName().endsWith("-unsigned.apk")&&r.getSignerCertificates().isEmpty()){
+      job.unsigned=true;
+      job.summary=apk.getName()+" · UNSIGNED / 未签名，不能安装 · SHA-256 "+Fileset.hash(apk);
+      job.log(job.summary);
+      return;
+    }
     if (!r.isVerified() || r.getSignerCertificates().isEmpty())
       throw new IOException("签名验证失败 · " + r.getErrors());
     String cert =
@@ -221,7 +259,7 @@ final class Engine {
         apk.getName()
             + " · "
             + Fileset.mb(apk.length())
-            + " · Debug\n已验签  v1 "
+            + " · "+job.variant()+"\n已验签  v1 "
             + r.isVerifiedUsingV1Scheme()
             + "  v2 "
             + r.isVerifiedUsingV2Scheme()
@@ -272,7 +310,9 @@ final class Engine {
       String item=s.substring(lower.indexOf("no cached version of ")+"no cached version of ".length()).trim().split(" ",2)[0];
       if(item.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+")) uncached.add(item);
     }
-    if (lower.contains("could not resolve ")
+    if(s.matches(".*(?:build|settings)[.]gradle(?:[.]kts)?.*(?:line:|:)[ ]*[0-9]+.*")){
+      hint="Gradle 脚本位置 / Gradle script";cause=s;
+    } else if (lower.contains("could not resolve ")
         || lower.contains("could not find ")
         || lower.contains("no cached version")
         || lower.contains("could not get resource")

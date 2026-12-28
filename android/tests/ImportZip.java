@@ -7,13 +7,14 @@ public class ImportZip {
    try(Job j=new Job(new File(dir,"report"))){
      Fileset.unpack(j,zip,input,true);
      boolean original=args.length>2 && args[2].equals("original");
-     if(args.length>2 && !original){
+     if(args.length>4)j.target=args[4];
+     if(args.length>2 && args[2].equals("rules")){
        Repair r=new Repair(sha,0);
        r.scan(j,input,null,"");
        System.out.println(r.preview());
        r.apply(input,j);
      }
-     Plan p=original ? Plan.original(j,input,new File(dir,"project")) : Plan.inspect(j,input,new File(dir,"project"));
+     Plan p=Plan.auto(j,input,new File(dir,"project"),original,args.length>2 && args[2].equals("rules"));
      if(args.length>3){
        j.repairTests=args[2].equals("rules");
        HostAcceptance.base=new File(args[3]).getCanonicalFile();

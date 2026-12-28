@@ -142,7 +142,7 @@ class Job:
                         if state == "failed":
                             category = diagnosis.get("category")
                             target = "dependencies" if category == "依赖" else "execution"
-                            if self.data["stage"] in ("正在验证 APK", "正在查找 APK"):
+                            if self.data["stage"] in ("正在验证 APK / AAB", "正在查找 APK / AAB"):
                                 target = "verification"
                             if not report["errors"] and not report["issues"]:
                                 for item in report["checks"]:
@@ -226,7 +226,7 @@ class Job:
         if opt.get("trusted") is not True:
             raise ValueError("未确认源码可信，未执行脚本")
         mode = self.data["mode"]
-        if mode not in ("Debug", "Release"):
+        if opt.get("format", "APK") not in ("APK", "AAB") or mode not in ("Debug", "Release"):
             raise ValueError("未知构建类型")
         modules = [
             m
@@ -270,7 +270,7 @@ class Job:
         pending = gradle.build(
             self, root, info, env, modules, mode, bool(opt.get("offline")), child
         )
-        self.stage("正在验证 APK")
+        self.stage("正在验证 APK / AAB")
         results = []
         staged = self.work / "verified"
         staged.mkdir()
@@ -295,11 +295,11 @@ class Job:
         for check in self.data["preflight"]["checks"]:
             if check["key"] == "verification":
                 signed = all(a["signed"] for a in results)
-                check.update(state="pass" if signed else "unsigned", detail="APK signature verified" if signed else "Unsigned APK")
+                check.update(state="pass" if signed else "unsigned", detail="Signature verified" if signed else "Unsigned output")
             if check["key"] in ("runtime", "dependencies", "execution"):
                 check.update(state="pass", detail="Actual Gradle build completed")
         return (
             ("success", "构建完成")
             if all(x["signed"] for x in results)
-            else ("unsigned", "生成未签名 APK")
+            else ("unsigned", "生成未签名产物")
         )

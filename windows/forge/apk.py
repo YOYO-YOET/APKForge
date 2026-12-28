@@ -13,6 +13,23 @@ def verify(path, mode, env, child, check):
     size = path.stat().st_size
     if not 0 < size <= 2048 * MiB:
         raise ValueError("APK 输出大小异常")
+    if path.suffix == ".aab":
+        bridge = Path(__file__).resolve().parents[1] / "native" / "repair.jar"
+        lines = []
+        status = run([Path(env["jdk"])/"bin"/("java"+EXE), "-Xmx256m", "-jar", bridge, "--verify-bundle", path.resolve()],
+                     path.parent, child, check, lines.append)
+        if status != 0 or not lines or lines[-1].strip() not in ("VERIFIED","UNSIGNED"):
+            raise ValueError("AAB verification failed: " + " ".join(lines)[-320:])
+        signed = lines[-1].strip() == "VERIFIED"
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for block in iter(lambda: f.read(MiB), b""):
+                check()
+                h.update(block)
+        with zipfile.ZipFile(path) as z:
+            abis = sorted({n.split("/")[2] for n in z.namelist() if re.fullmatch(r"[^/]+/lib/[^/]+/[^/]+[.]so",n)})
+        return dict(package="Android App Bundle", versionName="—",versionCode="—", min="—", target="—", abis=abis,
+                    size=size,sha256=h.hexdigest(),signed=signed,signature="JAR verified" if signed else "UNSIGNED · 未签名",certificate="",mode=mode)
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         if names.count("AndroidManifest.xml") != 1 or len(set(names)) != len(names):

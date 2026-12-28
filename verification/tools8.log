@@ -1,0 +1,83 @@
+PASS Build Tools 35.0.0 bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88
+PASS Gradle 8.11.1 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+PASS Gradle 8.13 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78
+PASS Gradle 8.9 d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+PASS SDK Platform 33 b32b10f787867987f03ae8e101d217e053a9065b7136379fb353b388379aed1d
+PASS SDK Platform 35 0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0
+PASS SDK Platform 36 37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e
+PASS budget profiles
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.9
+------------------------------------------------------------
+
+Build time:    2024-07-11 14:37:41 UTC
+Revision:      d536ef36a19186ccc596d8817123e5445f30fef8
+
+Kotlin:        1.9.23
+Groovy:        3.0.21
+Ant:           Apache Ant(TM) version 1.10.13 compiled on January 4 2023
+Launcher JVM:  17.0.21.1 (Amazon.com Inc. 17.0.21.1+2-LTS)
+Daemon JVM:    <workspace>/jdk (no JDK specified, using current Java home)
+OS:            Linux 6.18.64 amd64
+
+
+Welcome to Gradle 8.11.1!
+
+Here are the highlights of this release:
+ - Parallel load and store for Configuration Cache
+ - Java compilation errors at the end of the build output
+ - Consolidated report for warnings and deprecations
+
+For more details see https://docs.gradle.org/8.11.1/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.11.1
+------------------------------------------------------------
+
+Build time:    2024-11-20 16:56:46 UTC
+Revision:      481cb05a490e0ef9f8620f7873b83bd8a72e7c39
+
+Kotlin:        2.0.20
+Groovy:        3.0.22
+Ant:           Apache Ant(TM) version 1.10.14 compiled on August 16 2023
+Launcher JVM:  17.0.21.1 (Amazon.com Inc. 17.0.21.1+2-LTS)
+Daemon JVM:    <workspace>/jdk (no JDK specified, using current Java home)
+OS:            Linux 6.18.64 amd64
+
+
+Welcome to Gradle 8.13!
+
+Here are the highlights of this release:
+ - Daemon JVM auto-provisioning
+ - Enhancements for Scala plugin and JUnit testing
+ - Improvements for build authors and plugin developers
+
+For more details see https://docs.gradle.org/8.13/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.13
+------------------------------------------------------------
+
+Build time:    2025-02-25 09:22:14 UTC
+Revision:      073314332697ba45c16c0a0ce1891fa6794179ff
+
+Kotlin:        2.0.21
+Groovy:        3.0.22
+Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
+Launcher JVM:  17.0.21.1 (Amazon.com Inc. 17.0.21.1+2-LTS)
+Daemon JVM:    <workspace>/jdk (no JDK specified, using current Java home)
+OS:            Linux 6.18.64 amd64
+

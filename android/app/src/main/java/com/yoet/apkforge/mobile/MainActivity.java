@@ -66,6 +66,53 @@ public class MainActivity extends Activity {
   private final Handler ui = new Handler(Looper.getMainLooper());
   private CheckBox offline;
   private Switch ai, original;
+  private Button signOutput;
+  private File signingInput;
+  void pickSigningKey(){
+    Job done=ForgeService.latest;
+    if(done==null || !done.finished || !done.unsigned || done.bundle())return;
+    signingInput=done.apk;
+    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),109);
+  }
+
+  void signRelease(Uri uri){
+    File apk=signingInput;
+    signingInput=null;
+    if(apk==null||!new HistoryStore(ForgeService.history(this)).allowed(apk))return;
+    LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);
+    fields.setPadding(dp(22),dp(8),dp(22),0);
+    EditText alias=new EditText(this),pw=new EditText(this);
+    alias.setHint(tr("别名（单个密钥可留空）","Alias (optional for one key)"));
+    pw.setHint(tr("密钥库和密钥共用的密码","Store and key password"));
+    pw.setInputType(129);
+    pw.setSaveEnabled(false);pw.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+    fields.addView(alias);fields.addView(pw);
+    new AlertDialog.Builder(this).setTitle(tr("签署 Release APK","Sign Release APK"))
+      .setMessage(apk.getName()+tr("\n只签署已审查的产物。PKCS12 和密码不写入工程。","\nSign only reviewed outputs. Credentials stay outside the project."))
+      .setView(fields).setNegativeButton(t("取消"),null).setPositiveButton(tr("签名并验签","Sign and verify"),(d,w)->{
+        char[] secret=new char[pw.length()];pw.getText().getChars(0,pw.length(),secret,0);pw.setText("");
+        String name=alias.getText().toString().trim();
+        fileQueue.execute(()->{
+          File temp=null;
+          try(InputStream stream=getContentResolver().openInputStream(uri)){
+            if(stream==null)throw new IOException();
+            temp=File.createTempFile("sign", ".tmp",apk.getParentFile());
+            String cert=ReleaseKey.sign(stream,secret,name,apk,temp);
+            String hash=Fileset.hash(temp);
+            File result=new File(apk.getParentFile(),"signed-"+hash.substring(0,12)+".apk");
+            Fileset.move(temp,result);
+            ui.post(()->new AlertDialog.Builder(this).setTitle(tr("签名通过","Signature verified"))
+              .setMessage("SHA-256\n"+hash+"\n\nCertificate SHA-256\n"+cert)
+              .setPositiveButton(tr("导出","Export"),(x,y)->save(result)).setNegativeButton(tr("关闭","Close"),null).show());
+          }catch(Exception ex){
+            ui.post(()->toast(tr("签名失败，请检查密钥、别名和密码","Signing failed. Check key, alias and password.")));
+          }finally{Arrays.fill(secret,(char)0);if(temp!=null)temp.delete();}
+        });
+      }).show();
+  }
+  private Spinner outputMode;
+  private static final String[] TASKS={"assembleDebug","bundleDebug","assembleRelease","bundleRelease"};
+  String target(){return TASKS[Math.max(0,outputMode.getSelectedItemPosition())];}
   private Button review;
 
   int modelIndex() {
@@ -302,9 +349,9 @@ public class MainActivity extends Activity {
     LinearLayout specs = hero;
     addGap(specs, 12);
     LinearLayout facts = row(specs);
-    half(facts, metric("本地引擎", "Gradle 8.7"));
+    half(facts, metric("本地引擎", "Gradle 8.x"));
     half(facts, metric("工具链", "JDK 17"));
-    half(facts, metric("输出类型", "Debug APK"));
+    half(facts, metric("输出类型", "APK / AAB"));
     addGap(specs, 10);
     specs.addView(
         label(
@@ -372,8 +419,22 @@ public class MainActivity extends Activity {
     });
     idle.add(original);
     repairPanel.addView(original);
-    repairPanel.addView(label(tr("跳过声明解析，关闭 AI。构建时脚本可联网并读写应用私有文件。",
-        "Bypasses the parser and turns AI off. Scripts have network and app file access during builds."),12,MUTED));
+    repairPanel.addView(label(tr("强制原始模式并关闭 AI。默认遇到复杂配置会提示授权，脚本能读写私有文件并联网。",
+        "Force original scripts without AI. Complex projects prompt before execution. Scripts have network and app file access."),12,MUTED));
+    repairPanel.addView(label(tr("构建产物","Build output"),13,FG));
+    outputMode=new Spinner(this);
+    outputMode.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,
+        new String[]{"APK  ·  Debug","AAB  ·  Debug","APK  ·  Release","AAB  ·  Release"}));
+    outputMode.setMinimumHeight(dp(48));
+    outputMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+      public void onNothingSelected(AdapterView<?> v){}
+      public void onItemSelected(AdapterView<?> v,View row,int pos,long id){
+        if(again!=null){lastFinished=false; render();}
+      }
+    });
+    idle.add(outputMode);
+    repairPanel.addView(outputMode);
+    repairPanel.addView(label(tr("更改产物后重新测试。Release 不会自动使用调试密钥。","Retest after changes. Release does not inject a debug key."),12,MUTED));
     again = idleButton("准备并构建", true, this::build);
     results.addView(again);
     retest = idleButton("重新测试", false, this::testSource);
@@ -389,6 +450,8 @@ public class MainActivity extends Activity {
     addGap(results, 10);
     saveApk = actionButton("保存 APK 到…", true, () -> save(ForgeService.latest.apk));
     results.addView(saveApk);
+    signOutput=actionButton(tr("使用 PKCS12 签名","Sign with PKCS12"),false,this::pickSigningKey);
+    results.addView(signOutput);
     cancel =
         actionButton(
             "取消当前任务",
@@ -455,6 +518,7 @@ public class MainActivity extends Activity {
             false,
             () -> terms(() -> launch(new Intent(this, ForgeService.class).setAction("setup")))));
     install.addView(idleButton("导入工具包", false, () -> terms(this::importTools)));
+    install.addView(idleButton(tr("管理可选工具链","Optional toolchains"),false,this::toolchains));
     addGap(env, 8);
     section(panels[3], tr("偏好设置", "Preferences"), tr("开发者 · YOET 出品", "Developer · YOET"));
     LinearLayout prefs = card(panels[3], dp(28), SURFACE);
@@ -763,6 +827,8 @@ public class MainActivity extends Activity {
     if (!value.contentEquals(summary.getText())) summary.setText(value);
     summary.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);
     cancel.setVisibility(j != null && !j.finished ? View.VISIBLE : View.GONE);
+    signOutput.setVisibility(!busy&&j!=null&&j.success&&j.apk!=null&&j.unsigned&&!j.bundle()?View.VISIBLE:View.GONE);
+    saveApk.setText(j!=null&&j.bundle()?tr("保存 AAB 到…","Save AAB…"):t("保存 APK 到…"));
     saveApk.setVisibility(
         !busy && j != null && j.success && j.apk != null && j.apk.isFile()
             ? View.VISIBLE
@@ -784,7 +850,7 @@ public class MainActivity extends Activity {
 
   Intent sourceIntent(String action) {
     Intent i = new Intent(this, ForgeService.class).setAction(action).putExtra("example", sample);
-    i.putExtra("original",original.isChecked());
+    i.putExtra("original",original.isChecked()).putExtra("target",target());
     if (source != null) i.setData(source).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     return i;
   }
@@ -908,7 +974,7 @@ public class MainActivity extends Activity {
     new AlertDialog.Builder(this)
         .setTitle(t("构建 ") + title)
         .setMessage(
-            original.isChecked() ? tr(
+            ForgeService.needsTrust ? tr(
                 "即将运行此 ZIP 的原始脚本和插件。它们能读取、修改或上传源码、应用私有文件和签名密钥。离线模式不能阻止脚本联网。仅在你已审查并信任该工程时继续。",
                 "Original scripts and plugins can read, change or upload sources, private files and signing keys, even in offline mode. Proceed only after reviewing this project.")
             : t("Gradle 和插件拥有本应用权限。仅运行你信任的工程。应用拒绝未知脚本，但没有独立系统沙箱。联网解析依赖时仓库可见依赖坐标。导出的日志可能包含源码错误片段。\n\n")
@@ -928,7 +994,7 @@ public class MainActivity extends Activity {
                     () -> {
                       Intent i =
                           new Intent(this, ForgeService.class)
-                              .setAction("build")
+                              .setAction("build").putExtra("trustedScripts", ForgeService.needsTrust)
                               .putExtra("example", sample);
                       if (source != null)
                         i.setData(source).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -945,7 +1011,7 @@ public class MainActivity extends Activity {
       render();
       i.putExtra("offline", offline.isChecked());
       if ("test".equals(i.getAction()) || "build".equals(i.getAction()))
-        i.putExtra("original", original.isChecked()).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
+        i.putExtra("target",target()).putExtra("original", original.isChecked()).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
       startForegroundService(i);
       ui.postDelayed(
           () -> {
@@ -957,6 +1023,22 @@ public class MainActivity extends Activity {
       launching = false;
       toast("启动失败 · " + e.getMessage());
     }
+  }
+
+  void toolchains(){
+    File root=ForgeService.root(this);
+    List<String> rows=new ArrayList<>();
+    for(Setup.Part p:Setup.EXTRA)rows.add(p.label+" · "+Fileset.mb(p.bytes)
+        +(Setup.ready(root,p)?tr(" · 已安装"," · Installed"):tr(" · 按需下载"," · On demand")));
+    new AlertDialog.Builder(this).setTitle(tr("可选工具链","Optional toolchains"))
+      .setItems(rows.toArray(new String[0]),(d,k)->{
+        Setup.Part p=Setup.EXTRA[k];
+        if(!Setup.ready(root,p)){toast(tr("匹配工程构建时自动下载","Downloaded when needed"));return;}
+        new AlertDialog.Builder(this).setTitle(p.label)
+          .setMessage(tr("删除后，下次用到时需重新下载。","The next build that needs this tool will download it again."))
+          .setNegativeButton(t("取消"),null).setPositiveButton(tr("删除","Delete"),(x,y)->
+            launch(new Intent(this,ForgeService.class).setAction("drop-tool").putExtra("part",k))).show();
+      }).show();
   }
 
   void importTools() {
@@ -1025,7 +1107,7 @@ public class MainActivity extends Activity {
             .setType(
                 file.getName().endsWith(".apk")
                     ? "application/vnd.android.package-archive"
-                    : "text/plain")
+                    : file.getName().endsWith(".aab")?"application/octet-stream":"text/plain")
             .putExtra(Intent.EXTRA_TITLE, file.getName());
     startActivityForResult(i, 103);
   }
@@ -1039,6 +1121,7 @@ public class MainActivity extends Activity {
       return;
     }
     Uri uri = data.getData();
+    if(code==109 && uri!=null){signRelease(uri);return;}
     if (code == 107 && uri != null)
       launch(
           new Intent(this, ForgeService.class)

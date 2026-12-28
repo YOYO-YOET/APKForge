@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 d = root/'distribution'
 out = root/'out'
 out.mkdir(exist_ok=True)
-prefix = 'APKForge-0.7.1-'
+prefix = 'APKForge-0.8.0-'
 
 def join(key):
     return b''.join(f.read_bytes() for f in sorted((d/'parts').glob(key+'.*')))
@@ -41,7 +41,7 @@ with ZipFile(BytesIO(base)) as old, ZipFile(out/(prefix+'Windows-x64.zip'),'w') 
         data=old.read(item) if path.startswith(('runtime/','examples/','.github/')) else (root/'windows'/path).read_bytes()
         put(z,item,data)
 for key,label in [('main','arm64'),('side','Compat-arm64')]:
-    apk=join('v701-'+key+'-start')+runtime+join('v701-'+key+'-end')
+    apk=join('v800-'+key+'-start')+runtime+join('v800-'+key+'-end')
     (out/(prefix+label+'.apk')).write_bytes(apk)
 for name in ['CHANGELOG','TEST-REPORT']:
     (out/(prefix+name+'.md')).write_bytes((root/(name+'.md')).read_bytes())

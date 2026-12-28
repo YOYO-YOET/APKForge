@@ -6,7 +6,7 @@ mkdir -p "$OUT"/{classes,gradle-cache/caches,inputs}
 P=app/src/main/java/com/yoet/apkforge/mobile
 JAR=app/libs/apksig-8.5.2.jar
 gcc -O2 tools/native/watch.c -o "$OUT/watch"
-javac -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" "$P"/{Engine,Setup,ModelStore,Job,Fileset,Plan,LocalLibraries,Layouts,DisplayPolicy,EntryPolicy,HistoryStore}.java tests/{HostAcceptance,AaptEntryTest,DisplayTest,EntryHistoryTest}.java
+javac -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" "$P"/{BundleCheck,Engine,Setup,ModelStore,Job,Fileset,Plan,LocalLibraries,Layouts,DisplayPolicy,EntryPolicy,HistoryStore}.java tests/{HostAcceptance,AaptEntryTest,DisplayTest,EntryHistoryTest}.java
 host_runner(){ java -cp "$OUT/classes:$JAR" com.yoet.apkforge.mobile.HostAcceptance "$OUT" "$@"; }
 if [ ! -d "$OUT/gradle-cache/caches/modules-2" ];then cp -r "$CACHE/caches/modules-2" "$OUT/gradle-cache/caches/"; fi
 python3 tests/samples.py "$OUT/inputs" .

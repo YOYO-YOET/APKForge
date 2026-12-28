@@ -1,0 +1,206 @@
+正在检查项目依赖
+Gradle 8.7 · :app:bundleDebug · 离线模式
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: platform-tools package is not installed.
+FORGE_GRAPH 43
+FORGE_RESOLVE debugRuntimeClasspath
+Configuration 'debugRuntimeClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+FORGE_COMPONENTS 1
+FORGE_READY
+正在准备构建任务
+> Task :app:preBuild UP-TO-DATE
+正在编译项目
+> Task :app:preDebugBuild UP-TO-DATE
+正在编译项目
+> Task :app:generateDebugResValues UP-TO-DATE
+正在编译项目
+> Task :app:mapDebugSourceSetPaths
+正在编译项目
+> Task :app:generateDebugResources
+正在编译项目
+> Task :app:mergeDebugResources
+正在编译项目
+> Task :app:createDebugCompatibleScreenManifests
+正在编译项目
+> Task :app:extractDeepLinksDebug
+正在编译项目
+> Task :app:processDebugMainManifest
+正在编译项目
+> Task :app:processDebugManifest
+正在编译项目
+> Task :app:processApplicationManifestDebugForBundle
+正在编译项目
+> Task :app:checkDebugAarMetadata
+正在编译项目
+> Task :app:packageDebugResources
+正在编译项目
+> Task :app:mergeDebugShaders
+正在编译项目
+> Task :app:compileDebugShaders NO-SOURCE
+正在编译项目
+> Task :app:generateDebugAssets UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugAssets
+正在编译项目
+> Task :app:parseDebugLocalResources
+正在编译项目
+> Task :app:processDebugJavaRes NO-SOURCE
+正在编译项目
+> Task :app:processDebugManifestForPackage
+正在编译项目
+> Task :app:checkDebugDuplicateClasses
+正在编译项目
+> Task :app:mergeDebugJavaResource
+正在编译项目
+> Task :app:processDebugResources
+正在编译项目
+> Task :app:desugarDebugFileDependencies
+正在编译项目
+> Task :app:mergeDebugStartupProfile
+正在编译项目
+> Task :app:javaPreCompileDebug
+正在编译项目
+> Task :app:mergeExtDexDebug
+正在编译项目
+> Task :app:mergeLibDexDebug
+正在编译项目
+> Task :app:bundleDebugResources
+正在编译项目
+> Task :app:compileDebugJavaWithJavac
+正在编译项目
+> Task :app:dexBuilderDebug
+正在编译项目
+> Task :app:mergeDebugJniLibFolders
+正在编译项目
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+正在编译项目
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+正在编译项目
+> Task :app:writeDebugAppMetadata
+正在编译项目
+> Task :app:parseDebugIntegrityConfig
+正在编译项目
+> Task :app:mergeProjectDexDebug
+正在编译项目
+> Task :app:buildDebugPreBundle
+正在编译项目
+> Task :app:packageDebugBundle
+正在编译项目
+> Task :app:signDebugBundle
+正在编译项目
+> Task :app:produceDebugBundleIdeListingFile
+正在编译项目
+> Task :app:createDebugBundleListingFileRedirect
+正在编译项目
+> Task :app:bundleDebug
+正在编译项目
+
+BUILD SUCCESSFUL in 10s
+35 actionable tasks: 34 executed, 1 up-to-date
+正在查找 APK / AAB
+PASS AAB {'package': 'Android App Bundle', 'versionName': '—', 'versionCode': '—', 'min': '—', 'target': '—', 'abis': [], 'size': 3475, 'sha256': 'cf2e5e67b8a6bba24bd640ca4436e1ac33d9d0b62d903bef45c50fd784b9f6b6', 'signed': False, 'signature': 'UNSIGNED · 未签名', 'certificate': '', 'mode': 'Debug'}
+正在检查项目依赖
+Gradle 8.7 · :app:assembleDebug · 离线模式
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: platform-tools package is not installed.
+FORGE_GRAPH 41
+FORGE_RESOLVE debugRuntimeClasspath
+Configuration 'debugRuntimeClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+FORGE_COMPONENTS 1
+FORGE_READY
+正在准备构建任务
+> Task :app:preBuild UP-TO-DATE
+正在编译项目
+> Task :app:preDebugBuild UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+正在编译项目
+> Task :app:javaPreCompileDebug UP-TO-DATE
+正在编译项目
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+正在编译项目
+> Task :app:generateDebugResValues UP-TO-DATE
+正在编译项目
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+正在编译项目
+> Task :app:generateDebugResources UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugResources UP-TO-DATE
+正在编译项目
+> Task :app:packageDebugResources UP-TO-DATE
+正在编译项目
+> Task :app:parseDebugLocalResources UP-TO-DATE
+正在编译项目
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+正在编译项目
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+正在编译项目
+> Task :app:processDebugMainManifest UP-TO-DATE
+正在编译项目
+> Task :app:processDebugManifest UP-TO-DATE
+正在编译项目
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+正在编译项目
+> Task :app:processDebugResources UP-TO-DATE
+正在编译项目
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugShaders UP-TO-DATE
+正在编译项目
+> Task :app:compileDebugShaders NO-SOURCE
+正在编译项目
+> Task :app:generateDebugAssets UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugAssets UP-TO-DATE
+正在编译项目
+> Task :app:compressDebugAssets
+正在编译项目
+> Task :app:processDebugJavaRes NO-SOURCE
+正在编译项目
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+正在编译项目
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+正在编译项目
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugStartupProfile UP-TO-DATE
+正在编译项目
+> Task :app:mergeExtDexDebug UP-TO-DATE
+正在编译项目
+> Task :app:mergeLibDexDebug UP-TO-DATE
+正在编译项目
+> Task :app:dexBuilderDebug UP-TO-DATE
+正在编译项目
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+正在编译项目
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+正在编译项目
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+正在编译项目
+> Task :app:validateSigningDebug
+正在编译项目
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+正在编译项目
+> Task :app:writeDebugSigningConfigVersions
+正在编译项目
+> Task :app:packageDebug
+正在生成 APK / AAB
+> Task :app:createDebugApkListingFileRedirect
+正在编译项目
+> Task :app:assembleDebug
+正在编译项目
+
+BUILD SUCCESSFUL in 7s
+32 actionable tasks: 5 executed, 27 up-to-date
+正在查找 APK / AAB
+PASS APK {'package': 'example.forge.demojava', 'versionName': '1.2.0', 'versionCode': '7', 'min': '23', 'target': '34', 'abis': [], 'size': 8802, 'sha256': '05bda5e9db51e1af5baa3921d77c9829ff5810a8241eee5f9b454dfac48e9d0c', 'signed': True, 'signature': '调试证书 · 验证通过', 'certificate': '00973e9befee4e65c419e0966f21002214474afb8b2661d461bb2093c4729105', 'mode': 'Debug'}

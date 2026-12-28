@@ -1,8 +1,8 @@
-0.7.1 supports ABI filters, prebuilt jniLibs and packaging options. For reviewed projects enable Original Gradle scripts and retest. This disables AI and preserves scripts and version catalogs with a separate cache. Preflight checks layout only. At build time scripts can access or upload app files and keys even in offline mode. Gradle 8.7 and SDK 34 remain fixed. No NDK is bundled.
+0.8.0 offers Debug and Release APK and AAB. Retest after switching. Gradle 8.7, 8.9, 8.11.1 and 8.13 and SDK 33–36 are available on demand with JDK 17. Original scripts require trust and cannot run in AI mode. Scripts can access and upload private data even offline. Sign unsigned Release APKs via PKCS12 after building. Use project signing or an external signer for AAB.
 
-0.7.1 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+0.8.0 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
 
-# APK Forge 0.7.1 User guide
+# APK Forge 0.8.0 User guide
 
 ## First launch and local history
 Review the risks on first launch. Open the full notice if needed. Check the box and confirm to see release notes, or decline to exit. Android SDK terms and build authorization remain separate. Reopen announcements from the bell or Settings.
@@ -31,7 +31,6 @@ On desktop, extract the Windows x64 ZIP and run Start.cmd (Python included); on 
 
 ## Supported sources
 Desktop accepts ZIP, TAR, TAR.GZ/TGZ and local folders, up to 512 MiB. It recognizes nested Android Gradle Groovy/Kotlin DSL projects with multiple application/library modules. Valid settings.gradle(.kts), build.gradle(.kts), an application plugin and Android project are required. Match Gradle/AGP/JDK/SDK to the project's original versions. Dynamic configuration recognition has limits; unknown plugins, NDK and complex variants require extra tools and real tests. Debug and Release using existing signing configuration may be attempted.
-Android accepts ZIP up to 192 MiB, 384 MiB extracted, 80 MiB per file and 20,000 entries. Fixed Gradle 8.7, AGP 8.5.2, compileSdk 34, Build Tools 34.0.0, JDK 17 and Kotlin 1.9.24. Supports one application with top-level library modules, Java/Kotlin, fixed Maven coordinates, project dependencies, standard src/main/AndroidManifest.xml and resources. Only a restricted declarative Groovy/Kotlin DSL subset; buildSrc, version catalogs, custom scripts, unknown plugins, AIDL/NDK, Release signing, multiple variants and Flutter are rejected or unsupported. Android ARM64 (minSdk 28); Android 17/16 KiB kernels still require device testing.
 
 ## On your phone
 Choose a ZIP or sample under Project. Task opens automatically with modules, declared dependencies, free space and tool files. Tools lists the three packages and missing sizes. Prepare online or import the ZIPs manually. Return to Task and retest to refresh the source report after setup. Select Prepare & build and confirm trust. After success, select Save APK… or use History to export prior reports and logs. Settings includes appearance, language and legal notices.

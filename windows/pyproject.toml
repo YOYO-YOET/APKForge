@@ -1,6 +1,6 @@
 [project]
 name = "apk-forge-local"
-version = "0.7.1"
+version = "0.8.0"
 description = "Local-first Android Gradle APK builder"
 requires-python = ">=3.11"
 dependencies = []

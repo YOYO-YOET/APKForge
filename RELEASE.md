@@ -1,11 +1,11 @@
-# APK Forge 0.7.1 · 2026-12-28
+# APK Forge 0.8.0 · 2026-12-28
 
-- 修复合法 ndk / abiFilters 声明被拒，以及 **/*.so 通配符被识别成注释的问题。支持常见 JNI、资源压缩、打包、调试开关和构建变体依赖声明。
-- 接收标准 jniLibs 路径中的预编译库。保留 ABI 和原始打包要求。诊断指出模块、行号、语法块和关键字。
-- Android 新增「原始 Gradle 脚本」选项，默认关闭。允许可信项目使用版本目录和自定义脚本，独立缓存，与 AI 互斥，切换后重新预检。
-- 两端的资源扫描排除 android.R 系统引用。Windows 更新 Java 扫描桥。
-- 并行安装版使用独立应用 ID，标准版保留包名。测试证书与 0.7.0 不同。
+- Android 遇到复杂 Gradle 配置时自动识别原始工程，预检只读，确认可信后运行真实 Gradle。支持常见 Kotlin DSL、Compose、版本目录、嵌套模块和 buildSrc。保留原有受限模式，AI 不自动切换到脚本执行。
+- 增加 Gradle 8.9、8.11.1、8.13、SDK 33、35、36 和 Build Tools 35.0.0 的固定版本下载、断点续传、校验和移除。保留 Gradle 8.7、SDK 34、Build Tools 34.0.0 和内置 JDK 17。按可用内存、CPU、存储调整资源，启用 Gradle 构建缓存。
+- 增加单 Activity 散装源码整理，从模块备份找回明确匹配的字符串、颜色与尺寸。工作副本预览，不覆盖输入。
+- 两端增加 Debug / Release 和 APK / AAB 选择。区分未签名与已验签。Android 支持在构建完成后使用单独的 PKCS12 签署未签名 Release APK。桌面支持已有项目签名。AAB 可另用 JDK 签名。
+- 标准版和共存版分别保留 0.7.1 的包名、证书。Android 客户端仅 ARM64。没有新增系统权限，没有打包模型或 NDK。
 
-已装 0.7.0 请下载 APKForge-0.7.1-Compat-arm64.apk，可保留原应用和数据。普通 arm64.apk 无法覆盖旧签名。不要为测试卸载旧版。共存版不共享模型、密钥或缓存。
+已安装 APK Forge 0.7.1 请选择 arm64.apk，APK Forge Compat 0.7.1 请选择 Compat-arm64.apk。0.7.0 签名不同，不要为测试卸载旧版。Windows 解压后运行 Start.cmd。
 
-原始脚本能以应用权限访问数据、密钥和网络，仅对已审查的项目开启。APK Forge 0.7.0 原始 ZIP 使用默认模式即可。测试范围见 TEST-REPORT，未在 Android 或 Windows 实机运行。
+仅信任你审查过的脚本，Gradle 可使用应用权限读写文件和联网。Linux 宿主机完成编译、签名、SDK 与工程回归，未在 Android 或 Windows 实机运行。C++ 为 Linux NDK 交叉编译，未提供手机 NDK。完整记录见 TEST-REPORT。

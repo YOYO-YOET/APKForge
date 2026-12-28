@@ -1,0 +1,36 @@
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 30 days
+	for: CN=Disposable
+PASS disposable PKCS12 · 80d8333df04870265571aeaca6e39bc09e0d1e044c9f1e3349a16a9d65e8daa4 · 450f439cfa1e367acbac24899bc693b7317479d52b8405e281f084461c2b8ec7
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Disposable
+Signer #1 certificate SHA-256 digest: 80d8333df04870265571aeaca6e39bc09e0d1e044c9f1e3349a16a9d65e8daa4
+Signer #1 certificate SHA-1 digest: 66f2fc40e26fb312a6594300cae4256f54fe18cf
+Signer #1 certificate MD5 digest: 6d5fd682995aef4c9491a1502021121b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 90b468cbb157fb60538133b6ccb4b9f9d0b589c17fc235037de65e343fba3e72
+Signer #1 public key SHA-1 digest: 21c458103b8d86796dec0e62c733af4e7a81bff0
+Signer #1 public key MD5 digest: ac0d686cdb3981c338e42f514a4992d8
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/version-control-info.textproto not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+jar signed.
+
+Warning: 
+The signer's certificate is self-signed.
+VERIFIED
+Exception in thread "main" java.lang.SecurityException: SHA-256 digest error for BundleConfig.pb
+	at java.base/sun.security.util.ManifestEntryVerifier.verify(ManifestEntryVerifier.java:256)
+	at java.base/java.util.jar.JarVerifier.processEntry(JarVerifier.java:255)
+	at java.base/java.util.jar.JarVerifier.update(JarVerifier.java:242)
+	at java.base/java.util.jar.JarVerifier$VerifierStream.read(JarVerifier.java:489)
+	at java.base/java.io.InputStream.read(InputStream.java:218)
+	at com.yoet.apkforge.mobile.BundleCheck.verify(BundleCheck.java:20)
+	at com.yoet.apkforge.mobile.Bridge.main(Bridge.java:15)
+PASS changed bundle rejected

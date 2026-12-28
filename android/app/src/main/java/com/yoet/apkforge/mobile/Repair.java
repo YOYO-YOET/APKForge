@@ -177,6 +177,31 @@ final class Repair {
       if (!main.equals(root)) mains.add(main);
     }
     if (mains.size() > 24) throw new IOException("Too many modules");
+    if(mains.isEmpty() && files.stream().noneMatch(f -> f.getName().matches("AndroidManifest.xml|(settings|build)[.]gradle([.]kts)?"))){
+      List<File> code=new ArrayList<>();
+      Set<String> names=new HashSet<>();
+      int activities=0;
+      for(File file:files){
+        if(!file.getName().matches("[a-zA-Z_][a-zA-Z0-9_]*[.](java|kt)"))continue;
+        String source=Fileset.read(file);
+        String pkg=find("(?m)^\\s*package\\s+("+PKG+")",source);
+        if(pkg.isEmpty()||!names.add(pkg+"."+file.getName())){code.clear();break;}
+        if(source.matches("(?s).*\\b(?:extends|:)\\s*(?:android[.]app[.])?Activity\\b.*")
+            || source.matches("(?s).*class\\s+\\w+\\s*:\\s*Activity\\b.*"))activities++;
+        code.add(file);
+      }
+      if(activities==1 && code.size()<=24){
+        File main=new File(root,"app/src/main");
+        for(File file:code){
+          String source=Fileset.read(file);
+          String pkg=find("(?m)^\\s*package\\s+("+PKG+")",source);
+          File target=new File(main,"java/"+pkg.replace('.','/')+"/"+file.getName());
+          put(root,target,source,"Source / 源码副本");
+          files.add(target);
+        }
+        mains.add(main);
+      }
+    }
     if (mains.isEmpty()) notes.add("原布局规则检查 / Standard layout inspection");
     for (File main : mains) {
       j.check();
@@ -213,7 +238,7 @@ final class Repair {
         if (!path.matches(".*\\.(kt|java|xml)")) continue;
         if (f.length() > 128 * 1024 || (read += f.length()) > 8 * Fileset.M)
           throw new IOException("AI scan limit / 扫描内容超过限制");
-        String s = Fileset.read(f);
+        String s = additions.containsKey(rel(root,f)) ? additions.get(rel(root,f)) : Fileset.read(f);
         if (!path.endsWith(".xml")) {
           kt |= path.endsWith(".kt");
           String pack = find("(?m)^\\s*package\\s+(" + PKG + ")", s);
@@ -335,12 +360,33 @@ final class Repair {
               + clip(build.substring(Math.max(0, build.length() - 220)), 220)
               + "\nSource: "
               + sample;
+      Map<File,String> backupText=new LinkedHashMap<>();
+      for(File f:files)if(f.toPath().startsWith(module.toPath()) && rel(module,f).matches("(backup|original)/res/values/[^/]+[.]xml") && f.length()<=65536 && backupText.size()<8)
+        backupText.put(f,Fileset.read(f));
+      Set<File> backups=backupText.keySet();
       for (String item : refs) {
         j.check();
         String[] pair = item.split("/");
         String type = pair[0], name = pair[1];
         boolean fixed = false;
-        if (type.matches("string|dimen|color") && predictor != null && calls < 4) {
+        if(!backups.isEmpty() && additions.size()<30 && type.matches("string|color|dimen")&&name.matches("[a-zA-Z_][a-zA-Z0-9_]*")){
+          // Only restore one exact, simple, unqualified archived value within the same module.
+          Set<String> candidates=new LinkedHashSet<>();
+          Pattern old=Pattern.compile("<"+type+"\\s+name=[\"']"+Pattern.quote(name)+"[\"']\\s*>([^<>]{1,100})</"+type+">");
+          for(File file:backups){
+            Matcher v=old.matcher(backupText.get(file));
+            while(v.find())candidates.add(v.group(1));
+          }
+          if(candidates.size()==1){
+            String recovered=value(type,candidates.iterator().next());
+            if(!recovered.isEmpty()){
+              put(root,new File(main,"res/values/forge_recovered_"+name.toLowerCase(Locale.ROOT)+"_"+type+".xml"),
+                "<resources><"+type+" name=\""+name+"\">"+recovered+"</"+type+"></resources>\n","Backup / 归档恢复");
+              fixed=true;
+            }
+          }
+        }
+        if (!fixed && type.matches("string|dimen|color") && predictor != null && calls < 4) {
           File output =
               new File(
                   main,

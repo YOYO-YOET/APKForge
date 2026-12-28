@@ -9,6 +9,14 @@ import java.util.*;
 /** Standalone JVM adapter for the desktop client. No project classes on the classpath. */
 public final class Bridge {
   public static void main(String[] args) throws Exception {
+    if(args.length==2 && args[0].equals("--verify-bundle")){
+      File temp=Files.createTempDirectory("bundle-check").toFile();
+      try(Job job=new Job(temp)){
+        BundleCheck.verify(job,new File(args[1]));
+        System.out.println(job.unsigned?"UNSIGNED":"VERIFIED");
+      }finally{Fileset.erase(temp);}
+      return;
+    }
     File root = new File(args[0]).getCanonicalFile();
     File work = root.getParentFile();
     try (Job j = new Job(new File(work, "analysis"))) {

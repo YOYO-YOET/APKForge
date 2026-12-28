@@ -164,6 +164,11 @@ def scan(base):
         ):
             continue
         info, script = module_info(d, root, aliases)
+        if not info["compile"]:
+            values = catalog.get("versions", {})
+            ref = grab(r"compileSdk(?:Version)?\s*=?\s*libs[.]versions[.]([a-zA-Z0-9_]+)", script)
+            if ref and str(values.get(ref,"")).isdigit():
+                info["compile"] = str(values[ref])
         scripts.append(script)
         if info["module"] == ":" and not info["application"]:
             continue

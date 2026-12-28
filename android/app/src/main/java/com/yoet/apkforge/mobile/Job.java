@@ -15,7 +15,18 @@ final class Job implements Closeable {
   volatile boolean cancelled, finished, success;
   volatile String stage = "准备工作区", detail = "", progress = "", summary = "", failure = "";
   volatile long end;
-  volatile File apk; boolean repairTests;
+  volatile File apk; boolean repairTests, unsigned;
+  String target="assembleDebug";
+  int workers=2, heap=1500;
+  void budget(long available,int cpus,long free){
+    heap=(int)Math.min(2560,Math.max(512,available*40/100));
+    workers=Math.max(1,Math.min(Math.min(4,Math.max(1,cpus/2)),heap/700));
+    if(free<1800)workers=1;
+    log("JVM "+heap+" MiB · "+workers+" workers · "+available+" MiB available");
+  }
+  boolean bundle(){return target.startsWith("bundle");}
+  boolean release(){return target.endsWith("Release");}
+  String variant(){return release()?"release":"debug";}
   volatile Process active;
   volatile Closeable stream;
   private final PrintWriter out;

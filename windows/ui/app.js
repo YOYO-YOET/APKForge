@@ -275,7 +275,7 @@ function analysis(r) {
    p.issues.length
      ? `<div class="actions">${btn("home", "导入其他项目", "primary")}${btn("clean", "清理源码副本")}</div>`
      : `<h2>构建选项</h2>
- <div class="choices"><label>构建类型<select id="mode"><option>Debug</option><option>Release</option></select></label>${selector}<label><input id="offline" type="checkbox">Gradle 离线模式</label></div>
+ <div class="choices"><label>${tr("构建产物","Output")}<select id="format"><option>APK</option><option>AAB</option></select></label><label>构建类型<select id="mode"><option>Debug</option><option>Release</option></select></label>${selector}<label><input id="offline" type="checkbox">Gradle 离线模式</label></div>
  <p id="release"></p>${notes(e.errors, "warn")}${notes(e.warnings, "warn")}${install}
  <div class="note warn">Gradle 脚本拥有当前用户的文件和网络权限。工作副本不提供系统沙箱。陌生源码请在隔离虚拟机中处理，离线选项也无法阻止脚本自行联网。</div>
  <label><input type="checkbox" id="trusted">我信任这份源码，允许在本机执行构建脚本</label>
@@ -292,7 +292,7 @@ function analysis(r) {
       if ($("license")) $("license").disabled = !install.checked;
       $("release").textContent =
         $("mode").value === "Release"
-          ? "使用项目已有签名配置。未签名 APK 不能直接安装，签名通过也不代表已取得上架资格。"
+          ? "使用项目已有签名配置。未签名产物不能直接安装，签名通过也不代表已取得上架资格。"
           : "";
       const ready =
         $("trusted").checked &&
@@ -357,7 +357,7 @@ function result(r) {
    .map(
      (
        a,
-     ) => `<section class="card result ${a.signed ? "" : "unsigned"}"><div class="row"><h2>${esc(a.file)}</h2>${saveBtn(a.file, "保存 APK", "primary")}</div>
+     ) => `<section class="card result ${a.signed ? "" : "unsigned"}"><div class="row"><h2>${esc(a.file)}</h2>${saveBtn(a.file, a.file.endsWith(".aab") ? tr("保存 AAB","Save AAB") : "保存 APK", "primary")}</div>
  <p>${esc(a.package)} · ${esc(a.module)}</p>
  ${facts([
    ["文件大小", fmt(a.size)],
@@ -411,6 +411,7 @@ async function handle(b) {
         action === "build"
           ? {
               mode: $("mode").value,
+              format: $("format").value,
               offline: $("offline").checked,
               install: !!$("install")?.checked,
               acceptSDK: !!$("license")?.checked,

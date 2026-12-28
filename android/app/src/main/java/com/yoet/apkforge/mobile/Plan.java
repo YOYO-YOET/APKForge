@@ -34,6 +34,85 @@ final class Plan {
     this.job = job;
   }
 
+  final Set<Integer> platforms=new TreeSet<>();
+  String gradle="8.7", agp="", kotlinPlugin="", tools="", requestedJava="";
+  boolean nativeBuild,compose,catalog,buildLogic,wrapper;
+  String appDir(){return app.equals(":")?"":app.substring(1).replace(':','/')+"/";}
+  String task(){return (app.equals(":")?"":app)+":"+job.target;}
+  String versionsText(){
+    return "Gradle "+gradle+(wrapper?" (wrapper)":" (default)")+" · JDK 17"
+      +(requestedJava.isEmpty()?"":" · Java target "+requestedJava)
+      +(agp.isEmpty()?"":" · AGP "+agp)+(kotlinPlugin.isEmpty()?"":" · Kotlin "+kotlinPlugin)
+      +" · SDK "+platforms+" · Build Tools "+(tools.isEmpty()?"AGP default":tools)
+      +(compose?" · Compose":"")+(catalog?" · TOML":"")+(buildLogic?" · buildSrc/build-logic":"")
+      +(nativeBuild?" · NDK/CMake required (not bundled)":"");
+  }
+  void scanTools(File root) throws Exception {
+    File props=new File(root,"gradle/wrapper/gradle-wrapper.properties");
+    if(props.isFile()){
+      Properties values=new Properties();
+      values.load(new StringReader(Fileset.read(props)));
+      String v=findVersion("gradle-([0-9.]+)-(?:bin|all)[.]zip",values.getProperty("distributionUrl",""));
+      if(!v.isEmpty()){gradle=v;wrapper=true;}
+    }
+    try(Stream<Path> stream=Files.walk(root.toPath())){
+      Iterator<Path> it=stream.iterator();
+      while(it.hasNext()){
+        job.check();
+        File f=it.next().toFile();
+        String n=f.getName();
+        buildLogic|=n.equals("buildSrc")||n.equals("build-logic");
+        nativeBuild|=n.equals("CMakeLists.txt")||n.equals("Android.mk");
+        if(!(n.matches("(build|settings)[.]gradle([.]kts)?")||n.equals("libs.versions.toml"))||!f.isFile()||f.length()>131072)continue;
+        boolean toml=n.endsWith(".toml");
+        catalog|=toml;
+        String s=Fileset.read(f);
+        compose|=s.contains("composeOptions")||s.contains("androidx.compose")||s.contains("compose = true");
+        nativeBuild|=s.contains("externalNativeBuild");
+        Matcher m=match("(?m)^\\s*compileSdk(?:Version)?\\s*(?:=|\\()?\\s*[\"']?(\\d{2,3})\\b",s);
+        while(m.find())platforms.add(Integer.parseInt(m.group(1)));
+        if(toml){
+          String api=findVersion("(?im)^\\s*compile[-_.]?sdk\\s*=\\s*[\"']?(\\d{2,3})\\b",s);
+          if(!api.isEmpty())platforms.add(Integer.valueOf(api));
+        }
+        if(agp.isEmpty())agp=findVersion("(?m)(?:com[.]android[.](?:application|library)[\"']\\s*\\)?\\s*version\\s*[\"']|com[.]android[.]tools[.]build:gradle:|^\\s*agp\\s*=\\s*[\"'])([0-9.]+)",s);
+        if(kotlinPlugin.isEmpty())kotlinPlugin=findVersion("(?m)(?:org[.]jetbrains[.]kotlin[.]android[\"']\\s*\\)?\\s*version\\s*[\"']|^\\s*kotlin\\s*=\\s*[\"'])([0-9.]+)",s);
+        if(tools.isEmpty())tools=findVersion("buildToolsVersion\\s*=?\\s*[\"']([0-9.]+)",s);
+        if(requestedJava.isEmpty())requestedJava=findVersion("(?:JavaVersion.VERSION_|jvmToolchain\\(|JavaLanguageVersion.of\\()([0-9_]+)",s);
+      }
+    }
+    if(platforms.isEmpty())platforms.add(34);
+    if(!wrapper && agp.matches("8[.][0-9]+[.][0-9]+")){
+      int minor=Integer.parseInt(agp.split("[.]")[1]);
+      gradle=minor>=11?"8.13":minor>=8?"8.11.1":minor>=7?"8.9":"8.7";
+    }
+    job.log(versionsText());
+  }
+  static String findVersion(String pattern,String text){
+    Matcher m=match(pattern,text);return m.find()?m.group(1):"";
+  }
+
+  // Preflight never runs project code. Only the explicit build action authorizes original scripts.
+  static Plan auto(Job job,File src,File work,boolean forceOriginal,boolean repaired) throws Exception {
+    Plan plan;
+    try{
+      plan=forceOriginal?original(job,src,work):inspect(job,src,work);
+    }catch(IOException unsupported){
+      job.check();
+      if(forceOriginal||repaired)throw unsupported;
+      String reason=String.valueOf(unsupported.getMessage());
+      if(reason.contains("本地库无效")||reason.contains("本地库路径无效")||reason.contains("本地库数量")
+          ||reason.contains("空间不足")||reason.contains("缺少本地库"))throw unsupported;
+      Fileset.erase(work);
+      try {plan=original(job,src,work);}
+      catch(IOException ambiguous){throw new IOException(unsupported.getMessage()+" / "+ambiguous.getMessage(),ambiguous);}
+      job.log("已选择原始脚本 / Original scripts selected · "+unsupported.getMessage());
+    }
+    plan.scanTools(plan.original?plan.work:plan.local.root);
+    job.detail=plan.task()+" · "+plan.versionsText();
+    return plan;
+  }
+
   boolean original;
 
   // The caller binds this mode to the reviewed ZIP digest. Preflight never evaluates scripts.
@@ -56,9 +135,9 @@ final class Plan {
     Path root=roots.get(0);
     Plan p=new Plan(job,work);
     p.original=true;
-    p.layout="Original Gradle (trusted scripts, layout only)";
+    p.layout="Original Gradle · review before execution / 原始脚本需审核";
     p.name=root.getFileName().toString();
-    p.lang="Gradle 8.7";
+    p.lang="Gradle";
     List<String> apps=new ArrayList<>();
     try(Stream<Path> stream=Files.walk(root)){
       for(Iterator<Path> it=stream.iterator();it.hasNext();){
@@ -67,7 +146,7 @@ final class Plan {
         if(!Files.isRegularFile(file)) continue;
         Path relative=root.relativize(file);
         String path=relative.toString().replace(File.separatorChar,'/');
-        if(path.matches("(.*/)?([.]gradle|[.]git|[.]idea|[.]cxx)/.*") || path.matches("(?:[^/]+/)?build/.*")
+        if(path.matches("(.*/)?([.]gradle|[.]git|[.]idea|[.]cxx)/.*") || path.matches("(?:[^/]+/)*build/.*") && !path.contains("/src/")
             || path.matches("(.*/)?(local[.]properties|gradlew([.]bat)?|gradle/wrapper/gradle-wrapper[.]jar)")
             || path.toLowerCase(Locale.ROOT).matches(".*[.](jks|keystore|p12|pfx|apk|aab)"))continue;
         if(path.equals("gradle.properties")){
@@ -82,9 +161,10 @@ final class Plan {
           p.extra=writer.toString("ISO-8859-1");
           continue;
         }
-        if(path.matches("[A-Za-z][A-Za-z0-9_-]{0,60}/build[.]gradle([.]kts)?")){
-          String id=":"+relative.getName(0);
-          p.modules.add(id);
+        if(path.matches("(?:[A-Za-z][A-Za-z0-9_-]{0,60}/){0,12}build[.]gradle([.]kts)?")
+            && !path.matches("(buildSrc|build-logic)/.*") && (relative.getNameCount()>1||new File(root.toFile(),"src/main").isDirectory())){
+          String id=":"+path.substring(0,Math.max(0,path.lastIndexOf('/'))).replace('/',':');
+          if(!p.modules.contains(id))p.modules.add(id);
           if(Files.size(file)<=128*1024 && Fileset.read(file.toFile()).matches("(?s).*(com[.]android[.]application|libs[.]plugins[.]android[.]application).*"))apps.add(id);
         }
         File dest=work.toPath().resolve(relative).toFile();

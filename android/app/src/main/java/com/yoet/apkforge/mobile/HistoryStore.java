@@ -12,7 +12,7 @@ final class HistoryStore {
 
   static int kind(File f){
     String n=f.getName();
-    if(n.endsWith(".apk"))return APK;
+    if(n.endsWith(".apk")||n.endsWith(".aab"))return APK;
     if(n.equals("build.log"))return LOG;
     if(n.equals("preflight.txt"))return REPORT;
     return -1;

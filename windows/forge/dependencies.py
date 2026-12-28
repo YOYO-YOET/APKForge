@@ -41,7 +41,7 @@ gradle.taskGraph.whenReady { graph ->
         if (!task.project.plugins.hasPlugin("com.android.application")) {
             throw new GradleException("Requested module is not an Android application: " + task.path)
         }
-        def suffix = task.name.substring("assemble".length())
+        def suffix = task.name.replaceFirst('^(assemble|bundle)', '')
         def configs = task.project.configurations.findAll { c ->
             c.canBeResolved && c.name.toLowerCase().endsWith(suffix.toLowerCase()+"runtimeclasspath") &&
               !(c.name.toLowerCase() =~ /androidtest|unittest|testfixtures/)
