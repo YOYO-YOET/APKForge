@@ -4,13 +4,19 @@ YOET 出品 · APK Forge 让你在 Android 9 及以上的 ARM64 手机上，或�
 
 如果项目缺少清单、构建脚本或字符串资源，可以先在独立副本中用规则或本地模型补齐文件，查看新增内容后再决定是否构建。安装包不含模型，使用规则模式无需下载模型。
 
-[下载 0.7.0 预览版](https://github.com/YOYO-YOET/APKForge/releases/tag/v0.7.0) · [Android](android/README.md) · [Windows](windows/README.md) · [测试范围](TEST-REPORT.md) · [更新日志](CHANGELOG.md)
+[下载 0.7.1 预览版](https://github.com/YOYO-YOET/APKForge/releases/tag/v0.7.1) · [Android](android/README.md) · [Windows](windows/README.md) · [测试范围](TEST-REPORT.md) · [更新日志](CHANGELOG.md)
 
 ## 开始
 
-- Android 9 及以上的 ARM64 设备使用 arm64.apk。包名沿用 com.yoet.apkforge.arm64.v61，预览签名不同，不能直接覆盖 0.6.2。请优先在另一台设备试用。卸载会清除应用私有数据和本机生成的签名密钥。
+- Android 9 及以上的 ARM64 设备使用 arm64.apk。包名沿用 com.yoet.apkforge.arm64.v61，预览签名不同，不能直接覆盖 0.7.0。已安装旧版请优先选择 Compat-arm64.apk，同机独立安装，显示为 APK Forge Compat。卸载会清除应用私有数据和本机生成的签名密钥。
 - Windows x64 请完整解压 Windows-x64.zip，再双击 Start.cmd。内置 Python，界面使用本机浏览器。修复预检依赖 JDK 11+，建议 17。请勿对外分享本机服务会话链接。
 - 需要修改代码请下载 Source.zip。它包含两端源码、预编译运行文件和 llama.cpp 源码归档。OpenJDK 对应源码独立提供。安装包和源码均不内置模型。
+
+## Android 工程兼容性
+
+常规模式支持预编译 JNI 库、ABI 筛选、压缩与打包选项。导入 APK Forge 0.7.0 源码无需修改 ZIP，也无需开启原始模式。
+
+如有版本目录、buildSrc 或自定义 Gradle 逻辑，可在任务页开启「原始 Gradle 脚本」后重新测试。仅用于已审查的可信工程。此模式关闭 AI，预检只识别目录，构建时才执行工程脚本。脚本具备应用权限，可能读写或上传私有数据和签名密钥。离线模式不能阻止脚本联网。使用独立缓存，首次需重新解析依赖。内置工具链仍为 Gradle 8.7、JDK 17、SDK 34。没有内置 NDK、Flutter、Node，不能保证所有项目可编译。
 
 ## 可选补齐
 
@@ -31,4 +37,5 @@ Android 在任务页打开「AI 补齐资源文件」，管理模型后重新测
 
 ## English
 
-Local Android APK builder for ARM64 Android and Windows x64. Repair is optional and off by default. Review proposed additions in a disposable copy before trusting a build. The preview certificate differs from 0.6.2. Do not uninstall an older installation without considering data and key loss. See the release notes and test evidence for limitations.
+Local Android APK builder for ARM64 Android and Windows x64. Repair is optional and off by default. Review proposed additions in a disposable copy before trusting a build. The preview certificate differs from 0.7.0. Do not uninstall an older installation without considering data and key loss. See the release notes and test evidence for limitations.
+

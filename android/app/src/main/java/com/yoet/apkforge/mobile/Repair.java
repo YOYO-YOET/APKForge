@@ -201,7 +201,7 @@ final class Repair {
       long read = 0;
       Pattern ref =
           Pattern.compile(
-              "(?:\\bR\\.|@)(string|color|dimen|layout|drawable|mipmap|style|id)[./]([a-zA-Z_][\\w]{0,70})");
+              "(?:(?<!\\bandroid\\.)\\bR\\.|@)(string|color|dimen|layout|drawable|mipmap|style|id)[./]([a-zA-Z_][\\w]{0,70})");
       Pattern def =
           Pattern.compile("<(string|color|dimen|style)\\b[^>]*?\\bname\\s*=\\s*[\"']([\\w.]+)");
       for (File f : files) {
@@ -234,7 +234,11 @@ final class Repair {
           while (im.find()) imports.add(im.group(1));
         }
         Matcher m = ref.matcher(s);
-        while (m.find()) refs.add(m.group(1) + "/" + m.group(2));
+        boolean platformR = Pattern.compile("(?m)^\\s*import\\s+android\\.R\\s*(?:;|$)").matcher(s).find();
+        while (m.find()) {
+          if (platformR && s.charAt(m.start()) == 'R' && (m.start()==0 || s.charAt(m.start()-1)!='.')) continue;
+          refs.add(m.group(1) + "/" + m.group(2));
+        }
         m = def.matcher(s);
         while (m.find()) defined.add(m.group(1) + "/" + m.group(2).replace('.', '_'));
         m = Pattern.compile("@\\+id/(\\w+)").matcher(s);

@@ -1,4 +1,4 @@
-# APK Forge 0.7.0 · Windows x64
+# APK Forge 0.7.1 · Windows x64
 
 **[中文使用说明](docs/USER-GUIDE.zh.md) | [English guide](docs/USER-GUIDE.en.md) | [法律与隐私](docs/LEGAL.zh.md) | [Legal & privacy](docs/LEGAL.en.md)**
 

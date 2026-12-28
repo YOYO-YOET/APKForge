@@ -1,0 +1,3 @@
+main: 95 ELF, passed=True
+side: 95 ELF, passed=True
+self: 95 ELF, passed=True

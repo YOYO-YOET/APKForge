@@ -1,0 +1,15 @@
+实际解压 8 项 · 0.00 MiB
+▶ 原始脚本 · 仅检查目录 / Original scripts · layout only
+原始 Gradle · 未执行脚本，未检查依赖 / No script evaluation or dependency checks · :app
+▶ 检查运行时与 AAPT2
+▶ 准备 Gradle 工作副本
+▶ Gradle 正在配置项目及解析依赖
+:app:assembleDebug (Thread[Execution worker,5,main]) started.
+BUILD SUCCESSFUL in 23s
+32 actionable tasks: 32 executed
+▶ 验证 APK 文件与数字签名
+已验签  v1 true  v2 true  v3 false
+SHA-256  c40c795f9646a285f70aa60fae28abd4a5add33a37eb5f199e9bac15287cd241
+签名证书 SHA-256 00973e9befee4e65c419e0966f21002214474afb8b2661d461bb2093c4729105
+package: name='example.forge.demojava' versionCode='7' versionName='1.2.71' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+PASS :app 45048a04e70b0ce5adafb97188bf46efd929b3b2f5cfee68d40a7a6a1e7ea26f

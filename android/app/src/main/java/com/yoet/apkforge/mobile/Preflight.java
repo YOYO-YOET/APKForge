@@ -19,7 +19,7 @@ final class Preflight {
   }
   static String report(File base, File nativeDir, boolean planOk, boolean built,
                        String sha, Plan plan, boolean launched) {
-    StringBuilder s = new StringBuilder("APK Forge 0.7.0\n");
+    StringBuilder s = new StringBuilder("APK Forge 0.7.1\n");
     row(s,"Project structure","工程结构",planOk?"PASS":"BLOCKED");
     if (plan != null) {
       row(s,"Project","项目",plan.name+" · "+plan.lang);
@@ -27,7 +27,7 @@ final class Preflight {
       row(s,"Modules","模块",String.join(", ",plan.modules));
       for (String action : plan.local.actions) row(s,"Working copy","工作副本",action);
       row(s,"Task","任务",plan.app+":assembleDebug");
-      row(s,"Declared dependencies","依赖声明",String.valueOf(plan.deps.size()));
+      row(s,"Declared dependencies","依赖声明",plan.original?"NOT SCANNED":String.valueOf(plan.deps.size()));
       for (String dep : plan.deps) row(s,"Dependency","依赖项",Job.clean(dep));
     }
     String absent=absent(nativeDir);

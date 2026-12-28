@@ -1,4 +1,4 @@
-# 0.7.0 构建记录
+# 0.7.1 构建记录
 
 源码包自带可用的运行时文件。下列步骤用于重编推理模块及桌面桥。先在源码根目录解压 third_party/llama.cpp-b5046.tar.gz。Android 使用 NDK r27c，Windows 跨编译使用 LLVM-MinGW 20241217 UCRT 工具链并将 bin 加入 PATH。使用 CMake 3.31.6 及 Ninja。
 
@@ -21,3 +21,15 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
     java -cp bridge com.yoet.apkforge.mobile.RepairTest
 
 项目不会分发私钥。重新编译需使用自己的签名。预览 APK 由 Gradle 构建，再由 Android SDK apksigner 使用独立测试证书签名。发行工作流将已签名 APK 的头、未压缩的运行时和尾部还原为完全相同的字节，避免重复存储同一个 59 MB 运行时。Windows 便携包及第三方源码采用同样的分卷管理。工作流执行哈希、APK 签名、ELF 和 ZIP 检查，发布本地构建的产物。
+
+## 0.7.1 验证
+
+在 Android 源码副本中将应用标签替换为 APK Forge Compat，并给 Gradle 加 -I "$PWD/tools/side-by-side.gradle" 即可生成共存版。普通版直接执行 assembleDebug。交付件统一使用单独的测试证书。私钥不在仓库或下载包内。
+
+在 android 目录以 JDK 17 运行以下指令，最后一行传入 0.7.0 的原始 Source.zip 路径和不存在的临时目录。去掉 rules 可测试关闭修复的路径。追加已配置的 HostAcceptance 工具目录可启动离线编译和 APK 验签。可用 python3 tests/catalog_case.py custom.zip 生成版本目录样例并用 original 替代 rules 测试原始模式。
+
+    P=app/src/main/java/com/yoet/apkforge/mobile
+    CP=app/libs/apksig-8.5.2.jar
+    javac --release 11 -cp "$CP" -d /tmp/forgechecks "$P"/{Fileset,Job,Plan,Repair,LocalLibraries,Layouts,Engine,Setup,ModelStore}.java tests/{CompatibilityTest,ImportZip,HostAcceptance}.java
+    java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.CompatibilityTest
+    java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.ImportZip "$ZIP" "$NEW_DIR" rules

@@ -1,4 +1,4 @@
-# APK Forge ARM64 0.7.0
+# APK Forge ARM64 0.7.1
 
 面向 Android ARM64 的本地 Gradle 构建器。测试版，采用调试证书。包名 com.yoet.apkforge.arm64.v61。本次保留包名，测试签名不同，无法覆盖旧版。卸载会移除应用内数据和密钥。未连接 OPPO K15 Pro，Android 17 安装、进程权限、下载与导出尚待实机验收。
 

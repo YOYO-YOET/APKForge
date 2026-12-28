@@ -1,0 +1,87 @@
+PASS Kotlin DSL lists / glob
+PASS ABI paths
+PASS local resource retained, framework ignored
+PASS unknown statement diagnostic
+PASS original scripts preserved
+PASS catalog, project properties, no stale APK
+PASS https allowlist
+PASS 206 resume
+PASS 200 restarts
+PASS bad range
+PASS corrupt complete download
+PASS quarantine
+PASS path escape
+PASS reject script
+PASS allow numeric helper
+PASS interface
+PASS reject command
+PASS reject dummy
+PASS staged and not written
+仅新增 · Additions only
+Rule / 规则 · 启动页，不推测权限 / launcher only  + app/src/main/AndroidManifest.xml
+Rule / 规则  + settings.gradle
+Rule / 规则 · SDK 23–34 · 需核对 / review defaults  + app/build.gradle
+AI  + app/src/main/res/values/forge_ai_string_welcome_message.xml
+
++++ app/src/main/AndroidManifest.xml
++ <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name="demo.app.MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
++ 
+
++++ settings.gradle
++ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
++ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
++ include ':app'
++ 
+
++++ app/build.gradle
++ plugins {
++ id 'com.android.application' version '8.5.2'
++ }
++ android {
++ namespace 'demo.app'
++ compileSdk 34
++ defaultConfig {
++ applicationId 'demo.app'
++ minSdk 23
++ targetSdk 34
++ versionCode 1
++ versionName '1.0'
++ }
++ }
++ 
+
++++ app/src/main/res/values/forge_ai_string_welcome_message.xml
++ <!-- AI generated / 请复核 -->
++ <resources><string name="welcome_message">Welcome</string></resources>
++ 
+
+PASS manifest + build + resource
+PASS plan accepted
+PASS no overwrite
+PASS original ZIP unchanged
+PASS invalid result, limited retry
+PASS cancel
+PASS java report / source integrity / missing-tool and dependency states
+PASS kotlin report / source integrity / missing-tool and dependency states
+PASS multi report / source integrity / missing-tool and dependency states
+PASS bad-dependency report / source integrity / missing-tool and dependency states
+PASS plain report / source integrity / missing-tool and dependency states
+PASS source-jar report / source integrity / missing-tool and dependency states
+PASS source-project report / source integrity / missing-tool and dependency states
+PASS recover-include report / source integrity / missing-tool and dependency states
+PASS local-jar report / source integrity / missing-tool and dependency states
+PASS local-aar report / source integrity / missing-tool and dependency states
+PASS bilingual labels and reports
+PASS: fresh install, unconfirmed restart, release notes, returning user, changed notice
+PASS: file categories, newest first, active job, paths outside Output, file and directory links
+PASS: single, log-only and bulk deletion, confirmation snapshot, empty folders and protected data
+PASS: log buffer retained while busy, cleared after completion
+PASS: horizontal gestures, vertical rejection, first/last page, threshold and flick
+PASS: light/dark system and overrides, locale zh/en/ja/fr and overrides, 3/4 item slide bounds. JVM policy tests only.
+PASS AAPT2 文件缺失或不可执行 · <temp>/install-v1/libaapt2.so
+Android Asset Packaging Tool (aapt) 2.19-10229193
+PASS: refresh after upgrade, executable alias, same target
+PASS 无法设置 AAPT2 启动路径 · <temp>/aapt2-entry/aapt2
+PASS 无法设置 AAPT2 启动路径 · <temp>/aapt2-entry/aapt2
+PASS: preserved unrelated file and rejected symlinked parent
+PASS: actionable AAPT2 diagnostic

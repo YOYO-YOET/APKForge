@@ -1,6 +1,8 @@
-0.7.0 uses a different test certificate. No in-place update from 0.6.2. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+0.7.1 supports ABI filters, prebuilt jniLibs and packaging options. For reviewed projects enable Original Gradle scripts and retest. This disables AI and preserves scripts and version catalogs with a separate cache. Preflight checks layout only. At build time scripts can access or upload app files and keys even in offline mode. Gradle 8.7 and SDK 34 remain fixed. No NDK is bundled.
 
-# APK Forge 0.7.0 User guide
+0.7.1 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+
+# APK Forge 0.7.1 User guide
 
 ## First launch and local history
 Review the risks on first launch. Open the full notice if needed. Check the box and confirm to see release notes, or decline to exit. Android SDK terms and build authorization remain separate. Reopen announcements from the bell or Settings.
@@ -12,13 +14,13 @@ For implementation(files("libs/core.jar")), the module’s libs/core.jar takes p
 When settings.gradle(.kts) exists and project(":core") is explicit, a missing sibling library include can be added. Android library scripts must pass validation. Without a build script, provide only standalone Java files under core/src/main/java/ with no Android resources, other files or external dependencies. Up to 24 modules. Kotlin apps can call generated Java libraries.
 Single-file declarations accept implementation, api, compileOnly and runtimeOnly where supported by the Android plugin. Only direct libs/ JARs and basic AARs are recognized. AARs require a manifest and classes.jar. R.txt, public.txt and standard AAR metadata are allowed. No resource directories with files, native libraries or other nested archives. Service registrations, some special names and abnormal archives are rejected. Limits are 32 MiB per library, 8 MiB per regular entry, 24 MiB for classes.jar, 128 MiB expanded in total, 20,000 entries and 64 libraries. These checks cannot establish trust.
 Maven versions are preserved. If the offline cache lacks a dependency, check its coordinates in the report and retry online if permitted. If a version is unavailable or source or permission is missing, restore the authorized files or correct the declaration and retest. No version guessing, dependency deletion or stubs.
-Install 0.6.2 over the original 0.6.1. Version 0.6.0 remains a separate install with separate caches and keys.
+Install 0.7.0 over the original 0.6.1. Version 0.6.0 remains a separate install with separate caches and keys.
 
 ## Navigation and additional source layouts
-Swipe left or right between Project, Task, Tools and Settings, or tap or drag the bottom capsule. Long content scrolls within its page. Starting a job opens Task. Switching pages keeps the job running. On first use of 0.6.2 the theme and language follow the system. Chinese locales use Simplified Chinese and all others use English. Manual choices persist until System is selected again.
+Swipe left or right between Project, Task, Tools and Settings, or tap or drag the bottom capsule. Long content scrolls within its page. Starting a job opens Task. Switching pages keeps the job running. On first use of 0.7.0 the theme and language follow the system. Chinese locales use Simplified Chinese and all others use English. Manual choices persist until System is selected again.
 Native Android sources without Gradle need one AndroidManifest.xml with a package, application, uses-sdk and numeric minSdkVersion. Supply java/, kotlin/ or classic src/ beside the manifest, optionally res/ and assets/. Valid versions and targetSdk are retained. Defaults are versionCode 1, versionName 1.0 and targetSdk equal to minSdk. The compile platform stays at 34. Newer API references may fail.
 Without settings, a standalone Android module or sibling modules under one root may be recognized. Only approved plugin and script declarations are accepted. Missing standalone plugin versions may use AGP 8.5.2 and Kotlin 1.9.24. The report shows the conversion method. Generated configuration stays in the temporary workspace.
-The manifest adapter does not run included build scripts, infer external dependencies or compile C/C++. Web-only archives, ambiguous manifests, dynamic SDK values and custom build logic are unsupported. Keep native libraries and signing material out of the archive.
+The manifest adapter does not run included build scripts, infer external dependencies or compile C/C++. Web-only archives, ambiguous manifests, dynamic SDK values and custom build logic are unsupported. Keep signing material out of the archive.
 
 ## Getting started
 On desktop, extract the Windows x64 ZIP and run Start.cmd (Python included); on Linux/macOS run start.py with Python 3.11+. On Android install the ARM64 APK and allow at least 3 GiB of free space. Sources, caches and results are handled locally by default; repositories see requests for tools and dependencies.

@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
   private final List<View> idle = new ArrayList<>();
   private final Handler ui = new Handler(Looper.getMainLooper());
   private CheckBox offline;
-  private Switch ai;
+  private Switch ai, original;
   private Button review;
 
   int modelIndex() {
@@ -347,6 +347,7 @@ public class MainActivity extends Activity {
     repairPanel.addView(ai);
     ai.setOnCheckedChangeListener(
         (v, on) -> {
+          if(on) original.setChecked(false);
           getPreferences(0).edit().putBoolean("ai", on).apply();
           clearProposal();
         });
@@ -360,6 +361,19 @@ public class MainActivity extends Activity {
     repairPanel.addView(idleButton(tr("管理模型与缓存", "Models and cache"), false, this::models));
     review = idleButton(tr("查看修复差异 / 回滚", "Review / discard changes"), false, this::review);
     repairPanel.addView(review);
+    original = new Switch(this);
+    original.setText(tr("原始 Gradle 脚本（仅可信工程）", "Original Gradle scripts (trusted only)"));
+    original.setTextColor(FG);
+    original.setMinHeight(dp(48));
+    original.setSaveEnabled(false);
+    original.setOnCheckedChangeListener((v,on)->{
+      if(on) ai.setChecked(false);
+      clearProposal();
+    });
+    idle.add(original);
+    repairPanel.addView(original);
+    repairPanel.addView(label(tr("跳过声明解析，关闭 AI。构建时脚本可联网并读写应用私有文件。",
+        "Bypasses the parser and turns AI off. Scripts have network and app file access during builds."),12,MUTED));
     again = idleButton("准备并构建", true, this::build);
     results.addView(again);
     retest = idleButton("重新测试", false, this::testSource);
@@ -770,6 +784,7 @@ public class MainActivity extends Activity {
 
   Intent sourceIntent(String action) {
     Intent i = new Intent(this, ForgeService.class).setAction(action).putExtra("example", sample);
+    i.putExtra("original",original.isChecked());
     if (source != null) i.setData(source).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     return i;
   }
@@ -874,6 +889,7 @@ public class MainActivity extends Activity {
         .setItems(
             names,
             (d, w) -> {
+              original.setChecked(false);
               source = null;
               sample = w;
               testSource();
@@ -892,7 +908,10 @@ public class MainActivity extends Activity {
     new AlertDialog.Builder(this)
         .setTitle(t("构建 ") + title)
         .setMessage(
-            t("Gradle 和插件拥有本应用权限。仅运行你信任的工程。应用拒绝未知脚本，但没有独立系统沙箱。联网解析依赖时仓库可见依赖坐标。导出的日志可能包含源码错误片段。\n\n")
+            original.isChecked() ? tr(
+                "即将运行此 ZIP 的原始脚本和插件。它们能读取、修改或上传源码、应用私有文件和签名密钥。离线模式不能阻止脚本联网。仅在你已审查并信任该工程时继续。",
+                "Original scripts and plugins can read, change or upload sources, private files and signing keys, even in offline mode. Proceed only after reviewing this project.")
+            : t("Gradle 和插件拥有本应用权限。仅运行你信任的工程。应用拒绝未知脚本，但没有独立系统沙箱。联网解析依赖时仓库可见依赖坐标。导出的日志可能包含源码错误片段。\n\n")
                 + (ForgeService.proposal == null
                     ? ""
                     : ForgeService.proposal.preview()
@@ -926,7 +945,7 @@ public class MainActivity extends Activity {
       render();
       i.putExtra("offline", offline.isChecked());
       if ("test".equals(i.getAction()) || "build".equals(i.getAction()))
-        i.putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
+        i.putExtra("original", original.isChecked()).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
       startForegroundService(i);
       ui.postDelayed(
           () -> {
@@ -1028,6 +1047,7 @@ public class MainActivity extends Activity {
               .setData(uri)
               .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     if (code == 102 && uri != null) {
+      original.setChecked(false);
       source = uri;
       sample = -1;
       try {

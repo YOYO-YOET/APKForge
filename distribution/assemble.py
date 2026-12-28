@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 d = root/'distribution'
 out = root/'out'
 out.mkdir(exist_ok=True)
-prefix = 'APKForge-0.7.0-'
+prefix = 'APKForge-0.7.1-'
 
 def join(key):
     return b''.join(f.read_bytes() for f in sorted((d/'parts').glob(key+'.*')))
@@ -23,20 +23,31 @@ def restore(key, file, digest):
 runtime=restore('rt',root/'android/app/src/main/assets/arm-runtime.zip','11fee4e556cd604566b76703ff80bb866b2d34ab70c026a1eaed15d7e2860d3f')
 restore('llama-src',root/'third_party/llama.cpp-b5046.tar.gz','694c69e7975a5950797e068d896c1fbafc45269c03164a64ae49754273eb5e4d')
 restore('jdk-src',out/'APKForge-OpenJDK-Sources.zip','e348f3cb001fbde423f42551ea85d9db93aeb0fc8d5ac40832682fcf308bc401')
-restore('winpkg',out/(prefix+'Windows-x64.zip'),'b15dd2fbb860a30d9cc04351836750a0aa303d2421f3b5cb46e4e1edb9c93e0e')
-apk=(d/'apk-start').read_bytes()+runtime+(d/'apk-end').read_bytes()
-if hashlib.sha256(apk).hexdigest()!='4c641cc060a15ec54d1b69c73ad9bcbb329b7561863fa497b2d450fd06dc51af':
-    raise ValueError('Unexpected APK')
-(out/(prefix+'arm64.apk')).write_bytes(apk)
+
+from io import BytesIO
+# Reuse the pinned Windows runtime and examples. Store replacements without
+# compression so the package digest does not depend on the host zlib version.
+base=join('winpkg')
+if hashlib.sha256(base).hexdigest()!='b15dd2fbb860a30d9cc04351836750a0aa303d2421f3b5cb46e4e1edb9c93e0e':
+    raise ValueError('Unexpected desktop runtime')
+def put(z,name,data,executable=False):
+    info=ZipInfo(name,(2026,12,28,0,0,0))
+    info.create_system=3
+    info.external_attr=(0o100755 if executable else 0o100644)<<16
+    z.writestr(info,data)
+with ZipFile(BytesIO(base)) as old, ZipFile(out/(prefix+'Windows-x64.zip'),'w') as z:
+    for item in old.namelist():
+        path=item.split('/',1)[1]
+        data=old.read(item) if path.startswith(('runtime/','examples/','.github/')) else (root/'windows'/path).read_bytes()
+        put(z,item,data)
+for key,label in [('main','arm64'),('side','Compat-arm64')]:
+    apk=join('v701-'+key+'-start')+runtime+join('v701-'+key+'-end')
+    (out/(prefix+label+'.apk')).write_bytes(apk)
 for name in ['CHANGELOG','TEST-REPORT']:
     (out/(prefix+name+'.md')).write_bytes((root/(name+'.md')).read_bytes())
-with ZipFile(out/(prefix+'Source.zip'),'w') as z:
+with ZipFile(out/(prefix+'Source.zip'),'w') as z, ZipFile(out/(prefix+'Verification.zip'),'w') as v:
     for file in sorted((d/'source-files.txt').read_text().splitlines()):
-        item=ZipInfo('APKForge/'+file,(2026,12,27,0,0,0))
-        item.create_system=3
-        item.external_attr=(0o100755 if file.endswith(('gradlew','.sh','.so')) else 0o100644)<<16
-        z.writestr(item,(root/file).read_bytes())
-with ZipFile(out/(prefix+'Verification.zip'),'w') as z:
-    for f in sorted((root/'verification').glob('*')):
-        item=ZipInfo(f.name,(2026,12,27,0,0,0));item.create_system=3;item.external_attr=0o100644<<16
-        z.writestr(item,f.read_bytes())
+        data=(root/file).read_bytes()
+        put(z,'APKForge/'+file,data,file.endswith(('gradlew','.sh','.so')))
+        if file.startswith('verification/'):
+            put(v,file.split('/',1)[1],data)

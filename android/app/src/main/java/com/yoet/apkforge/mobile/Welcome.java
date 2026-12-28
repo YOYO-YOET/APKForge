@@ -37,7 +37,7 @@ final class Welcome {
     TextView title=a.label(risk?"APK Forge":tr("更新公告","What's new"),24,Color.WHITE);
     title.setTypeface(null,Typeface.BOLD);
     copy.addView(title);
-    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.7.0","Release 0.7.0"),12,0xffd1d1d6));
+    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.7.1","Release 0.7.1"),12,0xffd1d1d6));
     FrameLayout illustration=new FrameLayout(a);
     illustration.setBackgroundResource(R.drawable.parcel_scene);
     int size=dp(a.getResources().getConfiguration().screenWidthDp<360?104:132);
@@ -108,6 +108,8 @@ final class Welcome {
       quit.setCompoundDrawables(null,null,null,null);quit.setGravity(Gravity.CENTER);
       body.addView(quit);
     }else{
+      feature(panel,R.drawable.ic_file,tr("支持预编译原生库","Prebuilt native libraries"),
+        tr("可识别 ABI、打包和压缩设置。复杂工程可手动启用原始脚本。","ABI filters, packaging and compression settings are supported. Trusted projects can opt into original scripts."));
       feature(panel,R.drawable.ic_file,tr("AI 补齐资源文件","AI resource repair"),
         tr("默认关闭。先扫描，再选择本地模型。构建前请核对新增文件。","Off by default. Scan first, then review additions before building."));
       feature(panel,R.drawable.ic_slide,tr("左右翻页","Swipe between pages"),

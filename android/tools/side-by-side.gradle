@@ -1,0 +1,6 @@
+// Host packaging only. The regular build retains the original package ID.
+beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        project.android.defaultConfig.applicationIdSuffix = ".compat701"
+    }
+}

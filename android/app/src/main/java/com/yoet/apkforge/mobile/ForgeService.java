@@ -43,9 +43,9 @@ public final class ForgeService extends Service {
   final ExecutorService worker = Executors.newSingleThreadExecutor();
 
   static String key(Intent i) {
-    return i.getIntExtra("example", -1) >= 0
+    return (i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
         ? "sample:" + i.getIntExtra("example", -1)
-        : String.valueOf(i.getData());
+        : String.valueOf(i.getData()));
   }
 
   static File root(Context c) {
@@ -206,6 +206,7 @@ public final class ForgeService extends Service {
       else if (action.equals("ai-delete")) store.remove(index);
       else if (action.equals("ai-clean")) {
         Fileset.erase(new File(base, "gradle-user/caches/modules-2"));
+        Fileset.erase(new File(base, "gradle-original/caches/modules-2"));
         Fileset.erase(new File(base, "downloads"));
       } else throw new IOException("Offline / 离线模式或不支持的操作");
       j.summary =
@@ -216,7 +217,7 @@ public final class ForgeService extends Service {
     }
     Setup setup = new Setup(base, j);
     j.log(
-        "APK Forge 0.7.0 · Android API "
+        "APK Forge 0.7.1 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)
@@ -249,7 +250,9 @@ public final class ForgeService extends Service {
       j.phase("检查并解压源码包");
       Fileset.unpack(j, zip, src, true);
       Fileset.erase(zip);
+      boolean original = i.getBooleanExtra("original", false);
       boolean ai = i.getBooleanExtra("ai", false);
+      Plan.require(!original || !ai, "Original mode excludes AI");
       if ("test".equals(action)) {
         proposal = null;
         if (ai) {
@@ -276,7 +279,7 @@ public final class ForgeService extends Service {
         r.apply(src, j);
         j.log(String.join("\n", r.notes));
       }
-      plan = Plan.inspect(j, src, new File(tmp, "project"));
+      plan = original ? Plan.original(j,src,new File(tmp,"project")) : Plan.inspect(j, src, new File(tmp, "project"));
       Fileset.erase(src);
       j.summary = Preflight.report(base, nativeDir, true, false, sha, plan, false);
       if (r != null) j.summary += "\n" + r.preview();
@@ -326,7 +329,7 @@ public final class ForgeService extends Service {
             new File(nativeDir, "libjdkjava.so"),
             new File(nativeDir, "libaapt2.so"),
             new File(nativeDir, "libwatch.so"),
-            new File(base, "gradle-user"),
+            new File(base, plan!=null && plan.original ? "gradle-original" : "gradle-user"),
             true);
     e.probe();
     if (plan != null)

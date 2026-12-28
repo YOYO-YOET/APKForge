@@ -1,0 +1,18 @@
+实际解压 237 项 · 86.01 MiB
+▶ 识别工程与构建脚本
+工作副本 · :app/libs/apksig-8.5.2.jar · SHA-256 c4f6fdf2148490296f422a7eb37647ea11d1c3b02f1f2349c33ce257f3c29b1f
+工作副本仅使用通过检查的 Gradle 声明、模块 src 和显式本地库，忽略原有产物、local.properties 和 Wrapper 二进制
+ForgeMobile · Java · 1 个模块
+:app:assembleDebug · API 34
+▶ 检查运行时与 AAPT2
+▶ 准备 Gradle 工作副本
+▶ Gradle 正在配置项目及解析依赖
+:app:assembleDebug (Thread[Execution worker,5,main]) started.
+BUILD SUCCESSFUL in 48s
+46 actionable tasks: 46 executed
+▶ 验证 APK 文件与数字签名
+已验签  v1 false  v2 true  v3 false
+SHA-256  881ff767f5a105950a3a1af954b02413534e86f837fca25c3e9c2de948ddd8f3
+签名证书 SHA-256 00973e9befee4e65c419e0966f21002214474afb8b2661d461bb2093c4729105
+package: name='com.yoet.apkforge.arm64.v61' versionCode='700' versionName='0.7.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+PASS :app 202315cd34c711d9a1fb71a16d43dc024f229d33459847848d7f5feba8efbce8

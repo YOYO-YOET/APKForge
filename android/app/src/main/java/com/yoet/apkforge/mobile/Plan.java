@@ -34,6 +34,72 @@ final class Plan {
     this.job = job;
   }
 
+  boolean original;
+
+  // The caller binds this mode to the reviewed ZIP digest. Preflight never evaluates scripts.
+  static Plan original(Job job, File unpacked, File work) throws Exception {
+    job.phase("原始脚本 · 仅检查目录 / Original scripts · layout only");
+    List<Path> roots=new ArrayList<>();
+    Path input=unpacked.toPath();
+    int depth=Integer.MAX_VALUE;
+    try(Stream<Path> stream=Files.walk(input)){
+      for(Iterator<Path> it=stream.iterator();it.hasNext();){
+        job.check();
+        Path f=it.next();
+        if(!Files.isRegularFile(f) || !f.getFileName().toString().matches("settings[.]gradle([.]kts)?"))continue;
+        int d=f.getNameCount();
+        if(d<depth){depth=d;roots.clear();}
+        if(d==depth)roots.add(f.getParent());
+      }
+    }
+    require(roots.size()==1,"原始模式需要唯一顶层 settings.gradle(.kts) / Select one Gradle root");
+    Path root=roots.get(0);
+    Plan p=new Plan(job,work);
+    p.original=true;
+    p.layout="Original Gradle (trusted scripts, layout only)";
+    p.name=root.getFileName().toString();
+    p.lang="Gradle 8.7";
+    List<String> apps=new ArrayList<>();
+    try(Stream<Path> stream=Files.walk(root)){
+      for(Iterator<Path> it=stream.iterator();it.hasNext();){
+        job.check();
+        Path file=it.next();
+        if(!Files.isRegularFile(file)) continue;
+        Path relative=root.relativize(file);
+        String path=relative.toString().replace(File.separatorChar,'/');
+        if(path.matches("(.*/)?([.]gradle|[.]git|[.]idea|[.]cxx)/.*") || path.matches("(?:[^/]+/)?build/.*")
+            || path.matches("(.*/)?(local[.]properties|gradlew([.]bat)?|gradle/wrapper/gradle-wrapper[.]jar)")
+            || path.toLowerCase(Locale.ROOT).matches(".*[.](jks|keystore|p12|pfx|apk|aab)"))continue;
+        if(path.equals("gradle.properties")){
+          Properties props=new Properties();
+          try(InputStream in=Files.newInputStream(file)){props.load(in);}
+          for(String k:new ArrayList<>(props.stringPropertyNames())){
+            if(k.startsWith("org.gradle.")||k.startsWith("systemProp.")||k.equals("android.aapt2FromMavenOverride")
+                ||k.equals("android.builder.sdkDownload")||k.equals("kotlin.compiler.execution.strategy"))props.remove(k);
+          }
+          ByteArrayOutputStream writer=new ByteArrayOutputStream();
+          props.store(writer,null);
+          p.extra=writer.toString("ISO-8859-1");
+          continue;
+        }
+        if(path.matches("[A-Za-z][A-Za-z0-9_-]{0,60}/build[.]gradle([.]kts)?")){
+          String id=":"+relative.getName(0);
+          p.modules.add(id);
+          if(Files.size(file)<=128*1024 && Fileset.read(file.toFile()).matches("(?s).*(com[.]android[.]application|libs[.]plugins[.]android[.]application).*"))apps.add(id);
+        }
+        File dest=work.toPath().resolve(relative).toFile();
+        Fileset.mkdir(dest.getParentFile());
+        Files.copy(file,dest.toPath());
+      }
+    }
+    if(apps.size()==1)p.app=apps.get(0);
+    else if(p.modules.contains(":app"))p.app=":app";
+    else if(p.modules.size()==1)p.app=p.modules.get(0);
+    require(p.app!=null,"未识别唯一应用模块 / Ambiguous app module");
+    job.log("原始 Gradle · 未执行脚本，未检查依赖 / No script evaluation or dependency checks · "+p.app);
+    return p;
+  }
+
   static Plan inspect(Job job, File unpacked, File work) throws Exception {
     job.phase("识别工程与构建脚本");
     Plan p = new Plan(job, work);
@@ -102,6 +168,7 @@ final class Plan {
         if (s.startsWith("org.gradle.jvmargs=")
             || s.startsWith("org.gradle.workers.max=")
             || s.startsWith("org.gradle.daemon=")
+            || s.matches("org[.]gradle[.](parallel|caching|configuration-cache|configureondemand|warning[.]mode)=.*")
             || s.startsWith("kotlin.compiler.execution.strategy=")) {
           job.log("运行参数由移动端管理，跳过 " + s.split("=")[0]);
           continue;
@@ -168,10 +235,10 @@ final class Plan {
           require(
               !path.endsWith(".aidl")
                   && !path.endsWith(".rs")
-                  && !path.endsWith(".so")
+                  && (!path.endsWith(".so") || nativePath(path))
                   && !path.endsWith(".jks")
                   && !path.endsWith(".keystore"),
-              "不支持 AIDL、原生库、RenderScript 或项目密钥");
+              "仅在 src/<variant>/jniLibs/<ABI>/ 接收预编译 .so；不支持 AIDL、RenderScript 或密钥 · "+path);
           File to = new File(dst, "src/" + path);
           Fileset.mkdir(to.getParentFile());
           Files.copy(f, to.toPath());
@@ -189,12 +256,56 @@ final class Plan {
     job.log("工作副本仅使用通过检查的 Gradle 声明、模块 src 和显式本地库，忽略原有产物、local.properties 和 Wrapper 二进制");
   }
 
+  private static final String ABI = "(?:arm64-v8a|armeabi-v7a|x86|x86_64|riscv64)";
+  static boolean nativePath(String path) {
+    return path.replace(File.separatorChar,'/').matches(
+        "[A-Za-z][A-Za-z0-9_]*/jniLibs/"+ABI+"/lib[A-Za-z0-9_.+-]+\\.so");
+  }
+
+  // Match quoted literals only. Do not interpret list entries as expressions.
+  static boolean literals(String s,String key,String pattern) {
+    String value = "(?:\"" + pattern + "\"|'" + pattern + "')";
+    String values = value + "(?:\\s*,\\s*" + value + "){0,31}";
+    return s.matches("(?:"+key+")\\s*(?:"
+        +"\\s+"+values+"|\\(\\s*"+values+"\\s*\\)|"
+        +"(?:\\+=|=)\\s*(?:\\[\\s*"+values+"\\s*\\]|(?:listOf|setOf|mutableSetOf)\\(\\s*"
+        +values+"\\s*\\)|"+value+")|\\.(?:add|addAll)\\(\\s*(?:"+value
+        +"|(?:listOf|setOf)\\(\\s*"+values+"\\s*\\))\\s*\\))");
+  }
+
   static Matcher match(String regex, String s) {
     return Pattern.compile(regex).matcher(s);
   }
 
+  // Strip comments only outside strings. Keep line breaks for the original error location.
+  static String withoutComments(String body) throws IOException {
+    StringBuilder out = new StringBuilder();
+    boolean block=false, line=false;
+    char quote=0;
+    for(int i=0;i<body.length();i++){
+      char c=body.charAt(i), next=i+1<body.length()?body.charAt(i+1):0;
+      if(c=='\n'){
+        require(quote==0,"Gradle 字符串未闭合");
+        line=false;out.append(c);continue;
+      }
+      if(line) continue;
+      if(block){
+        if(c=='*' && next=='/'){block=false;i++;}
+        continue;
+      }
+      if(quote!=0){
+        if(c==quote)quote=0;
+      }else if(c=='\'' || c=='"')quote=c;
+      else if(c=='/' && next=='/'){line=true;i++;continue;}
+      else if(c=='/' && next=='*'){block=true;i++;out.append(' ');continue;}
+      out.append(c);
+    }
+    require(!block && quote==0,"Gradle 注释或字符串未闭合");
+    return out.toString();
+  }
+
   Set<String> accept(File source, File dest, String role) throws Exception {
-    String body = Fileset.read(source);
+    String body = withoutComments(Fileset.read(source));
     boolean settings = role.equals("settings"),
         root = role.equals("root"),
         module = !root && !settings;
@@ -207,10 +318,10 @@ final class Plan {
     int line = 0;
     for (String raw : body.split("\n")) {
       line++;
-      String row = raw.split("//", 2)[0].trim();
+      String row = raw.replaceFirst("^\uFEFF", "").trim();
       require(
-          row.length() < 4096 && !row.contains("\\") && !row.contains("$") && !row.contains("/*"),
-          "不允许转义、插值或块注释 · " + role + " 第 " + line + " 行");
+          row.length() < 4096 && !row.contains("\\") && !row.contains("$"),
+          "不允许转义或插值 · " + role + " 第 " + line + " 行");
       for (String item :
           row.replace("{", "{\n").replace("}", "\n}\n").replace(';', '\n').split("\n")) {
         String s = item.trim();
@@ -235,7 +346,9 @@ final class Plan {
                             || module && next.matches("android|dependencies"))
                     || at.equals("android")
                         && next.matches(
-                            "defaultConfig|kotlinOptions|compileOptions|buildFeatures|buildTypes")
+                            "defaultConfig|kotlinOptions|compileOptions|buildFeatures|buildTypes|packaging|packagingOptions|androidResources|aaptOptions")
+                    || at.equals("defaultConfig") && next.equals("ndk")
+                    || at.matches("packaging|packagingOptions") && next.matches("jniLibs|resources")
                     || at.equals("buildTypes") && next.matches("release|debug");
           if (ok) scope.push(next);
         } else if (settings) {
@@ -284,7 +397,7 @@ final class Plan {
           }
           Matcher d =
               match(
-                  "(implementation|api|compileOnly|runtimeOnly|testImplementation|androidTestImplementation)\\s*\\(?\\s*(project\\(\\s*"
+                  "(implementation|api|compileOnly|runtimeOnly|testImplementation|androidTestImplementation|debugImplementation|releaseImplementation|testRuntimeOnly)\\s*\\(?\\s*(project\\(\\s*"
                       + QMOD
                       + "\\s*\\)|[\"'][a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+[\"'])\\s*\\)?",
                   s);
@@ -313,6 +426,16 @@ final class Plan {
                   || s.matches(
                       "(applicationId|versionName|testInstrumentationRunner)\\s*=?\\s*[\"'][A-Za-z0-9_."
                           + " -]+[\"']");
+          ok |= s.matches("multiDexEnabled\\s*=?\\s*(true|false)")
+              || literals(s,"resConfigs|resourceConfigurations","[a-zA-Z0-9_+-]{1,60}");
+        } else if (at.equals("ndk")) {
+          ok = literals(s,"abiFilters",ABI);
+        } else if (at.matches("androidResources|aaptOptions")) {
+          ok = literals(s,"noCompress","[A-Za-z0-9_.+-]{1,80}");
+        } else if (at.matches("jniLibs|resources|packaging|packagingOptions")) {
+          ok = at.equals("jniLibs") && s.matches("useLegacyPackaging\\s*=?\\s*(true|false)")
+              || !s.contains("..") && literals(s,"keepDebugSymbols|pickFirsts?|excludes?|merges?|doNotStrip",
+                  "[a-zA-Z0-9_.*?+/~-]{1,180}");
         } else if (at.equals("compileOptions")) {
           ok =
               s.matches(
@@ -320,13 +443,13 @@ final class Plan {
         } else if (at.equals("kotlinOptions"))
           ok = s.matches("jvmTarget\\s*=?\\s*[\"'](1\\.8|11|17)[\"']");
         else if (at.equals("buildFeatures"))
-          ok = s.matches("(viewBinding|buildConfig)\\s*=?\\s*(true|false)");
+          ok = s.matches("(viewBinding|buildConfig|dataBinding|resValues|aidl|shaders)\\s*=?\\s*(true|false)");
         else if (at.matches("debug|release"))
           ok =
               s.matches(
-                  "(minifyEnabled|isMinifyEnabled|shrinkResources|isShrinkResources)\\s*=?\\s*false");
+                  "(minifyEnabled|isMinifyEnabled|shrinkResources|isShrinkResources|debuggable|isDebuggable|jniDebuggable|isJniDebuggable)\\s*=?\\s*(true|false)");
         require(
-            ok, "拒绝未知 Gradle 语句 · " + role + " / " + source.getName() + " 第 " + line + " 行，未执行脚本");
+            ok, "未知 Gradle 声明 · " + role + " / " + source.getName() + " 第 " + line + " 行 · "+at+" / "+s.split("[^a-zA-Z0-9_.]",2)[0]+" · 可对可信工程启用原始脚本模式");
         safe.append(s).append('\n');
       }
     }
