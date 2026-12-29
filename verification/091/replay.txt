@@ -1,0 +1,9 @@
+good PASS unknown  line=0 count=0
+syntax PASS symbol MainActivity.java:8 line=30 count=1
+resource PASS missing AndroidManifest.xml:2 line=35 count=2
+script PASS method build.gradle:16 line=9 count=1
+manifest PASS exported AndroidManifest.xml:3 line=18 count=1
+dependency PASS offline  line=16 count=2
+warm PASS dependency  line=29 count=1
+main.apk PASS rules match desktop
+side.apk PASS rules match desktop

@@ -36,7 +36,7 @@ def main():
         ".gitignore",
     ]
     for sub, exts in [
-        ("forge", {".py"}),
+        ("forge", {".py", ".tsv"}),
         ("ui", {".js", ".html", ".css", ".svg"}),
         ("tests", {".py"}),
         (".github", {".yml", ".md"}),

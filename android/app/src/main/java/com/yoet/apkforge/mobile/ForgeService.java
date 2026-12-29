@@ -134,6 +134,17 @@ public final class ForgeService extends Service {
                 diagnostic = Repair.clip(errors.toString(), 500);
               }
               String failedAt = job.stage;
+              if (!job.cancelled) {
+                try (InputStream table = getAssets().open("diagnostics.tsv")) {
+                  Diagnosis d = Diagnosis.analyze(table, job.transcript, String.valueOf(t.getMessage()));
+                  job.whyZh = d.display(false);
+                  job.whyEn = d.display(true);
+                  job.shareZh = d.share(false);
+                  job.shareEn = d.share(true);
+                } catch (Exception ignored) {
+                  // The original exception and log remain available if analysis fails.
+                }
+              }
               job.fail(t);
               if ("build".equals(i.getAction()) && job.failure.contains("源码已变化")) tested = false;
               String note =
@@ -143,6 +154,8 @@ public final class ForgeService extends Service {
                       + failedAt
                       + "\n"
                       + job.failure;
+              if (!job.whyZh.isEmpty() && !job.cancelled)
+                note += "\n\n" + job.whyZh + "\n\n" + job.whyEn;
               if (job.failure.contains("依赖或插件解析失败"))
                 note += "\nDependency resolution / 依赖解析: FAILED";
               if (job.summary.startsWith("APK Forge")) {
@@ -235,7 +248,7 @@ public final class ForgeService extends Service {
     }
     Setup setup = new Setup(base, j);
     j.log(
-        "APK Forge 0.9.0 · Android API "
+        "APK Forge 0.9.1 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)

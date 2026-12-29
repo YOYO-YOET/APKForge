@@ -251,6 +251,7 @@ function analysis(r) {
       ? `<label>应用模块<select id="module"><option value="">全部应用</option>${apps.map((m) => `<option>${esc(m.module)}</option>`).join("")}</select></label>`
       : "";
   main.innerHTML = `<div class="head"><div class="heading"><h1 data-raw>${esc(p.name)}</h1>${badge(p.kind, "blue")}</div><p>项目分析 · ${esc(p.root || "未找到工程根目录")}</p></div>
+ ${diagnosisCard(r.diagnosis)}
  ${r.repair?`<section class="card"><details open><summary>${tr("修复差异 · 构建前核对","Repair diff · Review before building")}</summary><pre data-raw class="patch">${esc(r.repair)}</pre></details>${btn("clean",tr("丢弃工作副本","Discard working copy"),"flat")}</section>`:""}
  <div class="grid"><section class="card"><h2>工程信息</h2>${notes(p.issues, "bad")}
  ${
@@ -347,13 +348,40 @@ function progress(r) {
 }
 const saveBtn = (file, label, style = "") =>
   btn("file", label, style, "download", 'data-file="' + esc(file) + '"');
+function diagnosisCard(err) {
+  if (!err) return "";
+  const section = document.createElement("section");
+  section.className = "card";
+  section.dataset.raw = "";
+  const add = (tag, text) => {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    section.append(item);
+  };
+  if (!err.code) {
+    add("h2", err.category + " · " + err.title);
+    add("p", err.fix);
+  } else {
+    add("h2", tr("哪里出了问题", "What went wrong"));
+    add("p", tr(err.title, err.titleEn));
+    const refs = [];
+    if (err.location) refs.push(err.location);
+    if (err.logLine) refs.push(tr("构建日志第 " + err.logLine + " 行", "build.log line " + err.logLine));
+    if (err.count > 1) refs.push(tr("同一条出现 " + err.count + " 次", err.count + " occurrences"));
+    if (refs.length) add("code", refs.join(" · "));
+    add("p", tr("建议先做 · " + err.fix, "Try this · " + err.fixEn));
+    section.insertAdjacentHTML("beforeend", btn("copy-diagnosis", tr("复制脱敏诊断", "Copy safe summary")));
+  }
+  if (err.detail) add("pre", err.detail);
+  return section.outerHTML;
+}
 function result(r) {
   const err = r.diagnosis;
   const tools = r.id
     ? `${saveBtn("build.log", "完整日志")}${saveBtn("report.json", "构建报告")}${btn("open", "输出目录", "", "folder")}`
     : "";
   main.innerHTML = `<div class="head"><div class="heading"><h1 data-raw>${esc(r.name)}</h1>${state(r)}</div><p>${esc(r.mode)} · ${esc(r.stage)} · 耗时 ${time(r.elapsed)}</p></div>
- ${err ? `<section class="card"><h2>${esc(err.category)} · ${esc(err.title)}</h2><p>${esc(err.fix)}</p>${err.detail ? `<pre>${esc(err.detail)}</pre>` : ""}</section>` : ""}
+ ${diagnosisCard(err)}
  ${r.artifacts
    .map(
      (
@@ -390,6 +418,18 @@ function show(r) {
 async function handle(b) {
   const action = b.dataset.action;
   switch (action) {
+    case "copy-diagnosis": {
+      const err = active?.diagnosis;
+      if (!err?.shareZh) return;
+      const text = tr(err.shareZh, err.shareEn);
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(tr("已复制，不含源码、文件名或原始日志", "Copied without source, file names or raw logs"));
+      } catch {
+        window.prompt(tr("请手动复制脱敏诊断", "Copy this safe summary"), text);
+      }
+      return;
+    }
     case "home":
     case "history":
       return home(action);

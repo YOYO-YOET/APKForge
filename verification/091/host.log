@@ -1,0 +1,115 @@
+PASS Kotlin DSL lists / glob
+PASS ABI paths
+PASS local resource retained, framework ignored
+PASS unknown statement diagnostic
+PASS original scripts preserved
+PASS catalog, project properties, no stale APK
+PASS fallback and flavor
+PASS quick/repair never execute fallback
+PASS invalid flavor blocked
+PASS Gradle 8.7 unique pin
+PASS SDK Platform 34 unique pin
+PASS Build Tools 34.0.0 unique pin
+PASS Build Tools 35.0.0 unique pin
+PASS Gradle 8.11.1 unique pin
+PASS Gradle 8.13 unique pin
+PASS Gradle 8.9 unique pin
+PASS SDK Platform 33 unique pin
+PASS SDK Platform 35 unique pin
+PASS SDK Platform 36 unique pin
+PASS Gradle 7.6.4 unique pin
+PASS Gradle 8.0.2 unique pin
+PASS Gradle 8.2 unique pin
+PASS Gradle 8.4 unique pin
+PASS Gradle 8.5 unique pin
+PASS Gradle 8.6 unique pin
+PASS Gradle 8.8 unique pin
+PASS Gradle 8.10.2 unique pin
+PASS Gradle 8.12.1 unique pin
+PASS Gradle 8.14.3 unique pin
+PASS Gradle 9.1.0 unique pin
+PASS Build Tools 30.0.3 unique pin
+PASS Build Tools 33.0.1 unique pin
+PASS Build Tools 36.0.0 unique pin
+PASS SDK Platform 30 unique pin
+PASS SDK Platform 31 unique pin
+PASS SDK Platform 32 unique pin
+PASS Gradle catalog
+PASS site excludes secrets
+PASS multiple sites refused
+PASS: horizontal gestures, vertical rejection, first/last page, threshold and flick
+PASS: light/dark system and overrides, locale zh/en/ja/fr and overrides, 3/4 item slide bounds. JVM policy tests only.
+PASS: fresh install, unconfirmed restart, release notes, returning user, changed notice
+PASS: file categories, newest first, active job, paths outside Output, file and directory links
+PASS: single, log-only and bulk deletion, confirmation snapshot, empty folders and protected data
+PASS: log buffer retained while busy, cleared after completion
+PASS https allowlist
+PASS 206 resume
+PASS 200 restarts
+PASS bad range
+PASS corrupt complete download
+PASS quarantine
+PASS path escape
+PASS reject script
+PASS allow numeric helper
+PASS interface
+PASS reject command
+PASS reject dummy
+PASS staged and not written
+仅新增 · Additions only
+Rule / 规则 · 启动页，不推测权限 / launcher only  + app/src/main/AndroidManifest.xml
+Rule / 规则  + settings.gradle
+Rule / 规则 · SDK 23–34 · 需核对 / review defaults  + app/build.gradle
+AI  + app/src/main/res/values/forge_ai_string_welcome_message.xml
+
++++ app/src/main/AndroidManifest.xml
++ <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name="demo.app.MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
++
+
++++ settings.gradle
++ pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
++ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
++ include ':app'
++
+
++++ app/build.gradle
++ plugins {
++ id 'com.android.application' version '8.5.2'
++ }
++ android {
++ namespace 'demo.app'
++ compileSdk 34
++ defaultConfig {
++ applicationId 'demo.app'
++ minSdk 23
++ targetSdk 34
++ versionCode 1
++ versionName '1.0'
++ }
++ }
++
+
++++ app/src/main/res/values/forge_ai_string_welcome_message.xml
++ <!-- AI generated / 请复核 -->
++ <resources><string name="welcome_message">Welcome</string></resources>
++
+
+PASS manifest + build + resource
+PASS plan accepted
+PASS no overwrite
+PASS original ZIP unchanged
+PASS invalid result, limited retry
+PASS cancel
+PASS symbol gated.kt:21 line=1 count=2
+PASS script build.gradle:11 line=1 count=1
+PASS symbol gated.kt:21 line=3 count=1
+PASS unknown  line=0 count=0
+PASS tls  line=2 count=1
+PASS disk  line=2 count=1
+PASS dependency  line=2 count=1
+syntax.log PASS symbol MainActivity.java:8 line=30 count=1
+resource.log PASS missing AndroidManifest.xml:2 line=35 count=2
+script.log PASS method build.gradle:16 line=9 count=1
+manifest.log PASS exported AndroidManifest.xml:3 line=18 count=1
+dependency.log PASS offline  line=16 count=2
+warm.log PASS dependency  line=29 count=1

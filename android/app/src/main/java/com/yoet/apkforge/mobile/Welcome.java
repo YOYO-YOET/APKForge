@@ -37,7 +37,7 @@ final class Welcome {
     TextView title=a.label(risk?"APK Forge":tr("更新公告","What's new"),24,Color.WHITE);
     title.setTypeface(null,Typeface.BOLD);
     copy.addView(title);
-    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.0","Release 0.9.0"),12,0xffd1d1d6));
+    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.1","Release 0.9.1"),12,0xffd1d1d6));
     FrameLayout illustration=new FrameLayout(a);
     illustration.setBackgroundResource(R.drawable.parcel_scene);
     int size=dp(a.getResources().getConfiguration().screenWidthDp<360?104:132);
@@ -108,6 +108,8 @@ final class Welcome {
       quit.setCompoundDrawables(null,null,null,null);quit.setGravity(Gravity.CENTER);
       body.addView(quit);
     }else{
+      feature(panel,R.drawable.ic_file,tr("看懂构建错误","Understand build errors"),
+        tr("构建失败时自动在本机分析日志，给出原因和建议。可复制不含原始日志的摘要。","See likely causes and next steps offline. Copy a summary without raw logs."));
       feature(panel,R.drawable.ic_file,tr("三种模式与渠道选择","Build modes and flavors"),
         tr("智能、快速、完整模式。可指定渠道，在环境管理中心单独下载 Gradle、SDK。","Smart, Quick or Full. Select a flavor and install Gradle or SDK packages individually."));
       feature(panel,R.drawable.ic_file,tr("支持预编译原生库","Prebuilt native libraries"),

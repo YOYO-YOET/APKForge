@@ -14,6 +14,7 @@ final class Job implements Closeable {
   final File dir, transcript;
   volatile boolean cancelled, finished, success;
   volatile String stage = "准备工作区", detail = "", progress = "", summary = "", failure = "";
+  volatile String whyZh = "", whyEn = "", shareZh = "", shareEn = "";
   volatile long end;
   volatile File apk; boolean repairTests, unsigned;
   String target="assembleDebug", flavor="";

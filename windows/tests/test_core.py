@@ -233,6 +233,39 @@ class Core(unittest.TestCase):
         self.assertTrue(any("至少要求 Gradle" in v for v in env["errors"]))
         self.assertTrue(any("Kotlin" in v for v in env["errors"]))
 
+    def test_safe_summary(self):
+        line = "e: file:///private_user/gated.kt:21:3 Unresolved reference: gated"
+        d = diagnose([line] * 2 + ["detail"] * 600 + ["App.java:46: error: cannot find symbol"], "exit 1")
+        self.assertEqual((d["code"], d["location"], d["count"], d["logLine"]), ("symbol","gated.kt:21",2,1))
+        for key in ("shareZh","shareEn"):
+            self.assertNotIn("private_user", d[key])
+            self.assertNotIn("gated", d[key])
+
+    def test_first_specific_error(self):
+        examples = [
+            ("拒绝未知 Gradle 语句 · :app / build.gradle 第 11 行，未执行脚本", "script", "build.gradle:11"),
+            ("Build file '/demo/app/build.gradle.kts' line: 13\n> Could not find method abc()", "method", "build.gradle.kts:13"),
+            ("Android resource linking failed\nAndroidManifest.xml:2:5 AAPT: error: resource string/name (aka com.app:string/name) not found.", "missing","AndroidManifest.xml:2"),
+            ("Could not resolve all files\nNo cached version of demo:lib:9", "offline", ""),
+            ("at failed(Engine.java:315)\nFAILURE: Build failed", "unknown", ""),
+            ("Could not GET https://test.invalid\nPKIX path building failed", "tls", ""),
+            ("Manifest merger failed\nandroid:exported needs to be explicitly specified", "exported", ""),
+        ]
+        for raw, code, location in examples:
+            with self.subTest(code=code):
+                d = diagnose(raw.splitlines())
+                self.assertEqual((d["code"],d["location"]), (code, location))
+
+    def test_disk_and_live_tail(self):
+        from forge.diagnostics import diagnose_job
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "build.log"
+            log.write_text("header\nfoo.java:7: error: cannot find symbol\n"+"detail\n"*600)
+            self.assertEqual(diagnose_job(log, ["exit 1"], "exit 1", False)["logLine"], 2)
+            d = diagnose_job(log, ["No space left on device"], "exit 1", True)
+            self.assertEqual((d["code"], d["logLine"]), ("disk", 0))
+
     def test_diagnostic_priority(self):
         diag = diagnose(
             ["JDK 21 · SDK ['34']", "Could not find group:artifact:9."], "exit 1"

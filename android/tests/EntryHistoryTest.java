@@ -17,7 +17,7 @@ public final class EntryHistoryTest {
     check(EntryPolicy.next(0,0)==EntryPolicy.Screen.RISKS);
     check(EntryPolicy.next(0,602)==EntryPolicy.Screen.RISKS);
     check(EntryPolicy.next(1,601)==EntryPolicy.Screen.NEWS);
-    check(EntryPolicy.next(1,602)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,700)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,701)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,800)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,900)==EntryPolicy.Screen.HOME);
+    check(EntryPolicy.next(1,602)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,700)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,701)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,800)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,900)==EntryPolicy.Screen.NEWS);check(EntryPolicy.next(1,901)==EntryPolicy.Screen.HOME);
     check(EntryPolicy.next(2,602)==EntryPolicy.Screen.RISKS);
     System.out.println("PASS: fresh install, unconfirmed restart, release notes, returning user, changed notice");
     File tmp=Files.createTempDirectory("forge-history").toFile();

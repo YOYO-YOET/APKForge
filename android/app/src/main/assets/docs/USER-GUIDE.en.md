@@ -1,4 +1,6 @@
-0.9.0 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
+0.9.1 · After a failed build, see What went wrong in the result. Check the suggested file and line first. The build.log line is separate from the source line. Copy safe summary includes only built-in text and counters. Check full reports and logs for paths, code and credentials before sharing. Analysis runs locally without a model.
+
+0.9.1 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
 
 Build environments lets you install or remove individual packages. Android uses JDK 17 and offers 15 Gradle distributions, SDK 30–36 and five Build Tools versions. Availability does not imply successful device tests. Review scripts before granting access to app files and network. Offline mode only affects dependency resolution and tool downloads.
 
@@ -6,11 +8,11 @@ Use one index.html with public assets beneath it. The offline template enables J
 
 Windows can build existing Android Gradle exports. Set FLUTTER_ROOT for Flutter. Prepare framework dependencies and exports first for React Native, Cordova, Capacitor, Unity and Godot. APK Forge does not install these frameworks or run npm install.
 
-0.9.0 offers Debug and Release APK and AAB. Retest after switching.  Original scripts require trust and cannot run in AI mode. Scripts can access and upload private data even offline. Sign unsigned Release APKs via PKCS12 after building. Use project signing or an external signer for AAB.
+0.9.1 offers Debug and Release APK and AAB. Retest after switching.  Original scripts require trust and cannot run in AI mode. Scripts can access and upload private data even offline. Sign unsigned Release APKs via PKCS12 after building. Use project signing or an external signer for AAB.
 
-0.9.0 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+0.9.1 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
 
-# APK Forge 0.9.0 User guide
+# APK Forge 0.9.1 User guide
 
 ## First launch and local history
 Review the risks on first launch. Open the full notice if needed. Check the box and confirm to see release notes, or decline to exit. Android SDK terms and build authorization remain separate. Reopen announcements from the bell or Settings.

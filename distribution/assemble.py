@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 d = root/'distribution'
 out = root/'out'
 out.mkdir(exist_ok=True)
-prefix = 'APKForge-0.9.0-'
+prefix = 'APKForge-0.9.1-'
 
 def join(key):
     return b''.join(f.read_bytes() for f in sorted((d/'parts').glob(key+'.*')))
@@ -40,8 +40,10 @@ with ZipFile(BytesIO(base)) as old, ZipFile(out/(prefix+'Windows-x64.zip'),'w') 
         path=item.split('/',1)[1]
         data=old.read(item) if path.startswith(('runtime/','examples/','.github/')) else (root/'windows'/path).read_bytes()
         put(z,item,data)
+    put(z,"APKForge/forge/diagnostics.tsv",(root/"windows/forge/diagnostics.tsv").read_bytes())
+    put(z,"APKForge/tests/diagnosis_ui.py",(root/"windows/tests/diagnosis_ui.py").read_bytes())
 for key,label in [('main','arm64'),('side','Compat-arm64')]:
-    apk=join('v900-'+key+'-start')+runtime+join('v900-'+key+'-end')
+    apk=join('v901-'+key+'-start')+runtime+join('v901-'+key+'-end')
     (out/(prefix+label+'.apk')).write_bytes(apk)
 for name in ['CHANGELOG','TEST-REPORT']:
     (out/(prefix+name+'.md')).write_bytes((root/(name+'.md')).read_bytes())

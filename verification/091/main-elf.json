@@ -1,0 +1,3216 @@
+{
+  "elf_count": 95,
+  "passed": true,
+  "entries": {
+    "lib/arm64-v8a/libaapt2.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3489888,
+          "memsz": 3489888,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3489888,
+          "vaddr": 3506272,
+          "filesz": 88168,
+          "memsz": 90016,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3578056,
+          "vaddr": 3610824,
+          "filesz": 14968,
+          "memsz": 18632,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libforgeai.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1990704,
+          "memsz": 1990704,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1990704,
+          "vaddr": 2007088,
+          "filesz": 51536,
+          "memsz": 53200,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 2042240,
+          "vaddr": 2075008,
+          "filesz": 656,
+          "memsz": 532848,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjar.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3424,
+          "memsz": 3424,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3424,
+          "vaddr": 19808,
+          "filesz": 520,
+          "memsz": 672,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3944,
+          "vaddr": 36712,
+          "filesz": 48,
+          "memsz": 56,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjarsigner.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3456,
+          "memsz": 3456,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3456,
+          "vaddr": 19840,
+          "filesz": 520,
+          "memsz": 640,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3976,
+          "vaddr": 36744,
+          "filesz": 48,
+          "memsz": 56,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjava.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2200,
+          "memsz": 2200,
+          "align": 16384,
+          "flags": 4,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 2200,
+          "vaddr": 18584,
+          "filesz": 856,
+          "memsz": 856,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3056,
+          "vaddr": 35824,
+          "filesz": 496,
+          "memsz": 1040,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 5,
+          "offset": 3552,
+          "vaddr": 52704,
+          "filesz": 24,
+          "memsz": 32,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjavac.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3520,
+          "memsz": 3520,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3520,
+          "vaddr": 19904,
+          "filesz": 520,
+          "memsz": 576,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 4040,
+          "vaddr": 36808,
+          "filesz": 64,
+          "memsz": 72,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjavadoc.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3520,
+          "memsz": 3520,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3520,
+          "vaddr": 19904,
+          "filesz": 520,
+          "memsz": 576,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 4040,
+          "vaddr": 36808,
+          "filesz": 64,
+          "memsz": 72,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjavap.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3440,
+          "memsz": 3440,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3440,
+          "vaddr": 19824,
+          "filesz": 520,
+          "memsz": 656,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3960,
+          "vaddr": 36728,
+          "filesz": 48,
+          "memsz": 56,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjlink.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3520,
+          "memsz": 3520,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3520,
+          "vaddr": 19904,
+          "filesz": 520,
+          "memsz": 576,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 4040,
+          "vaddr": 36808,
+          "filesz": 64,
+          "memsz": 72,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjmod.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3424,
+          "memsz": 3424,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3424,
+          "vaddr": 19808,
+          "filesz": 520,
+          "memsz": 672,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3944,
+          "vaddr": 36712,
+          "filesz": 48,
+          "memsz": 56,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkjspawnhelper.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 9584,
+          "memsz": 9584,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 9584,
+          "vaddr": 25968,
+          "filesz": 672,
+          "memsz": 2704,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 10256,
+          "vaddr": 43024,
+          "filesz": 24,
+          "memsz": 40,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libjdkkeytool.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3440,
+          "memsz": 3440,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3440,
+          "vaddr": 19824,
+          "filesz": 520,
+          "memsz": 656,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3960,
+          "vaddr": 36728,
+          "filesz": 48,
+          "memsz": 56,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/arm64-v8a/libwatch.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 2,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2240,
+          "memsz": 2240,
+          "align": 16384,
+          "flags": 4,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 2240,
+          "vaddr": 18624,
+          "filesz": 944,
+          "memsz": 944,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 3184,
+          "vaddr": 35952,
+          "filesz": 520,
+          "memsz": 912,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 5,
+          "offset": 3704,
+          "vaddr": 52856,
+          "filesz": 24,
+          "memsz": 32,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libattach.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 6080,
+          "memsz": 6080,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 6080,
+          "vaddr": 22464,
+          "filesz": 648,
+          "memsz": 2112,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libawt.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 588656,
+          "memsz": 588656,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 588656,
+          "vaddr": 605040,
+          "filesz": 2600,
+          "memsz": 5264,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 591256,
+          "vaddr": 624024,
+          "filesz": 42428,
+          "memsz": 192224,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libawt_headless.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 25536,
+          "memsz": 25536,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 25536,
+          "vaddr": 41920,
+          "filesz": 768,
+          "memsz": 3136,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 26304,
+          "vaddr": 59072,
+          "filesz": 4,
+          "memsz": 432,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libdt_socket.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 20288,
+          "memsz": 20288,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 20288,
+          "vaddr": 36672,
+          "filesz": 816,
+          "memsz": 4288,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 21104,
+          "vaddr": 53872,
+          "filesz": 20,
+          "memsz": 1180,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libextnet.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 6992,
+          "memsz": 6992,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 6992,
+          "vaddr": 23376,
+          "filesz": 536,
+          "memsz": 1200,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libj2gss.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 37904,
+          "memsz": 37904,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 37904,
+          "vaddr": 54288,
+          "filesz": 800,
+          "memsz": 3056,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 38704,
+          "vaddr": 71472,
+          "filesz": 0,
+          "memsz": 292,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libj2pcsc.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 12048,
+          "memsz": 12048,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 12048,
+          "vaddr": 28432,
+          "filesz": 632,
+          "memsz": 4336,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 12680,
+          "vaddr": 45448,
+          "filesz": 0,
+          "memsz": 88,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libj2pkcs11.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 80112,
+          "memsz": 80112,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 80112,
+          "vaddr": 96496,
+          "filesz": 696,
+          "memsz": 1808,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 80808,
+          "vaddr": 113576,
+          "filesz": 0,
+          "memsz": 96,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libjaas.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3504,
+          "memsz": 3504,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 3504,
+          "vaddr": 19888,
+          "filesz": 520,
+          "memsz": 592,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libjava.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 141200,
+          "memsz": 141200,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 141200,
+          "vaddr": 157584,
+          "filesz": 4720,
+          "memsz": 6256,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 145920,
+          "vaddr": 178688,
+          "filesz": 1104,
+          "memsz": 1560,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libjimage.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 97120,
+          "memsz": 97120,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 97120,
+          "vaddr": 113504,
+          "filesz": 5304,
+          "memsz": 9376,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 102424,
+          "vaddr": 135192,
+          "filesz": 120,
+          "memsz": 2968,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libjli.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 54560,
+          "memsz": 54560,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 54560,
+          "vaddr": 70944,
+          "filesz": 1248,
+          "memsz": 2784,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 55808,
+          "vaddr": 88576,
+          "filesz": 16,
+          "memsz": 272,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libjsig.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 5600,
+          "memsz": 5600,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 5600,
+          "vaddr": 21984,
+          "filesz": 608,
+          "memsz": 2592,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 6208,
+          "vaddr": 38976,
+          "filesz": 0,
+          "memsz": 2216,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libmanagement.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 14272,
+          "memsz": 14272,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 14272,
+          "vaddr": 30656,
+          "filesz": 568,
+          "memsz": 2112,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 14840,
+          "vaddr": 47608,
+          "filesz": 0,
+          "memsz": 20,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libmanagement_agent.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2592,
+          "memsz": 2592,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 2592,
+          "vaddr": 18976,
+          "filesz": 512,
+          "memsz": 1504,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libmanagement_ext.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 20144,
+          "memsz": 20144,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 20144,
+          "vaddr": 36528,
+          "filesz": 800,
+          "memsz": 4432,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 20944,
+          "vaddr": 53712,
+          "filesz": 0,
+          "memsz": 204,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libmlib_image.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 438112,
+          "memsz": 438112,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 438112,
+          "vaddr": 454496,
+          "filesz": 1120,
+          "memsz": 4256,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libnet.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 84528,
+          "memsz": 84528,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 84528,
+          "vaddr": 100912,
+          "filesz": 1576,
+          "memsz": 5584,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 86104,
+          "vaddr": 118872,
+          "filesz": 4,
+          "memsz": 936,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libnio.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 76112,
+          "memsz": 76112,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 76112,
+          "vaddr": 92496,
+          "filesz": 1512,
+          "memsz": 1712,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 77624,
+          "vaddr": 110392,
+          "filesz": 4,
+          "memsz": 360,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libprefs.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3392,
+          "memsz": 3392,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 3392,
+          "vaddr": 19776,
+          "filesz": 544,
+          "memsz": 704,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/librmi.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1808,
+          "memsz": 1808,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1808,
+          "vaddr": 18192,
+          "filesz": 480,
+          "memsz": 2288,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libsctp.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 19680,
+          "memsz": 19680,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 19680,
+          "vaddr": 36064,
+          "filesz": 816,
+          "memsz": 4896,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 20496,
+          "vaddr": 53264,
+          "filesz": 4,
+          "memsz": 176,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libsyslookup.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1616,
+          "memsz": 1616,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1616,
+          "vaddr": 18000,
+          "filesz": 488,
+          "memsz": 2480,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libverify.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 45616,
+          "memsz": 45616,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 45616,
+          "vaddr": 62000,
+          "filesz": 4520,
+          "memsz": 7632,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/libzip.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 27792,
+          "memsz": 27792,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 27792,
+          "vaddr": 44176,
+          "filesz": 880,
+          "memsz": 880,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 28672,
+          "vaddr": 61440,
+          "filesz": 0,
+          "memsz": 48,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/server/libjsig.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 5600,
+          "memsz": 5600,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 5600,
+          "vaddr": 21984,
+          "filesz": 608,
+          "memsz": 2592,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 6208,
+          "vaddr": 38976,
+          "filesz": 0,
+          "memsz": 2216,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "jdk/lib/server/libjvm.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 10108704,
+          "memsz": 10108704,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 10108704,
+          "vaddr": 10125088,
+          "filesz": 870584,
+          "memsz": 872672,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 10981376,
+          "vaddr": 11014144,
+          "filesz": 149336,
+          "memsz": 664200,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_base.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 39696,
+          "memsz": 39696,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 39696,
+          "vaddr": 56080,
+          "filesz": 1120,
+          "memsz": 1264,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 40816,
+          "vaddr": 73584,
+          "filesz": 64,
+          "memsz": 2216,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_city.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4096,
+          "memsz": 4096,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4096,
+          "vaddr": 20480,
+          "filesz": 464,
+          "memsz": 4096,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_cord.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 109024,
+          "memsz": 109024,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 109024,
+          "vaddr": 125408,
+          "filesz": 1792,
+          "memsz": 5664,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 110816,
+          "vaddr": 143584,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_cord_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 82544,
+          "memsz": 82544,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 82544,
+          "vaddr": 98928,
+          "filesz": 1424,
+          "memsz": 3472,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 83968,
+          "vaddr": 116736,
+          "filesz": 40,
+          "memsz": 2176,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_cordz_functions.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3248,
+          "memsz": 3248,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 3248,
+          "vaddr": 19632,
+          "filesz": 520,
+          "memsz": 848,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3768,
+          "vaddr": 36536,
+          "filesz": 72,
+          "memsz": 72,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_cordz_handle.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 34928,
+          "memsz": 34928,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 34928,
+          "vaddr": 51312,
+          "filesz": 984,
+          "memsz": 1936,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 35912,
+          "vaddr": 68680,
+          "filesz": 40,
+          "memsz": 2176,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_cordz_info.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 40304,
+          "memsz": 40304,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 40304,
+          "vaddr": 56688,
+          "filesz": 1160,
+          "memsz": 4752,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 41464,
+          "vaddr": 74232,
+          "filesz": 40,
+          "memsz": 2192,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_crc32c.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 36592,
+          "memsz": 36592,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 36592,
+          "vaddr": 52976,
+          "filesz": 1080,
+          "memsz": 4368,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 37672,
+          "vaddr": 70440,
+          "filesz": 40,
+          "memsz": 2192,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_crc_cord_state.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 43472,
+          "memsz": 43472,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 43472,
+          "vaddr": 59856,
+          "filesz": 1032,
+          "memsz": 1584,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 44504,
+          "vaddr": 77272,
+          "filesz": 40,
+          "memsz": 2248,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_crc_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 38432,
+          "memsz": 38432,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 38432,
+          "vaddr": 54816,
+          "filesz": 1096,
+          "memsz": 2528,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 39528,
+          "vaddr": 72296,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_die_if_null.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3376,
+          "memsz": 3376,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 3376,
+          "vaddr": 19760,
+          "filesz": 576,
+          "memsz": 720,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 3952,
+          "vaddr": 36720,
+          "filesz": 8,
+          "memsz": 8,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_examine_stack.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4240,
+          "memsz": 4240,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4240,
+          "vaddr": 20624,
+          "filesz": 536,
+          "memsz": 3952,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 4776,
+          "vaddr": 37544,
+          "filesz": 0,
+          "memsz": 8,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_exponential_biased.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4496,
+          "memsz": 4496,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4496,
+          "vaddr": 20880,
+          "filesz": 560,
+          "memsz": 3696,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 5056,
+          "vaddr": 37824,
+          "filesz": 0,
+          "memsz": 16,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_hash.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 3888,
+          "memsz": 3888,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 3888,
+          "vaddr": 20272,
+          "filesz": 512,
+          "memsz": 4304,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_hashtablez_sampler.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 40448,
+          "memsz": 40448,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 40448,
+          "vaddr": 56832,
+          "filesz": 1096,
+          "memsz": 4608,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 41544,
+          "vaddr": 74312,
+          "filesz": 48,
+          "memsz": 2904,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_int128.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 41536,
+          "memsz": 41536,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 41536,
+          "vaddr": 57920,
+          "filesz": 1040,
+          "memsz": 3520,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 42576,
+          "vaddr": 75344,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_kernel_timeout_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 6768,
+          "memsz": 6768,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 6768,
+          "vaddr": 23152,
+          "filesz": 592,
+          "memsz": 1424,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_leak_check.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2432,
+          "memsz": 2432,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 2432,
+          "vaddr": 18816,
+          "filesz": 456,
+          "memsz": 1664,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_globals.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 38208,
+          "memsz": 38208,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 38208,
+          "vaddr": 54592,
+          "filesz": 1048,
+          "memsz": 2752,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 39256,
+          "vaddr": 72024,
+          "filesz": 72,
+          "memsz": 2224,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_check_op.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 50064,
+          "memsz": 50064,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 50064,
+          "vaddr": 66448,
+          "filesz": 1152,
+          "memsz": 3184,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 51216,
+          "vaddr": 83984,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_conditions.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4320,
+          "memsz": 4320,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4320,
+          "vaddr": 20704,
+          "filesz": 568,
+          "memsz": 3872,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 4888,
+          "vaddr": 37656,
+          "filesz": 0,
+          "memsz": 16,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_format.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 6432,
+          "memsz": 6432,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 6432,
+          "vaddr": 22816,
+          "filesz": 680,
+          "memsz": 1760,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_globals.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 5840,
+          "memsz": 5840,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 5840,
+          "vaddr": 22224,
+          "filesz": 600,
+          "memsz": 2352,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 6440,
+          "vaddr": 39208,
+          "filesz": 9,
+          "memsz": 48,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_log_sink_set.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 41392,
+          "memsz": 41392,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 41392,
+          "vaddr": 57776,
+          "filesz": 1432,
+          "memsz": 3664,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 42824,
+          "vaddr": 75592,
+          "filesz": 72,
+          "memsz": 2280,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_message.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 73696,
+          "memsz": 73696,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 73696,
+          "vaddr": 90080,
+          "filesz": 2088,
+          "memsz": 4128,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 75784,
+          "vaddr": 108552,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_nullguard.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1776,
+          "memsz": 1776,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1776,
+          "vaddr": 18160,
+          "filesz": 456,
+          "memsz": 2320,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_proto.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4992,
+          "memsz": 4992,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4992,
+          "vaddr": 21376,
+          "filesz": 464,
+          "memsz": 3200,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_internal_structured_proto.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4512,
+          "memsz": 4512,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4512,
+          "vaddr": 20896,
+          "filesz": 688,
+          "memsz": 3680,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_log_sink.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2448,
+          "memsz": 2448,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 2448,
+          "vaddr": 18832,
+          "filesz": 544,
+          "memsz": 1648,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_malloc_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 42512,
+          "memsz": 42512,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 42512,
+          "vaddr": 58896,
+          "filesz": 1064,
+          "memsz": 2544,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 43576,
+          "vaddr": 76344,
+          "filesz": 40,
+          "memsz": 3168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_raw_hash_set.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 30384,
+          "memsz": 30384,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 30384,
+          "vaddr": 46768,
+          "filesz": 624,
+          "memsz": 2384,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 31008,
+          "vaddr": 63776,
+          "filesz": 32,
+          "memsz": 33,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_raw_logging_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 32912,
+          "memsz": 32912,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 32912,
+          "vaddr": 49296,
+          "filesz": 880,
+          "memsz": 3952,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 33792,
+          "vaddr": 66560,
+          "filesz": 88,
+          "memsz": 2216,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_spinlock_wait.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 30928,
+          "memsz": 30928,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 30928,
+          "vaddr": 47312,
+          "filesz": 848,
+          "memsz": 1840,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 31776,
+          "vaddr": 64544,
+          "filesz": 40,
+          "memsz": 2176,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_stacktrace.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4304,
+          "memsz": 4304,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4304,
+          "vaddr": 20688,
+          "filesz": 480,
+          "memsz": 3888,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 4784,
+          "vaddr": 37552,
+          "filesz": 0,
+          "memsz": 8,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_status.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 68112,
+          "memsz": 68112,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 68112,
+          "vaddr": 84496,
+          "filesz": 1704,
+          "memsz": 5616,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 69816,
+          "vaddr": 102584,
+          "filesz": 56,
+          "memsz": 2248,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_statusor.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 39600,
+          "memsz": 39600,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 39600,
+          "vaddr": 55984,
+          "filesz": 1232,
+          "memsz": 1360,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 40832,
+          "vaddr": 73600,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_str_format_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 128224,
+          "memsz": 128224,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 128224,
+          "vaddr": 144608,
+          "filesz": 1680,
+          "memsz": 2848,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 129904,
+          "vaddr": 162672,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_strerror.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 31424,
+          "memsz": 31424,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 31424,
+          "vaddr": 47808,
+          "filesz": 904,
+          "memsz": 1344,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 32328,
+          "vaddr": 65096,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_strings.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 158544,
+          "memsz": 158544,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 158544,
+          "vaddr": 174928,
+          "filesz": 1464,
+          "memsz": 5296,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 160008,
+          "vaddr": 192776,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_strings_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 34640,
+          "memsz": 34640,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 34640,
+          "vaddr": 51024,
+          "filesz": 1072,
+          "memsz": 2224,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 35712,
+          "vaddr": 68480,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_symbolize.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2592,
+          "memsz": 2592,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 2592,
+          "vaddr": 18976,
+          "filesz": 480,
+          "memsz": 1504,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_synchronization.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 81088,
+          "memsz": 81088,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 81088,
+          "vaddr": 97472,
+          "filesz": 1936,
+          "memsz": 4928,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 83024,
+          "vaddr": 115792,
+          "filesz": 88,
+          "memsz": 10640,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_throw_delegate.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 38512,
+          "memsz": 38512,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 38512,
+          "vaddr": 54896,
+          "filesz": 1120,
+          "memsz": 2448,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 39632,
+          "vaddr": 72400,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_time.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 88624,
+          "memsz": 88624,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 88624,
+          "vaddr": 105008,
+          "filesz": 1648,
+          "memsz": 5584,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 90272,
+          "vaddr": 123040,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_time_zone.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 133504,
+          "memsz": 133504,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 133504,
+          "vaddr": 149888,
+          "filesz": 2744,
+          "memsz": 5760,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 136248,
+          "vaddr": 169016,
+          "filesz": 48,
+          "memsz": 2264,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libabsl_tracing_internal.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1888,
+          "memsz": 1888,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1888,
+          "vaddr": 18272,
+          "filesz": 456,
+          "memsz": 2208,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libandroid-shmem.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 11712,
+          "memsz": 11712,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 11712,
+          "vaddr": 28096,
+          "filesz": 760,
+          "memsz": 4672,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 12472,
+          "vaddr": 45240,
+          "filesz": 0,
+          "memsz": 80,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libandroid-spawn.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 14528,
+          "memsz": 14528,
+          "align": 16384,
+          "flags": 4,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 14528,
+          "vaddr": 30912,
+          "filesz": 20528,
+          "memsz": 20528,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 35056,
+          "vaddr": 67824,
+          "filesz": 952,
+          "memsz": 1808,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 4,
+          "offset": 36008,
+          "vaddr": 85160,
+          "filesz": 40,
+          "memsz": 2152,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libc++_shared.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 1379184,
+          "memsz": 1379184,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 1379184,
+          "vaddr": 1395568,
+          "filesz": 41192,
+          "memsz": 46224,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 1420376,
+          "vaddr": 1453144,
+          "filesz": 568,
+          "memsz": 32240,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libexpat.so.1": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 145472,
+          "memsz": 145472,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 145472,
+          "vaddr": 161856,
+          "filesz": 7664,
+          "memsz": 10176,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libfmt.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 162848,
+          "memsz": 162848,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 162848,
+          "vaddr": 179232,
+          "filesz": 1528,
+          "memsz": 5088,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 164376,
+          "vaddr": 197144,
+          "filesz": 40,
+          "memsz": 2168,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libpng16.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 173776,
+          "memsz": 173776,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 173776,
+          "vaddr": 190160,
+          "filesz": 2248,
+          "memsz": 2352,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libprotobuf.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 2927680,
+          "memsz": 2927680,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 2927680,
+          "vaddr": 2944064,
+          "filesz": 55704,
+          "memsz": 58304,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        },
+        {
+          "index": 3,
+          "offset": 2983384,
+          "vaddr": 3016152,
+          "filesz": 11800,
+          "memsz": 14872,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libutf8_validity.so": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4544,
+          "memsz": 4544,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 4544,
+          "vaddr": 20928,
+          "filesz": 464,
+          "memsz": 3648,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    },
+    "lib/libz.so.1": {
+      "machine": "AArch64",
+      "load_segments": [
+        {
+          "index": 1,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 70528,
+          "memsz": 70528,
+          "align": 16384,
+          "flags": 5,
+          "aligned": true
+        },
+        {
+          "index": 2,
+          "offset": 70528,
+          "vaddr": 86912,
+          "filesz": 1304,
+          "memsz": 3200,
+          "align": 16384,
+          "flags": 6,
+          "aligned": true
+        }
+      ],
+      "aligned": true
+    }
+  }
+}

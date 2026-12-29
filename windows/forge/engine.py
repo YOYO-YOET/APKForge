@@ -11,7 +11,7 @@ from datetime import datetime
 
 from . import __version__, apk, environment, provision
 from .adapters import gradle
-from .diagnostics import redact, diagnose
+from .diagnostics import redact, diagnose, diagnose_job
 from .importer import unpack
 from .process import child_env, run
 from .scanner import scan
@@ -122,7 +122,8 @@ class Job:
         except Exception as exc:
             msg = redact(str(exc) or type(exc).__name__)
             self.log(msg)
-            self.set(diagnosis=diagnose(self.lines, msg))
+            log_path = self.output / "build.log" if self.output else None
+            self.set(diagnosis=diagnose_job(log_path, self.lines, msg, self.size >= 32 * 1024 * 1024))
             if not self.is_build and "preflight" not in self.data:
                 self.set(preflight=dict(schema=1, phase="static", state="blocked", checks=[dict(key="archive", state="missing", detail=msg)], missing=[], issues=[msg], errors=[], warnings=[]))
         finally:
@@ -228,6 +229,8 @@ class Job:
                 if not runtime:
                     env["errors"].append("本机工具启动检查失败，请查看完整日志。")
             self.set(env=env, preflight=preflight(info, env, runtime))
+            if issues or env["errors"]:
+                self.set(diagnosis=diagnose([*issues, *env["errors"]], numbered=False))
             if not issues:
                 self.meta["testedSHA256"] = sha
                 write_json(self.archive.with_suffix(".json"), self.meta)

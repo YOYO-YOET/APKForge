@@ -1,55 +1,34 @@
-# APK Forge 0.9.0 测试报告 · 2026-12-29
+# APK Forge 0.9.1 测试报告 · 2026-12-29
 
-## 客户端交付件
+Linux x86_64 宿主机，基于 APK Forge 0.9.0 提交 6159ecc。使用 JDK 17、Gradle 8.7、AGP 8.5.2、Android SDK 34 与 Build Tools 34.0.0。以下是本次实测范围。
 
-基于公开 main 2a5e2b4 和 0.8.0 Source.zip。在 Linux x86_64、Corretto 17、Gradle 8.7、AGP 8.5.2、SDK 34 和 Build Tools 34.0.0 编译两个 Android 客户端。两次 assembleDebug 通过，构建配置 debuggable=false。沿用上版 ARM64 运行时、原生推理库和 Windows 原生工具，重编 Java 桥，复用已有 Windows CPython。发布工作流还原本地构建产物并独立核验。
+## 日志分析
 
-| 安装包 | 包名 | SHA-256 |
-|---|---|---|
-| 标准版 | com.yoet.apkforge.arm64.v61 | c25892a2177c22b8ca815bb7ab7b921d9f7012b548b3ca399abfda551920d370 |
-| 共存版 | com.yoet.apkforge.arm64.v61.compat701 | afb3b1da3838cdb1afc1ab5745622e5a03e9488253f252011a313123e6c4f249 |
+内置 Java 样例五种故障变体用离线 Gradle 构建，另有一次在线查找不存在版本的日志。预期失败的六次构建均实际失败，表中记录 Java 与 Python 分析器对同一日志的结果，两端一致。正常对照构建成功，没有匹配错误规则。
 
-versionCode 900，最低 API 28。两个 APK 均通过 apksigner v3 验证，证书 SHA-256 与 0.8.0 一致。每包 95 个 ELF 通过 16 KiB 静态对齐，未执行设备覆盖安装、加载和页大小运行测试。
+| 输入 | 判断 | 工程位置 | 日志行 | 相同行出现次数 |
+|---|---|---|---:|---:|
+| syntax | 找不到代码中用到的名称 | MainActivity.java 第 8 行 | 30 | 1 |
+| resource | 缺少 string/absent_title | AndroidManifest.xml 第 2 行 | 35 | 2 |
+| script | 当前脚本不认识 missingOption | build.gradle 第 16 行 | 9 | 1 |
+| manifest | 组件未明确声明 android:exported | AndroidManifest.xml 第 3 行 | 18 | 1 |
+| dependency | 离线缓存中没有所需依赖 | 无明确行号 | 16 | 2 |
+| warm | 仓库未找到指定版本 | 无明确行号 | 29 | 1 |
 
-## 宿主机构建
+首次离线准备时本机缺少 AAPT2 缓存。已预热正常工程依赖，重新执行上述离线工程。Verification.zip 的 091 目录包含替换宿主路径后的日志、测试和包检查输出。源码内 BUILD.md 给出复核命令。
 
-开发过程分批跑真实构建，最终再对 22 组样例重跑预检并对已生成 APK 逐个复验。verification/matrix.txt 记录任务、构建时输入与输出哈希。部分夹具再次生成后 ZIP 时间戳变化，报告使用真实构建日志保留的输入哈希。Gradle 8.7 离线构建使用已预热的真实 Maven 依赖；未将预热过程当作断网首次安装。调试样例部分 META-INF 元数据存在 v1 签名覆盖警告，apksigner 返回成功。
+## 客户端
 
-| 样例 | 结果 |
+- 标准版和共存版均执行 :app:assembleDebug，使用原有测试证书重新签名。versionCode 901，最低 API 28。apksigner v3 验签通过，证书 SHA-256 与 0.9.0 对应包一致。各 95 个 ELF 通过静态检查。两个 APK 内的诊断规则与桌面端一致。
+- Java 宿主机运行 CompatibilityTest、DisplayTest、EntryHistoryTest、RepairTest 和 DiagnosisTest。包含旧版拒绝 Gradle 语句第 11 行、长日志、重复报错、网络重试、分享内容和未知错误回归。使用 ImportZip 在宿主机实际解压、离线回编本版源码并校验产物。
+- Windows x64 便携包在 Linux 解压后用主机 Python 跑完 34 项测试，全部通过。使用 Linux Chromium 和本地服务回放真实资源失败的诊断数据，核对中文、英文、源文件行号、剪贴板内容，以及取消后的页面。前端脚本通过 Node 语法检查。
+
+| 产物 | SHA-256 |
 |---|---|
-| adt-jar | 通过 · app-debug.apk |
-| catalog | 通过 · app-debug.apk |
-| classic | 通过 · app-debug.apk |
-| compose | 通过 · app-debug.apk |
-| flavor | 通过 · app-free-debug.apk |
-| java | 通过 · app-debug.apk |
-| kotlin | 通过 · app-debug.apk |
-| local-aar | 通过 · mobile-debug.apk |
-| loose | 通过 · app-debug.apk |
-| mapped | 通过 · handset-debug.apk |
-| missing | 通过 · app-debug.apk |
-| multi | 通过 · mobile-debug.apk |
-| native | 通过 · app-debug.apk |
-| plugin | 通过 · app-debug.apk |
-| sdk30 | 通过 · app-debug.apk |
-| sdk31 | 通过 · app-debug.apk |
-| sdk32 | 通过 · app-debug.apk |
-| sdk33 | 通过 · app-debug.apk |
-| sdk35 | 通过 · app-debug.apk |
-| sdk36 | 通过 · app-debug.apk |
-| site | 通过 · app-debug.apk |
-| source-jar | 通过 · mobile-debug.apk |
+| 标准版 com.yoet.apkforge.arm64.v61 | d305466f6ef9394423fe44e93d3954dd646617040a0a77285b3b2a4ae6606269 |
+| 共存版 com.yoet.apkforge.arm64.v61.compat701 | e28c2c9645cdb588e58810c2819ec595925ba0d6c5b092a5d4a196a35c740c99 |
+| Windows x64 ZIP | 98c2daf982a3da8df083709b17c765f26ef71046d0472d874cd155417782ee76 |
 
-- SDK 30–36 均生成 APK。AGP 8.5.2 对 35、36 有超出已测试范围的警告。Java Release 另生成未签名 APK 并正确标记，不计入 22 个已验签样例。
-- JNI 使用 Linux NDK 26.1.10909125，首轮 CXX1300，修复宿主机 CMake 3.22.1 安装目录后重跑通过。确认包含 arm64-v8a 和 x86_64 的 libmathdemo.so，未运行 JNI。
-- 渠道 freeDebug 包名以 .free 结尾。网页 APK 包含 HTML 与 JS，无 .env 和联网权限。未在 WebView 中交互测试。ADT 样例调用 libs/core.jar 方法，source-jar 从源码实际编译库。缺失资源从备份恢复。
-- 15 个 Gradle 包用 JDK 17 实际运行 --version，未逐个跑 AGP 工程。24 个可选工具包用 Setup.local 完成校验和导入。见 tools9.log。
-- Java 四组程序输出 64 条 PASS 标记，Python unittest 31 项通过。模型修复测试使用受控回调，本次未执行 GGUF 推理。未以合成数据当作推理验证。
+## 边界
 
-## 桌面引擎
-
-Linux 上运行桌面 Python Job。site、paidDebug、映射模块、JNI 和带 unityLibrary 标记的 Gradle 夹具生成已验签 APK。classic 生成未签名 Debug AAB。Windows NDK 与 CMake 官方 ZIP 按 Windows 平台选择，在 Linux 宿主机实际下载、校验、解压并检查入口文件。没有运行 Windows 程序。框架标记用例只验证导出目录识别，未用真实 Flutter、React Native、Unity、Godot、Cordova 或 Capacitor 工程做端到端测试。
-
-## 未验证及限制
-
-未连接 Android 设备或原生 Windows，未测 4 KB / 16 KB 设备、SAF、安装升级、手机工具下载、低内存压力、跨平台 UI 和真实模型。JDK 11/21 自动下载、多版本断点续传及动态脚本需要进一步实测。手机端固定 JDK 17，未集成手机 NDK 或框架 SDK。智能回退仍需信任授权。Gradle 脚本不在独立系统沙箱中，能访问宿主权限范围内的资料和网络。未提供最初出错工程的第 11 行，无法断言该工程已通过。
+未在 Android 真机或模拟器安装、升级或操作剪贴板，未在 Windows 原生系统启动或构建。未验证实际 4 KB / 16 KB 设备，不据此扩大架构支持声明。本轮未重复执行旧版所有工程矩阵或模型推理。诊断按已知特征排序，同级保留首个匹配。每行分析前 1600 个字符，桌面保存日志达到 32 MiB 后额外检查最近输出。无法覆盖所有插件、超长行或级联错误。完整日志及报告可能含代码片段和本机路径。

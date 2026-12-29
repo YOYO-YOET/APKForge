@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     DANGER = dark ? 0xffffb6b9 : 0xffa32931;
   }
 
+  private Button copyDiagnosis;
   private TextView stage, detail, logs, sdkText, progress, summary, clock;
   private ScrollView console;
   private Button saveApk, saveLog, cancel, again;
@@ -464,6 +465,19 @@ public class MainActivity extends Activity {
     summary = label("", 13, FG);
     summary.setTextIsSelectable(true);
     results.addView(summary);
+    copyDiagnosis = idleButton(tr("复制脱敏诊断", "Copy safe summary"), false, () -> {
+      Job job = ForgeService.latest;
+      if (job == null || job.cancelled || job.shareZh.isEmpty()) return;
+      try {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText("APK Forge", en ? job.shareEn : job.shareZh));
+        toast(tr("已复制，不含源码、文件名或原始日志", "Copied without source, file names or raw logs"));
+      } catch (RuntimeException ex) {
+        toast(tr("系统不允许访问剪贴板", "Clipboard access blocked"));
+      }
+    });
+    copyDiagnosis.setVisibility(View.GONE);
+    results.addView(copyDiagnosis);
     addGap(results, 8);
     report =
         actionButton(
@@ -845,6 +859,9 @@ public class MainActivity extends Activity {
             ? Preflight.display(s, en)
             : t(s);
     if (busy && j != null && j.summary.startsWith("APK Forge")) value = "";
+    boolean explain = !busy && j != null && !j.cancelled && !j.failure.isEmpty() && !j.whyZh.isEmpty();
+    copyDiagnosis.setVisibility(explain ? View.VISIBLE : View.GONE);
+    if (explain) value = (en ? j.whyEn : j.whyZh) + "\n\n" + tr("原始错误", "Original error") + "\n" + value;
     if (value.isEmpty()) s = "";
     if (!value.contentEquals(summary.getText())) summary.setText(value);
     summary.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);

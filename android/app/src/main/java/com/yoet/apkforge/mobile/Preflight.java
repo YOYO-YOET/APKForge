@@ -19,7 +19,7 @@ final class Preflight {
   }
   static String report(File base, File nativeDir, boolean planOk, boolean built,
                        String sha, Plan plan, boolean launched) {
-    StringBuilder s = new StringBuilder("APK Forge 0.9.0\n");
+    StringBuilder s = new StringBuilder("APK Forge 0.9.1\n");
     row(s,"Project structure","工程结构",planOk?"PASS":"BLOCKED");
     if (plan != null) {
       row(s,"Project","项目",plan.name+" · "+plan.lang);
