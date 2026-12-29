@@ -1,0 +1,39 @@
+script	拒绝未知 Gradle 语句 · :app / build.gradle 第 11 行，未执行脚本
+catalog	e: file:///demo/build.gradle.kts:7:9 Unresolved reference: libs
+dsl	e: file:///demo/app/build.gradle.kts:3:11: Expecting an expression
+tests	> There were failing tests.
+trust	未确认源码可信，未执行脚本
+changed	Source changed / 源码已变化，请重新测试
+integrity	工具包校验失败，已拒绝安装
+output	:app 未找到本次 Debug APK，请检查自定义输出目录
+method	Could not find method abc()
+jvm	Inconsistent JVM-target compatibility detected
+agp	This version requires Android Gradle plugin 8
+jdk	Android Gradle plugin requires Java 17 to run
+gradle	Minimum supported Gradle version is 8.7
+offline	No cached version of demo:demo:2 available for offline mode.
+disk	java.io.IOException: No space left on device
+memory	java.lang.OutOfMemoryError: Java heap space
+native	CMake Error at CMakeLists.txt:10
+sdk	SDK location not found
+tls	PKIX path building failed
+network	java.net.SocketTimeoutException: Read timed out
+auth	Received status code 403 from server
+duplicate	Duplicate class demo.Main found in modules a and b
+library	缺少本地库 /app/libs/demo.jar
+dependency	Could not find demo:missing:9
+resolution	Could not resolve all files for configuration ':compile'
+exported	android:exported needs to be explicitly specified
+manifest	Manifest merger failed
+missing	AAPT: error: resource string/title (aka demo:string/title) not found
+xml	res/layout/main.xml:8: error: unbound prefix
+aapt	Android resource linking failed
+symbol	e: file:///app/Foo.kt:15:2 Unresolved reference: libs
+source	MainActivity.java:8: error: ';' expected
+module	Cannot locate tasks that match ':app:test'
+archive	java.util.zip.ZipException: invalid entry
+root	多个独立工程
+sign	Failed to read key from keystore
+timeout	超过构建时间限制
+launch	系统没有解出可执行入口
+unknown	FAILURE: Build failed with an exception.

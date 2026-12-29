@@ -138,6 +138,8 @@ final class Engine {
   }
 
   void build(Plan plan, boolean offline) throws Exception {
+    hint = cause = "";
+    uncached.clear();
     job.check();
     job.phase("准备 Gradle 工作副本");
     distribution=plan.gradle;
@@ -318,6 +320,10 @@ final class Engine {
     }
     if(s.matches(".*(?:build|settings)[.]gradle(?:[.]kts)?.*(?:line:|:)[ ]*[0-9]+.*")){
       hint="Gradle 脚本位置 / Gradle script";cause=s;
+    } else if (lower.contains("could not find method ") || lower.contains("could not set unknown property")
+        || lower.contains("could not get unknown property")) {
+      hint = "Gradle 脚本配置错误 / Gradle configuration error";
+      cause = s;
     } else if (lower.contains("could not resolve ")
         || lower.contains("could not find ")
         || lower.contains("no cached version")

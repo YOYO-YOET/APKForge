@@ -1,4 +1,4 @@
-# 0.9.1 构建记录
+# 0.9.2 构建记录
 
 源码包自带可用的运行时文件。下列步骤用于重编推理模块及桌面桥。先在源码根目录解压 third_party/llama.cpp-b5046.tar.gz。Android 使用 NDK r27c，Windows 跨编译使用 LLVM-MinGW 20241217 UCRT 工具链并将 bin 加入 PATH。使用 CMake 3.31.6 及 Ninja。
 
@@ -22,7 +22,7 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
 
 项目不会分发私钥。重新编译需使用自己的签名。预览 APK 由 Gradle 构建，再由 Android SDK apksigner 使用独立测试证书签名。发行工作流将已签名 APK 的头、未压缩的运行时和尾部还原为完全相同的字节，避免重复存储同一个 59 MB 运行时。Windows 便携包及第三方源码采用同样的分卷管理。工作流执行哈希、APK 签名、ELF 和 ZIP 检查，发布本地构建的产物。
 
-## 0.9.1 验证
+## 0.9.2 验证
 
 在 Android 源码副本中将应用标签替换为 APK Forge Compat，并给 Gradle 加 -I "$PWD/tools/side-by-side.gradle" 即可生成共存版。普通版直接执行 assembleDebug。交付件统一使用单独的测试证书。私钥不在仓库或下载包内。
 
@@ -34,7 +34,7 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
     java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.CompatibilityTest
     java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.ImportZip "$ZIP" "$NEW_DIR" rules
 
-### 0.9.1 真实样例
+### 0.9.2 真实样例
 
 在 android 目录下执行，OUT 为新的绝对目录。模型无需下载。需预先安装 JDK 17、Gradle、SDK 与所需 Maven 依赖。HostAcceptance 的临时根目录需包含 sdk、gradle-8.7、gradle-cache 及由 tools/native/watch.c 编译的 watch。原生样例另需 NDK 26.1.10909125 与 CMake 3.22.1。Gradle 缓存不在源码中分发。
 
@@ -61,10 +61,26 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
 
     P=android/app/src/main/java/com/yoet/apkforge/mobile
     mkdir -p checks
-    javac --release 11 -encoding UTF-8 -d checks "$P"/Diagnosis.java android/tests/DiagnosisTest.java
-    java -cp checks com.yoet.apkforge.mobile.DiagnosisTest android/app/src/main/assets/diagnostics.tsv verification/091/{syntax,resource,script,manifest,dependency,warm}.log
+    javac --release 11 -encoding UTF-8 -d checks "$P"/{Diagnosis,Job,Fileset}.java android/tests/DiagnosisTest.java
+    java -cp checks com.yoet.apkforge.mobile.DiagnosisTest android/app/src/main/assets/diagnostics.tsv android/tests/diagnosis-cases.tsv verification/092/{syntax,resource,script,manifest,dependency,warm,kts}.log
     cmp android/app/src/main/assets/diagnostics.tsv windows/forge/diagnostics.tsv
     (cd windows && python3 -m unittest discover -v)
-    (cd windows && python3 -m tests.diagnosis_ui ../verification/091/resource.log)
+    (cd windows && python3 -m tests.diagnosis_ui ../verification/092/resource.log)
 
 最后一项需安装 Playwright 和 Chromium，可设置 CHROMIUM 环境变量指定可执行文件。诊断数据随安装包分发，不需要连接远程分析服务。
+
+## 0.9.2 构建流程复测
+
+用本版 failure_cases.py 生成样例到新的目录，以下命令只对这些已知测试工程运行脚本。CASES 为样例目录，TOOLS 为上述 HostAcceptance 工具目录，WORK 为新目录，均用绝对路径。桌面端另需在 PATH、JAVA_HOME 和 ANDROID_HOME 准备对应工具，并预热 FORGE_HOME/gradle-cache。
+
+    A=android/app/src/main/java/com/yoet/apkforge/mobile
+    CP=android/app/libs/apksig-8.5.2.jar
+    javac --release 11 -encoding UTF-8 -cp "$CP" -d checks "$A"/{Diagnosis,BundleCheck,Fileset,Job,Plan,Repair,LocalLibraries,Layouts,Engine,Setup,ModelStore,Preflight}.java android/tests/{HostAcceptance,DiagnosisBuildTest}.java
+    for pair in good:success resource:missing script:method syntax:symbol manifest:exported dependency:offline; do
+        n=$(echo "$pair"|cut -d: -f1)
+        expected=$(echo "$pair"|cut -d: -f2)
+        java -cp "checks:$CP" com.yoet.apkforge.mobile.DiagnosisBuildTest "$TOOLS" "$CASES/$n.zip" "$WORK/$n" android/app/src/main/assets/diagnostics.tsv "$expected"
+    done
+    (cd windows && python3 -m tests.diagnosis_build "$CASES")
+
+Kotlin DSL 故障复现可在新目录放入空 settings.gradle.kts 和第三行内容为 val name = 的 build.gradle.kts，然后执行 gradle --offline --stacktrace help。预期脚本编译失败。

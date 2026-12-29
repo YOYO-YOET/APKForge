@@ -248,7 +248,7 @@ public final class ForgeService extends Service {
     }
     Setup setup = new Setup(base, j);
     j.log(
-        "APK Forge 0.9.1 · Android API "
+        "APK Forge 0.9.2 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)

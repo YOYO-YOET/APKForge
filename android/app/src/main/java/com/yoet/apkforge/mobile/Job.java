@@ -32,10 +32,10 @@ final class Job implements Closeable {
   volatile Closeable stream;
   private final PrintWriter out;
   private final StringBuilder tail = new StringBuilder();
-  private static final Pattern SECRET =
-      Pattern.compile(
-          "(?i)(password|storepass|keypass|authorization|secret|access.token|api.key)(\\s*[:=]\\s*)\\S+");
-  private static final Pattern AUTH = Pattern.compile("(https?://)[^/\\s]+@");
+  private static final Pattern SECRET = Pattern.compile(
+      "(?i)((?:password|passwd|passphrase|storepass|keypass|authorization|secret|token|api[_.-]?key|credential|signing[.]key)\\b['\"]?\\s*[:=])[^\\r\\n]*");
+  private static final Pattern AUTH = Pattern.compile("(?i)(https?://)[^/\\s]+@");
+  private static final Pattern QUERY = Pattern.compile("(?i)(https?://[^\\s?]+)\\?[^\\s]+");
 
   Job(File dir) throws IOException {
     this.dir = dir;
@@ -45,7 +45,9 @@ final class Job implements Closeable {
   }
 
   static String clean(String line) {
-    return SECRET.matcher(AUTH.matcher(line).replaceAll("$1***@")).replaceAll("$1$2***");
+    String safe = AUTH.matcher(line).replaceAll("$1***@");
+    safe = QUERY.matcher(safe).replaceAll("$1?***");
+    return SECRET.matcher(safe).replaceAll("$1***");
   }
 
   synchronized void log(String msg) {

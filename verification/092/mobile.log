@@ -1,0 +1,7 @@
+Android Asset Packaging Tool (aapt) 2.19-10229193
+PASS good.zip verified APK
+PASS resource.zip missing AndroidManifest.xml:2 log=402
+PASS script.zip method build.gradle:16 log=171
+PASS syntax.zip symbol MainActivity.java:8 log=316
+PASS manifest.zip exported AndroidManifest.xml:3 log=281
+PASS dependency.zip offline  log=209

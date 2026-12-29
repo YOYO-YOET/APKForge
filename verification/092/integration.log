@@ -1,0 +1,6 @@
+PASS good verified APK
+PASS syntax symbol MainActivity.java:8 log 40
+PASS resource missing AndroidManifest.xml:2 log 54
+PASS script method build.gradle:16 log 18
+PASS manifest exported AndroidManifest.xml:3 log 37
+PASS dependency offline  log 22

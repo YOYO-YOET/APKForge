@@ -3,10 +3,10 @@ from pathlib import Path
 from itertools import chain
 
 SECRET = re.compile(
-    r"""(?ix)(?:pass(?:word|wd|phrase)?|keypass|storepass|secret|token|api[_-]?key|private[_-]?key|authorization|credential|signing\.key)\b['"]?\s*(?:[=:]|\s)"""
+    r"""(?ix)(?:pass(?:word|wd|phrase)?|keypass|storepass|secret|token|api[_.-]?key|private[_-]?key|authorization|credential|signing\.key)\b['"]?\s*(?:[=:]|\s)"""
 )
 URL_AUTH = re.compile(r"(?i)(https?://)[^\s/]+@")
-QUERY = re.compile(r"(https?://[^\s?]+)\?[^\s]+")
+QUERY = re.compile(r"(?i)(https?://[^\s?]+)\?[^\s]+")
 
 
 def redact(line):
@@ -24,6 +24,7 @@ def _load():
 
 RULES = tuple(_load())
 ANSI = re.compile(r"\x1b\[[0-9;]*[mK]")
+NOISE = re.compile(r"^(?:w: |warning[: ]|note: |\[warn\]|.{1,350}\.(?:java|kt|xml):[0-9: ]+warning:)", re.I)
 LOCATION = re.compile(r"""([\w.-]{1,100}\.(?:gradle(?:\.kts)?|java|kt|xml|cpp))['"]?\s*(?::|line:?|第|\()\s*([0-9]{1,9})""", re.I)
 
 
@@ -31,11 +32,14 @@ def diagnose(lines, message="", *, numbered=True):
     """Read once. Keep the first specific error, ahead of generic Gradle wrappers."""
     score, _, fields = RULES[-1]
     key = nearby = location = ""
+    failure = ""
     first = count = near_line = 0
     for pos, raw in chain(enumerate(lines, 1), ((0, s) for s in message.splitlines())):
         s = ANSI.sub("", raw[:1600]).strip()
-        if not s or s.startswith(("at ", "> Task ")):
+        if not s or NOISE.match(s) or s.startswith(("at ", "> Task ")):
             continue
+        if pos and not failure and s.startswith(("> ", "Caused by:", "Error:", "e: ")):
+            failure = s
         if s == key:
             count += int(pos > 0)
             continue
@@ -49,7 +53,7 @@ def diagnose(lines, message="", *, numbered=True):
             score, fields, key, first, count = rank, row, s, pos, 1
             location = here
             if not here and pos and pos - near_line <= 8 and (
-                (row[0] == "method" and ".gradle" in nearby) or
+                (row[0] in ("method", "dsl") and ".gradle" in nearby) or
                 (row[0] == "exported" and nearby.startswith("AndroidManifest.xml:"))
             ):
                 location = nearby
@@ -67,7 +71,7 @@ def diagnose(lines, message="", *, numbered=True):
         en += f" · {count} occurrences"
     return dict(category=category, code=code, title=title, fix=fix, titleEn=title_en,
                 fixEn=fix_en, location=location, logLine=first, count=count,
-                detail=redact(key or message)[:1500], shareZh=zh, shareEn=en, score=score)
+                detail=redact(key or failure or message)[:1500], shareZh=zh, shareEn=en, score=score)
 
 
 def diagnose_job(path, tail, message, capped):

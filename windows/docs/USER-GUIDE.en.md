@@ -1,6 +1,6 @@
-0.9.1 · After a failed build, see What went wrong in the result. Check the suggested file and line first. The build.log line is separate from the source line. Copy safe summary includes only built-in text and counters. Check full reports and logs for paths, code and credentials before sharing. Analysis runs locally without a model.
+0.9.2 · After a failed build, see What went wrong in the result. Check the suggested file and line first. The build.log line is separate from the source line. Copy safe summary includes only built-in text and counters. Check full reports and logs for paths, code and credentials before sharing. Analysis runs locally without a model.
 
-0.9.1 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
+0.9.2 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
 
 Build environments lets you install or remove individual packages. Android uses JDK 17 and offers 15 Gradle distributions, SDK 30–36 and five Build Tools versions. Availability does not imply successful device tests. Review scripts before granting access to app files and network. Offline mode only affects dependency resolution and tool downloads.
 

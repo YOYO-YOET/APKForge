@@ -8,6 +8,8 @@ import java.util.regex.*;
 /** Streaming failure explanation. Never include project-controlled strings in share(). */
 final class Diagnosis {
   private static final Pattern ANSI = Pattern.compile("\033\\[[0-9;]*[mK]");
+  private static final Pattern NOISE = Pattern.compile(
+      "(?i)^(?:w: |warning[: ]|note: |\\[warn\\]|.{1,350}\\.(?:java|kt|xml):[0-9: ]+warning:)");
   private static final Pattern LOCATION = Pattern.compile(
       "(?i)([\\p{L}0-9_.-]{1,100}\\.(?:gradle(?:\\.kts)?|java|kt|xml|cpp))['\"]?\\s*(?::|line:?|第|\\()\\s*([0-9]{1,9})");
   private static final Pattern TOPIC = Pattern.compile(
@@ -57,13 +59,14 @@ final class Diagnosis {
         if (row.length() > 0) d.accept(row.toString(), pos);
       }
     }
+    if (d.best.score >= 3) return d;
     for (String s : message.split("\n")) d.accept(s.substring(0, Math.min(1600, s.length())), 0);
     return d;
   }
 
   private void accept(String raw, int pos) {
     String s = ANSI.matcher(raw).replaceAll("").trim();
-    if (s.isEmpty() || s.startsWith("at ") || s.startsWith("> Task ")) return;
+    if (s.isEmpty() || s.startsWith("at ") || s.startsWith("> Task ") || NOISE.matcher(s).find()) return;
     if (s.equals("网络异常，重试一次 / One retry after transient network failure")) {
       reset();
       return;
@@ -89,7 +92,7 @@ final class Diagnosis {
       count = 1;
       location = here;
       if (here.isEmpty() && pos > 0 && pos - nearLine <= 8
-          && ((code().equals("method") && nearby.contains(".gradle"))
+          && (((code().equals("method") || code().equals("dsl")) && nearby.contains(".gradle"))
           || (code().equals("exported") && nearby.startsWith("AndroidManifest.xml:"))))
         location = nearby;
       Matcher m = TOPIC.matcher(s);

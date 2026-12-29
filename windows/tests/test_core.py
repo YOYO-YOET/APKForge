@@ -266,6 +266,20 @@ class Core(unittest.TestCase):
             d = diagnose_job(log, ["No space left on device"], "exit 1", True)
             self.assertEqual((d["code"], d["logLine"]), ("disk", 0))
 
+    def test_diagnostic_regressions(self):
+        cases = [
+            ("warning: helper throws OutOfMemoryError\nFoo.java:7: error: cannot find symbol","symbol","Foo.java:7"),
+            ("w: file:///Foo.kt:1:1 OutOfMemoryError\nFoo.java:8: error: illegal start","source","Foo.java:8"),
+            ("e: file:///foo/Foo.kt:3:7: Unresolved reference: libs","symbol","Foo.kt:3"),
+            ("e: file:///foo/build.gradle.kts:3:7: Unresolved reference: libs","catalog","build.gradle.kts:3"),
+            ("Build file '/foo/build.gradle.kts' line: 7\nScript compilation error:","dsl","build.gradle.kts:7"),
+        ]
+        for raw,code,location in cases:
+            d=diagnose(raw.splitlines())
+            self.assertEqual((d["code"],d["location"]), (code,location))
+        self.assertNotIn("gated",redact("HTTPS://user:gated@test.invalid/x?a=gated"))
+        self.assertNotIn("gated",redact("Authorization: Bearer gated"))
+
     def test_diagnostic_priority(self):
         diag = diagnose(
             ["JDK 21 · SDK ['34']", "Could not find group:artifact:9."], "exit 1"

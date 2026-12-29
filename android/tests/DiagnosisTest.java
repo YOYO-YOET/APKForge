@@ -30,11 +30,27 @@ public class DiagnosisTest {
       check("Could not GET https://private_user:gated@example.com/\nPKIX path building failed","tls","");
       check("x".repeat(200000) + "\nNo space left on device", "disk", "");
       check("Could not resolve all files\nCould not find example.lib:foo:1.0","dependency","");
-      String[] codes={"symbol","missing","method","exported","offline","dependency"};
-      String[] locations={"MainActivity.java:8","AndroidManifest.xml:2","build.gradle:16","AndroidManifest.xml:3","",""};
-      for (int i=1; i<args.length; i++) {
+      check("warning: helper throws OutOfMemoryError\nFoo.java:7: error: cannot find symbol","symbol","Foo.java:7");
+      check("w: file:///Foo.kt:1:1 OutOfMemoryError\nFoo.java:8: error: illegal start","source","Foo.java:8");
+      check("e: file:///foo/Foo.kt:3:7: Unresolved reference: libs","symbol","Foo.kt:3");
+      check("e: file:///foo/build.gradle.kts:3:7: Unresolved reference: libs","catalog","build.gradle.kts:3");
+      check("Build file '/foo/build.gradle.kts' line: 7\nScript compilation error:","dsl","build.gradle.kts:7");
+      if (Job.clean("Authorization: Bearer gated\nhttps://private_user:gated@test.invalid/x?a=gated\napi.key=gated").contains("gated"))
+        throw new AssertionError("credential filter");
+      if (args.length > 1) {
+        for (String row : Files.readAllLines(Path.of(args[1]))) {
+          String[] parts = row.split("\t",2);
+          Files.writeString(log.toPath(), parts[1]);
+          d = Diagnosis.analyze(new FileInputStream(table), log, "exit 1");
+          if (!parts[0].equals(d.code())) throw new AssertionError(row + " -> " + d.code());
+          System.out.println("PASS example " + d.code());
+        }
+      }
+      String[] codes={"symbol","missing","method","exported","offline","dependency","dsl"};
+      String[] locations={"MainActivity.java:8","AndroidManifest.xml:2","build.gradle:16","AndroidManifest.xml:3","","","build.gradle.kts:3"};
+      for (int i=2; i<args.length; i++) {
         System.out.print(args[i]+" ");
-        check(Files.readString(Path.of(args[i])), codes[i-1], locations[i-1]);
+        check(Files.readString(Path.of(args[i])), codes[i-2], locations[i-2]);
       }
     } finally {
       Files.delete(log.toPath());

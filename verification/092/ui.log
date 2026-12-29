@@ -1,0 +1,3 @@
+PASS zh render, line and safe clipboard
+PASS en render, line and safe clipboard
+PASS cancelled, no stale diagnosis

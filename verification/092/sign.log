@@ -1,0 +1,4 @@
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 3 days
+	for: CN=Temporary
+PASS disposable PKCS12 · 434a7a7289c1a4b70c98c7b93be5635219e3a43f5176c7894b755b5497461471 · 9830ca33a49b08f4c201626e2d7498a7e7da3c86827244622fc78c5cbb1703b4
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
