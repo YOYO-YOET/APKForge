@@ -43,7 +43,7 @@ public final class ForgeService extends Service {
   final ExecutorService worker = Executors.newSingleThreadExecutor();
 
   static String key(Intent i) {
-    return i.getStringExtra("target")+":"+(i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
+    return i.getBooleanExtra("quick",false)+":"+i.getStringExtra("flavor")+":"+i.getStringExtra("target")+":"+(i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
         ? "sample:" + i.getIntExtra("example", -1)
         : String.valueOf(i.getData()));
   }
@@ -197,10 +197,15 @@ public final class ForgeService extends Service {
     boolean offline = i.getBooleanExtra("offline", false);
     String action = i.getAction();
     File base = root(this), nativeDir = new File(getApplicationInfo().nativeLibraryDir);
-    if("drop-tool".equals(action)){
+    if("drop-tool".equals(action)||"get-tool".equals(action)){
       int k=i.getIntExtra("part",-1);
-      Plan.require(k>=0&&k<Setup.EXTRA.length,"Invalid tool");
-      Setup.Part part=Setup.EXTRA[k];
+      Plan.require(k>=0&&k<Setup.catalog().size(),"Invalid tool");
+      Setup.Part part=Setup.catalog().get(k);
+      if("get-tool".equals(action)){
+        new Setup(base,j).prepareParts(offline,java.util.Collections.singletonList(part));
+        j.summary=part.label+" · 已校验安装 / Verified and installed";
+        return;
+      }
       File dir=new File(base,part.target);
       Plan.require(dir.getCanonicalFile().equals(dir.getAbsoluteFile()),"Invalid path");
       Fileset.erase(dir);
@@ -230,7 +235,7 @@ public final class ForgeService extends Service {
     }
     Setup setup = new Setup(base, j);
     j.log(
-        "APK Forge 0.8.0 · Android API "
+        "APK Forge 0.9.0 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)
@@ -299,7 +304,9 @@ public final class ForgeService extends Service {
         r.apply(src, j);
         j.log(String.join("\n", r.notes));
       }
-      plan=Plan.auto(j,src,new File(tmp,"project"),original,ai);
+      j.flavor=i.getStringExtra("flavor");
+      if(j.flavor==null)j.flavor="";
+      plan=Plan.auto(j,src,new File(tmp,"project"),original,ai||i.getBooleanExtra("quick",false));
       if("test".equals(action))needsTrust=plan.original;
       else if(plan.original && (!needsTrust||!i.getBooleanExtra("trustedScripts",false)))
         throw new IOException("原始脚本需授权 / Review original scripts");

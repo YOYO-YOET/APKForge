@@ -13,6 +13,10 @@ from ..process import run
 def build(job, root, info, env, modules, mode, offline, child):
     bundle = (getattr(job, "options", None) or {}).get("format") == "AAB"
     output = "build/outputs/bundle" if bundle else "build/outputs/apk"
+    flavor=(getattr(job,"options",None) or {}).get("flavor","")
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}|",flavor):
+        raise ValueError("无效渠道 / Invalid flavor")
+    variant=flavor[:1].upper()+flavor[1:]+mode
     workers = max(1, min(4, (os.cpu_count() or 2) // 2))
     if shutil.disk_usage(root).free < 3 * 1024**3:
         workers = 1
@@ -26,6 +30,14 @@ def build(job, root, info, env, modules, mode, offline, child):
                 "仅工作副本移除 local.properties 的 sdk.dir 行，改用已检测的 ANDROID_HOME。原件保留。"
             )
             local.write_bytes(new)
+    if info.get("kind")=="Flutter":
+        flutter=Path(os.environ["FLUTTER_ROOT"]).resolve()
+        if not (flutter/"packages/flutter_tools/gradle").is_dir():
+            raise ValueError("Invalid FLUTTER_ROOT")
+        data=local.read_bytes() if local.exists() else b""
+        data=re.sub(rb"(?m)^\s*flutter\.sdk\s*[:=].*$",b"",data)
+        local.write_bytes(data+b"\nflutter.sdk="+flutter.as_posix().encode("ascii","backslashreplace")+b"\n")
+        child["FLUTTER_ROOT"]=str(flutter)
     for module in modules:
         old = root / module["path"] / output
         if old.is_dir():
@@ -50,7 +62,7 @@ beforeSettings { s ->
 }
 """)
         job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2")
-    tasks = [m["module"].rstrip(":") + (":bundle" if bundle else ":assemble") + mode for m in modules]
+    tasks = [m["module"].rstrip(":") + (":bundle" if bundle else ":assemble") + variant for m in modules]
     command = [
         Path(env["jdk"]) / "bin" / ("java" + EXE),
         "-Dfile.encoding=UTF-8",
@@ -107,6 +119,7 @@ beforeSettings { s ->
             p
             for p in directory.rglob("*.aab" if bundle else "*.apk")
             if any(x.lower().endswith(mode.lower()) for x in p.relative_to(directory).parts[:-1])
+            and (not flavor or "".join(p.relative_to(directory).parts[:-1]).lower()==variant.lower())
             and "androidtest"
             not in [x.lower() for x in p.relative_to(directory).parts[:-1]]
         ]

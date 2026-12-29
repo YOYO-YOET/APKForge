@@ -68,7 +68,9 @@ def zip_bounds(path, limit=MAX_ENTRIES):
 
 
 class Sink:
-    def __init__(self, root, check):
+    def __init__(self, root, check, verified_ndk=False):
+        self.max_total=6144*MiB if verified_ndk else MAX_TOTAL
+        self.max_file=1024*MiB if verified_ndk else MAX_FILE
         self.root, self.check = root, check
         self.count = self.total = 0
         self.seen = set()
@@ -84,8 +86,8 @@ class Sink:
         self.total += length
         if (
             self.count > MAX_ENTRIES
-            or not 0 <= length <= MAX_FILE
-            or self.total > MAX_TOTAL
+            or not 0 <= length <= self.max_file
+            or self.total > self.max_total
         ):
             raise Invalid("解压体积、单文件或文件数量超限")
         if stream is None:
@@ -115,12 +117,14 @@ class TarReader:
         return data
 
 
-def unpack(path, dest, kind="archive", check=lambda: None):
+def unpack(path, dest, kind="archive", check=lambda: None, *, verified_ndk=False):
     path, dest = Path(path), Path(dest)
-    if path.stat().st_size > UPLOAD_LIMIT:
+    if verified_ndk and not zipfile.is_zipfile(path):
+        raise Invalid("Invalid NDK archive")
+    if path.stat().st_size > (2048*MiB if verified_ndk else UPLOAD_LIMIT):
         raise Invalid("导入上限为 512 MiB")
     dest.mkdir(parents=True, exist_ok=False)
-    sink = Sink(dest, check)
+    sink = Sink(dest, check, verified_ndk)
     if kind == "folder":
         # A length-prefixed manifest followed by exact file bytes from the folder picker.
         with path.open("rb") as f:

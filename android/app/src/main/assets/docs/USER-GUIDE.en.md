@@ -1,8 +1,16 @@
-0.8.0 offers Debug and Release APK and AAB. Retest after switching. Gradle 8.7, 8.9, 8.11.1 and 8.13 and SDK 33–36 are available on demand with JDK 17. Original scripts require trust and cannot run in AI mode. Scripts can access and upload private data even offline. Sign unsigned Release APKs via PKCS12 after building. Use project signing or an external signer for AAB.
+0.9.0 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
 
-0.8.0 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+Build environments lets you install or remove individual packages. Android uses JDK 17 and offers 15 Gradle distributions, SDK 30–36 and five Build Tools versions. Availability does not imply successful device tests. Review scripts before granting access to app files and network. Offline mode only affects dependency resolution and tool downloads.
 
-# APK Forge 0.8.0 User guide
+Use one index.html with public assets beneath it. The offline template enables JavaScript without requesting Internet permission. Only common web assets are included. Keep private files and confidential JSON out. Editing index.html changes the generated application ID. Backends, Node builds and native bridges are outside this template. Legacy single-manifest projects may use JAR, AAR and ABI-specific prebuilt libraries in libs.
+
+Windows can build existing Android Gradle exports. Set FLUTTER_ROOT for Flutter. Prepare framework dependencies and exports first for React Native, Cordova, Capacitor, Unity and Godot. APK Forge does not install these frameworks or run npm install.
+
+0.9.0 offers Debug and Release APK and AAB. Retest after switching.  Original scripts require trust and cannot run in AI mode. Scripts can access and upload private data even offline. Sign unsigned Release APKs via PKCS12 after building. Use project signing or an external signer for AAB.
+
+0.9.0 uses a different test certificate. No in-place update from 0.7.0. Uninstalling may remove private data and keys. Enable repair under Tasks, choose a model and retest. Review changes or discard before building. Without a model only rules run. Isolated local inference may suggest incorrect additions.
+
+# APK Forge 0.9.0 User guide
 
 ## First launch and local history
 Review the risks on first launch. Open the full notice if needed. Check the box and confirm to see release notes, or decline to exit. Android SDK terms and build authorization remain separate. Reopen announcements from the bell or Settings.
@@ -20,7 +28,7 @@ Install 0.7.0 over the original 0.6.1. Version 0.6.0 remains a separate install 
 Swipe left or right between Project, Task, Tools and Settings, or tap or drag the bottom capsule. Long content scrolls within its page. Starting a job opens Task. Switching pages keeps the job running. On first use of 0.7.0 the theme and language follow the system. Chinese locales use Simplified Chinese and all others use English. Manual choices persist until System is selected again.
 Native Android sources without Gradle need one AndroidManifest.xml with a package, application, uses-sdk and numeric minSdkVersion. Supply java/, kotlin/ or classic src/ beside the manifest, optionally res/ and assets/. Valid versions and targetSdk are retained. Defaults are versionCode 1, versionName 1.0 and targetSdk equal to minSdk. The compile platform stays at 34. Newer API references may fail.
 Without settings, a standalone Android module or sibling modules under one root may be recognized. Only approved plugin and script declarations are accepted. Missing standalone plugin versions may use AGP 8.5.2 and Kotlin 1.9.24. The report shows the conversion method. Generated configuration stays in the temporary workspace.
-The manifest adapter does not run included build scripts, infer external dependencies or compile C/C++. Web-only archives, ambiguous manifests, dynamic SDK values and custom build logic are unsupported. Keep signing material out of the archive.
+The manifest adapter does not run included build scripts, infer external dependencies or compile C/C++. Ambiguous manifests, dynamic SDK values and custom build logic are unsupported. Keep signing material out of the archive.
 
 ## Getting started
 On desktop, extract the Windows x64 ZIP and run Start.cmd (Python included); on Linux/macOS run start.py with Python 3.11+. On Android install the ARM64 APK and allow at least 3 GiB of free space. Sources, caches and results are handled locally by default; repositories see requests for tools and dependencies.
@@ -34,9 +42,9 @@ Desktop accepts ZIP, TAR, TAR.GZ/TGZ and local folders, up to 512 MiB. It recogn
 
 ## On your phone
 Choose a ZIP or sample under Project. Task opens automatically with modules, declared dependencies, free space and tool files. Tools lists the three packages and missing sizes. Prepare online or import the ZIPs manually. Return to Task and retest to refresh the source report after setup. Select Prepare & build and confirm trust. After success, select Save APK… or use History to export prior reports and logs. Settings includes appearance, language and legal notices.
-Initial tool archives total 258,589,318 bytes, plus plugins and dependencies. Connect first to populate the cache. Mobile builds use a debug certificate. Review logs for sensitive data before sharing.
+Initial tool archives total 258,589,318 bytes, plus plugins and dependencies. Connect first to populate the cache. Release APKs can be signed separately. Review logs for sensitive data before sharing.
 ## Layout and test states
-A typical project contains settings.gradle(.kts), build.gradle(.kts), app/build.gradle(.kts), app/src/main/AndroidManifest.xml and app/src/main/java/ or kotlin/. Prefer explicit library includes in settings. Enclosing folders are allowed. An APK alone, extracted resources or a web archive cannot be built as Android source.
+A typical project contains settings.gradle(.kts), build.gradle(.kts), app/build.gradle(.kts), app/src/main/AndroidManifest.xml and app/src/main/java/ or kotlin/. Prefer explicit library includes in settings. Enclosing folders are allowed. An APK alone, extracted resources cannot be built as Android source.
 Desktop checks minimum Gradle versions for AGP 7.0–7.4, 8.0–8.13 and 9.0. These are inspection rules only. The regression baseline is Gradle 8.7, AGP 8.5.2, JDK 21, SDK 34, Build Tools 34.0.0 and Kotlin 1.9.24. Offline multi-module builds can map com.android.library 8.5.2 to the same AGP version, with cached dependencies still required.
 PRESENT indicates detected files, PENDING awaits execution, MISSING indicates an absent item, FAILED indicates an actual failure and PASS applies only to that check. Preflight runs no project code. Actual builds verify dependencies, compilation and signatures. Results apply only to tested samples and environments.
 ## Compatibility matrix

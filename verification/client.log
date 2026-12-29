@@ -1,39 +1,32 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-
-> Configure project :app
-WARNING: The option setting 'android.aapt2FromMavenOverride=<workspace>/sdk/build-tools/34.0.0/aapt2' is experimental.
 WARNING: platform-tools package is not installed.
-
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
 > Task :app:generateDebugResValues
+> Task :app:javaPreCompileDebug
 > Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:extractProguardFiles
 > Task :app:mergeDebugJniLibFolders
 > Task :app:processDebugManifestForPackage
-> Task :app:mergeDebugArtProfile
 > Task :app:mergeDebugNativeLibs
+> Task :app:mergeDebugArtProfile
 > Task :app:stripDebugDebugSymbols
+> Task :app:extractDebugNativeSymbolTables
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugShaders
-> Task :app:extractDebugNativeSymbolTables
-> Task :app:compileDebugShaders NO-SOURCE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:processDebugResources
-> Task :app:mergeDebugAssets
 
 > Task :app:compileDebugJavaWithJavac
 Note: Some input files use or override a deprecated API.
@@ -43,19 +36,22 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:desugarDebugFileDependencies
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
-> Task :app:extractDebugVersionControlInfo
-> Task :app:compressDebugAssets
-> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
 > Task :app:mergeExtDexDebug
+> Task :app:compressDebugAssets
+> Task :app:mergeDexDebug
+> Task :app:extractDebugVersionControlInfo
+> Task :app:compileDebugArtProfile
+> Task :app:processDebugJavaRes NO-SOURCE
 > Task :app:optimizeDebugResources
-> Task :app:mergeDebugJavaResource
 > Task :app:collectDebugDependencies
+> Task :app:mergeDebugJavaResource
 > Task :app:sdkDebugDependencyData
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeDexDebug
-> Task :app:compileDebugArtProfile
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:lintVitalAnalyzeDebug
@@ -63,5 +59,5 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:lintVitalDebug
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 19s
+BUILD SUCCESSFUL in 17s
 46 actionable tasks: 46 executed

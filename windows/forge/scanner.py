@@ -5,6 +5,7 @@ import tomllib
 
 from .adapters import detect
 from .dependencies import inventory
+from .environment import MIN_GRADLE
 
 BUILDS = ("build.gradle.kts", "build.gradle")
 SETTINGS = ("settings.gradle.kts", "settings.gradle")
@@ -132,13 +133,20 @@ def scan(base):
     root, kind = roots[0]
     out.update(name=root.name, root=root.relative_to(base).as_posix(), kind=kind)
     if kind != "Android Gradle":
-        out["issues"].append(
-            "已识别 "
-            + kind
-            + "。本版只执行原生 Android Gradle 构建，请使用该框架的 SDK 和官方构建流程。"
-        )
-        return out
-    settings = clean(read(first(root, SETTINGS)))
+        exports = [d for d in (root,root/"android",root/"platforms/android",root/"android/build") if first(d, SETTINGS).is_file()]
+        if len(exports)!=1:
+            out["issues"].append(kind+" · 请先导出唯一 Android Gradle 工程 / Export one Android project")
+            return out
+        if kind=="Flutter" and not os.environ.get("FLUTTER_ROOT"):
+            out["issues"].append("Flutter · 请配置 FLUTTER_ROOT，并先准备项目依赖")
+        if kind in ("React Native","Capacitor") and not (root/"node_modules").is_dir():
+            out["warnings"].append("请核对 node_modules 和 Node.js，不会自动执行 npm 安装")
+        root=exports[0]
+        out["root"]=root.relative_to(base).as_posix()
+        out["warnings"].append(kind+" · 仅构建已有 Android 导出目录，框架依赖须提前准备 / Android export only")
+        if root.name=="build":
+            dirs=[d.parent for d in root.rglob("build.gradle*") if d.name in BUILDS and d.is_file()]
+    settings =    settings = clean(read(first(root, SETTINGS)))
     out["name"] = (
         grab(r"""rootProject\.name\s*=\s*["']([^"']+)""", settings) or root.name
     )
@@ -157,6 +165,12 @@ def scan(base):
     if len(dirs) > 300:
         out["issues"].append("工程模块过多，超出本版扫描上限 300。")
         return out
+    paths = {}
+    for module,folder in re.findall(r"""(?m)^\s*project\s*\(\s*["'](:[\w:-]+)["']\s*\)\s*\.projectDir\s*=\s*(?:file\s*\(|(?:new\s+)?File\s*\(\s*(?:rootDir|settingsDir)\s*,)\s*["'](?:\./)?([\w./-]+)["']\s*\)""",settings):
+        if not re.fullmatch(r"[\w-][\w.-]*(/[\w-][\w.-]*)*",folder) or folder in paths:
+            out["issues"].append("Invalid or ambiguous projectDir")
+            return out
+        paths[folder]=module
     scripts = [settings]
     for d in sorted(dirs):
         if d != root and (
@@ -164,6 +178,7 @@ def scan(base):
         ):
             continue
         info, script = module_info(d, root, aliases)
+        info["module"]=paths.get(info["path"],info["module"])
         if not info["compile"]:
             values = catalog.get("versions", {})
             ref = grab(r"compileSdk(?:Version)?\s*=?\s*libs[.]versions[.]([a-zA-Z0-9_]+)", script)
@@ -198,7 +213,12 @@ def scan(base):
             "自定义 Wrapper 地址不会被执行或下载，仅匹配本地 Gradle。"
         )
     if not url:
-        out["warnings"].append("无 Wrapper 版本声明，只能尝试本地 Gradle。")
+        version=MIN_GRADLE.get(".".join(agp.split(".")[:2]),"")
+        if version:
+            url="https://downloads.gradle.org/distributions/gradle-"+version+"-bin.zip"
+            out["warnings"].append("未声明 Wrapper，按 AGP 推断 Gradle "+version)
+        else:
+            out["warnings"].append("未声明 Wrapper，仅尝试本地 Gradle")
     if not (root / "gradle/wrapper/gradle-wrapper.jar").is_file():
         out["warnings"].append("缺少 Wrapper JAR，将直接使用匹配的 Gradle 发行版。")
     if not any(m["application"] for m in out["modules"]):
@@ -217,7 +237,10 @@ def scan(base):
         agp=agp,
         kotlin=kotlin,
         gradle=version,
-        wrapper=bool(url),
+        wrapper=bool(grab(r"^\s*distributionUrl\s*=\s*(\S+)",wrapper)),
+        ndkVersion=grab(r"""\bndkVersion\s*=?\s*["']([\d.]+)["']""",text),
+        cmakeVersion=grab(r"""(?s)\bcmake\s*\{[^{}]*?\bversion\s*=?\s*["']([\d.]+)["']""",text),
+        javaTarget=grab(r"(?:JavaLanguageVersion\.of|jvmToolchain)\s*\(\s*(\d{1,2})\s*\)",text),
         native=sorted(native),
         official=bool(
             re.fullmatch(

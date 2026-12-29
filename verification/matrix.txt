@@ -1,120 +1,23 @@
-
-java  Java / Groovy
-PASS :app 9603994117bea99026b2a210de4d651d3a97135099309bb7c2ace112c8b65558
-32 actionable tasks: 32 executed
-app-debug.apk 05bda5e9db51e1af5baa3921d77c9829ff5810a8241eee5f9b454dfac48e9d0c
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-kotlin  Kotlin / Kotlin DSL
-PASS :app 7c83856fcf7e8b0e86b8e821c54d40bcbf5aab1314b6c6de723df3f0cb66ed1d
-34 actionable tasks: 34 executed
-app-debug.apk 68acf09f86231ae12717da7586c406981f5e683bfcf25ba1581911ba0fa16f47
-通过，APK 已验签
-package: name='example.forge.demokotlin' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-compose  Compose Runtime 1.6.8，编译器 1.5.14
-PASS :app bb5685e0351768e930de9c3d43a1ebd47c11c708b5278043d5233b1af838a4a8
-34 actionable tasks: 24 executed, 10 from cache
-app-debug.apk a96ad7bf5d736ad3c7d49693c22671b5878f8cc005fa23e87fd4139a7b4673bd
-通过，APK 已验签
-package: name='example.forge.demokotlin' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-multi  多模块 mobile + core
-PASS :mobile 7a947c09833bb2313073c53fd7c8fd3635fbdc5a9e3cf7df02b51affb006bb9f
-49 actionable tasks: 34 executed, 15 from cache
-mobile-debug.apk 76d5d50b9449e995dfbe8666f6326b46f1c9290e9b25fbc66c81b960b17fa4c3
-通过，APK 已验签
-package: name='example.forge.demomulti' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-plugin  buildSrc 自定义 Java 插件，版本 2.8.0
-PASS :app 4f1f4984dbd675f44f3fa4c775909aabfa492b3913992ef7933f9a4f691494b9
-35 actionable tasks: 35 executed
-app-debug.apk f99fd7edc4dad47aa6ecd0617a58bdf0756c96026c6ffac58be0f0287061f78b
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='2.8.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-catalog  Version Catalog，版本 1.2.71
-PASS :app 45048a04e70b0ce5adafb97188bf46efd929b3b2f5cfee68d40a7a6a1e7ea26f
-32 actionable tasks: 32 executed
-app-debug.apk c40c795f9646a285f70aa60fae28abd4a5add33a37eb5f199e9bac15287cd241
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.71' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-missing  从工程备份恢复缺失字符串
-PASS :app c3c333ca049eeff1d0792684bff864521aee695582e00b743dd18cd154b7dc65
-32 actionable tasks: 25 executed, 7 from cache
-app-debug.apk be5116a5548c5556c9c5b9059b136a09483a5f66255cc4120c93bb2ded2b4e7f
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-application-label:'Recovered Label'
-
-loose  单独 MainActivity.java，规则补齐工程
-PASS :app 9ff370adeb0f9e963cde248003e7647f3d251515a7aa8885c6c10470a6f1398b
-32 actionable tasks: 18 executed, 14 from cache
-app-debug.apk 898c4b3d3b055c4003b6ab96b58cb35c9e15703339fe9f01479d0e0fe3f5d475
-通过，APK 已验签
-package: name='example.forge' versionCode='1' versionName='1.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-sdk33  compileSdk 33
-PASS :app 915689fcda14e5788032e61e73b3cb165506c11f2df74bcec7cdd28bea926d07
-32 actionable tasks: 20 executed, 12 from cache
-app-debug.apk cff905adbf74a7aded6adf49f933007e361dc119dcdd7030d404235e52bd0aa5
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
-
-sdk35  compileSdk 35
-PASS :app 601d4bf8f8ef87748129a989734fd2f62d5d2d5a8bf7b97adcd38aef593820f0
-32 actionable tasks: 20 executed, 12 from cache
-app-debug.apk f74acc8da90929874665292a3cd17ab17167e94df56d90957f48e4fbedcb2a95
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
-
-sdk36  compileSdk 36
-PASS :app 3d1353931f949f351b7114797a0f19af9af104d89fe92e8a03f08201769780e5
-32 actionable tasks: 20 executed, 12 from cache
-app-debug.apk 1de46807ec4f0090cff1c39b4c9018cbce84a26cd272d9d16073255df58656fe
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
-
-native  NDK r26b + CMake 3.22.1，JNI 两个 ABI
-PASS :app a97d9e3fa96ead5040c1e96f05a1258ccc737035bbfc31c1b0c8ea0774390538
-38 actionable tasks: 23 executed, 15 from cache
-app-debug.apk 406153967f25def1fc3f031dd69c78757fc313f52465e8a77354c7cd0cc48058
-通过，APK 已验签
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-native-code: 'arm64-v8a' 'x86_64'
-lib/arm64-v8a/libmathdemo.so
-  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000660 0x000660 R E 0x4000
-  LOAD           0x000660 0x0000000000004660 0x0000000000004660 0x0001d8 0x0001d8 RW  0x4000
-lib/x86_64/libmathdemo.so
-  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0006a0 0x0006a0 R E 0x4000
-  LOAD           0x0006a0 0x00000000000046a0 0x00000000000046a0 0x0001d8 0x0001d8 RW  0x4000
-
-bundleDebug  Debug AAB
-PASS :app 9603994117bea99026b2a210de4d651d3a97135099309bb7c2ace112c8b65558
-35 actionable tasks: 16 executed, 19 from cache
-app-debug.aab 0467a38c8efbfca2664cfef96e963cee2adc4d5524b7db092d49af4aa51e7e77
-结构通过，未签名
-
-bundleRelease  Release AAB
-PASS :app 9603994117bea99026b2a210de4d651d3a97135099309bb7c2ace112c8b65558
-40 actionable tasks: 21 executed, 19 from cache
-app-release.aab ef072efe772fe35302c37bb52f9cff61b7559a2cda3e6ada7deed5cee9bb3149
-结构通过，未签名
-
-assembleRelease  Release APK，另行使用测试密钥签名
-PASS :app 9603994117bea99026b2a210de4d651d3a97135099309bb7c2ace112c8b65558
-42 actionable tasks: 37 executed, 5 from cache
-app-release-unsigned.apk 1546c0741a46e394343b178968c94322e876cb86494f2df4388a492b9b42d30c
-结构通过，未签名
-package: name='example.forge.demojava' versionCode='7' versionName='1.2.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-
-forge  0.7.1 原始完整源码 ZIP
-PASS :app 925ae3a6f6b8446a7afec1bc1ab1499d00f2593fcc7424c519c3bc81b2b3db30
-46 actionable tasks: 43 executed, 3 from cache
-app-debug.apk 85b16e8e73ed573bea180ddaa4d99d4571a90db62ab57a1509f3df132777f6fd
-通过，APK 已验签
-package: name='com.yoet.apkforge.arm64.v61' versionCode='701' versionName='0.7.1' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-application-label:'APK Forge'
-native-code: 'arm64-v8a'
+Linux x86_64 / PASS / input | Gradle tasks | verified APK | input SHA256 | output SHA256
+adt-jar | :app:assembleDebug | app-debug.apk | 3c88dcb5f5a7d5f007720b005c88bc247a467af14365f5bd9f5f289c832e38de | 75dacb35f007e5d8c4f227fa0a8172bdfe72cbb078bc966788769e212f4b12d2
+catalog | :app:assembleDebug | app-debug.apk | 19cc2f0af44acc24b58131322ae8f67749f5b500f0b0c70563c6addde0fc529b | 7300be394885a0c88e78362c4be5a52a2026a05ef210268c0a2dacdab9b52c28
+classic | :app:assembleDebug | app-debug.apk | aba2845b9eb7cca24c0638a1418007f099c38d232feb16c4bb2796cdcb57e305 | db574785456d0f12fe363940eb562c6826098ac61221c808908cec81ff46f705
+compose | :app:assembleDebug | app-debug.apk | d8cb8ffa4345b3bd451f09070f21a64109f3c2caa16b185212e699ef068f9ac4 | ee4e743e9f3d878849c61b89666efd36dab55d916ce973546f6c03b901ec2f79
+flavor | :app:assembleFreeDebug | app-free-debug.apk | 973a7a31eda7d1e40ad20ac0ac621916ce488a056da36e3c3a51c2389488fa85 | 73c60276bc05a56b617bd36cc985ad2aef8af930faeab563071bba4520a91372
+java | :app:assembleDebug | app-debug.apk | 9603994117bea99026b2a210de4d651d3a97135099309bb7c2ace112c8b65558 | e7089b7ade4f5e1513c1eae2f3592019b4ddbd753e2f136a54959532a3b42bba
+kotlin | :app:assembleDebug | app-debug.apk | 7c83856fcf7e8b0e86b8e821c54d40bcbf5aab1314b6c6de723df3f0cb66ed1d | 8b97fc67c778f594c14ebcd34a3ab1c624ae7adb1a7885c9f9f93b6014981ac3
+local-aar | --init-script <host>/results/local-aar/project/forge-library.init.gradle :mobile:assembleDebug | mobile-debug.apk | 2f6ad853ba6e8b628d2f7f66490a95cdbcac4b09e6594c8b38b4dd5daf02a7f6 | 20052076b5dba5912c754aa23258549d021f80532212dea3faa71ba06d4bab60
+loose | :app:assembleDebug | app-debug.apk | 0f48f61d0f36f6662945dec18e0bd30626cb30a0cf6ee3bf50bd2d25cf9c5a78 | a8f2343c14e476b571efb4ecfe3b3a71a55cb2db7a83eeace8bb61f4cc9144f8
+mapped | :handset:assembleDebug | handset-debug.apk | 2c9fc19065f464178cdf21afef34ce11045f44c6a0e9b0e99848dc35b8fdd4fb | e7089b7ade4f5e1513c1eae2f3592019b4ddbd753e2f136a54959532a3b42bba
+missing | :app:assembleDebug | app-debug.apk | d59087c6f665119aca1a97e20d508cc1a1cf9e911a252cda0cdf42c0c18949c4 | 49ca155a9ec0ad96ce2adffdb17e4faf7135cf6ff4a20a8e446acebe8655f354
+multi | --init-script <host>/results/multi/project/forge-library.init.gradle :mobile:assembleDebug | mobile-debug.apk | 7a947c09833bb2313073c53fd7c8fd3635fbdc5a9e3cf7df02b51affb006bb9f | 56ee028a49db8fa8841724902ecf7423204581c43fd99bd753026249a77c8c9f
+native | :app:assembleDebug | app-debug.apk | 8a103915a62adfb1103b30054b3bf3bad250d169b8cb15d83b32a19d5a8ca698 | fae7594af4c981e363818fc405bed136229bff466f4894be0bf5f7ebaa4792b2
+plugin | :app:assembleDebug | app-debug.apk | 23b84d315f3e49ad0c0fc3be07bb1038363e64c1f3195203f8ccf21f97afcd01 | 487dc7204873cd6093676993d4932ac264d781b3af52ee83dfae4cee1f9902f4
+sdk30 | :app:assembleDebug | app-debug.apk | f4a7ff36df68f82fcc3908299b4c422f24fee1a2e4648ee4cb6321ff9ee0ad17 | acc63cdd9992a18a25cddab84b00a3324d5085a70c804787a8b60e49cf56e980
+sdk31 | :app:assembleDebug | app-debug.apk | f6693e29a6d31e37ebfc4c054485816a3a8ffc80cf18051024ee400011ad36c0 | be97020952e824302b96663e873c431face43ce764deb0476053d1a9c25d9269
+sdk32 | :app:assembleDebug | app-debug.apk | 799a0a178cb42783764d265d66e160731d98bfebbb01a7b60a19f23e45e6d3a7 | 81c719206b06d0d4e23dc611c286dfec2a713dfcc32a5852ce8e11c19624cb45
+sdk33 | :app:assembleDebug | app-debug.apk | 8684645a0b4c998d20ee86aa07bea9c96339f1cfc508089f1978c7d886623ab2 | 6393426a3d762b2d73b03dc831612c7fcdb608b0ee68dc71e4157c94d1f1cf24
+sdk35 | :app:assembleDebug | app-debug.apk | 9c38e7e3d367818706540ae4428378d00b59a9d5be079f59d39d43e0545fff10 | 55089a33874f71b88670bc290ab8a17a0b2eb9f91a560595508f862221227558
+sdk36 | :app:assembleDebug | app-debug.apk | e3903d7c006976797e438107b191abd505c481b546d6beed778f99c1fa6eb0b8 | 11a675a10c1601ca56b2add162e3e7f3764f43a8c868c6e1f63d9f771616eee7
+site | :app:assembleDebug | app-debug.apk | 1298ead8a67b87567f276d62eecc2f50d81dba72924f149338c6f1245e35dc4d | 9c3353769d61f946dd417b8df9ed96643d579b485680213e4a5daac8905c7454
+source-jar | --init-script <host>/results/source-jar/project/forge-library.init.gradle :mobile:assembleDebug | mobile-debug.apk | 7c7cc562cf9a571f702eb8cb964b3a8f39d3366e54829cc0a52b74a4c578c54e | 5426754cd785ca5555ef1213f29d85177bda3fe63a2dd58c229e22a9116df7b3

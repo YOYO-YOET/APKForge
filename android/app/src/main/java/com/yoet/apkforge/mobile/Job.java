@@ -16,7 +16,7 @@ final class Job implements Closeable {
   volatile String stage = "准备工作区", detail = "", progress = "", summary = "", failure = "";
   volatile long end;
   volatile File apk; boolean repairTests, unsigned;
-  String target="assembleDebug";
+  String target="assembleDebug", flavor="";
   int workers=2, heap=1500;
   void budget(long available,int cpus,long free){
     heap=(int)Math.min(2560,Math.max(512,available*40/100));

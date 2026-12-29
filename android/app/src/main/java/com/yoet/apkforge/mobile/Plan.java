@@ -37,13 +37,25 @@ final class Plan {
   final Set<Integer> platforms=new TreeSet<>();
   String gradle="8.7", agp="", kotlinPlugin="", tools="", requestedJava="";
   boolean nativeBuild,compose,catalog,buildLogic,wrapper;
-  String appDir(){return app.equals(":")?"":app.substring(1).replace(':','/')+"/";}
-  String task(){return (app.equals(":")?"":app)+":"+job.target;}
+  String physicalApp;
+  String appDir(){if(physicalApp!=null)return physicalApp;return app.equals(":")?"":app.substring(1).replace(':','/')+"/";}
+  String task(){
+    String v=job.release()?"Release":"Debug";
+    String flavor=job.flavor.isEmpty()?"":Character.toUpperCase(job.flavor.charAt(0))+job.flavor.substring(1);
+    return (app.equals(":")?"":app)+":"+(job.bundle()?"bundle":"assemble")+flavor+v;
+  }
+  String defaultTools(){
+    if(agp.startsWith("9."))return "36.0.0";
+    if(agp.matches("8[.](?:[89]|1[0-9])[.].*"))return "35.0.0";
+    if(agp.startsWith("8.1."))return "33.0.1";
+    if(agp.startsWith("8.0.")||agp.startsWith("7."))return "30.0.3";
+    return "34.0.0";
+  }
   String versionsText(){
     return "Gradle "+gradle+(wrapper?" (wrapper)":" (default)")+" · JDK 17"
       +(requestedJava.isEmpty()?"":" · Java target "+requestedJava)
       +(agp.isEmpty()?"":" · AGP "+agp)+(kotlinPlugin.isEmpty()?"":" · Kotlin "+kotlinPlugin)
-      +" · SDK "+platforms+" · Build Tools "+(tools.isEmpty()?"AGP default":tools)
+      +" · SDK "+platforms+" · Build Tools "+(tools.isEmpty()?defaultTools():tools)
       +(compose?" · Compose":"")+(catalog?" · TOML":"")+(buildLogic?" · buildSrc/build-logic":"")
       +(nativeBuild?" · NDK/CMake required (not bundled)":"");
   }
@@ -53,7 +65,9 @@ final class Plan {
       Properties values=new Properties();
       values.load(new StringReader(Fileset.read(props)));
       String v=findVersion("gradle-([0-9.]+)-(?:bin|all)[.]zip",values.getProperty("distributionUrl",""));
-      if(!v.isEmpty()){gradle=v;wrapper=true;}
+      require(!v.isEmpty(),"无法识别 Gradle 版本 / Invalid Gradle distribution");
+      gradle=v;
+      wrapper=true;
     }
     try(Stream<Path> stream=Files.walk(root.toPath())){
       Iterator<Path> it=stream.iterator();
@@ -69,7 +83,7 @@ final class Plan {
         String s=Fileset.read(f);
         compose|=s.contains("composeOptions")||s.contains("androidx.compose")||s.contains("compose = true");
         nativeBuild|=s.contains("externalNativeBuild");
-        Matcher m=match("(?m)^\\s*compileSdk(?:Version)?\\s*(?:=|\\()?\\s*[\"']?(\\d{2,3})\\b",s);
+        Matcher m=match("(?m)(?:^|[;{])\\s*compileSdk(?:Version)?\\s*(?:=|\\()?\\s*[\"']?(\\d{2,3})\\b",s);
         while(m.find())platforms.add(Integer.parseInt(m.group(1)));
         if(toml){
           String api=findVersion("(?im)^\\s*compile[-_.]?sdk\\s*=\\s*[\"']?(\\d{2,3})\\b",s);
@@ -82,11 +96,16 @@ final class Plan {
       }
     }
     if(platforms.isEmpty())platforms.add(34);
+    if(!wrapper && agp.startsWith("7."))gradle="7.6.4";
+    if(!wrapper && agp.startsWith("9.0."))gradle="9.1.0";
     if(!wrapper && agp.matches("8[.][0-9]+[.][0-9]+")){
       int minor=Integer.parseInt(agp.split("[.]")[1]);
-      gradle=minor>=11?"8.13":minor>=8?"8.11.1":minor>=7?"8.9":"8.7";
+      gradle=minor>=11?"8.13":minor>=9?"8.11.1":minor==8?"8.10.2":minor==7?"8.9":minor>=5?"8.7":minor==4?"8.6":minor==3?"8.4":minor==2?"8.2":"8.0.2";
     }
     job.log(versionsText());
+    if(!requestedJava.isEmpty()&&requestedJava.matches("[0-9]{2}")&&Integer.parseInt(requestedJava)>17)
+      job.log("当前手机内置 JDK 17，请检查编译工具链 / Check requested Java target");
+    if(nativeBuild)job.log("C/C++ 源码需要匹配的 NDK，手机未内置 / Native sources require a compatible NDK");
   }
   static String findVersion(String pattern,String text){
     Matcher m=match(pattern,text);return m.find()?m.group(1):"";
@@ -94,6 +113,7 @@ final class Plan {
 
   // Preflight never runs project code. Only the explicit build action authorizes original scripts.
   static Plan auto(Job job,File src,File work,boolean forceOriginal,boolean repaired) throws Exception {
+    require(job.flavor.matches("[A-Za-z][A-Za-z0-9_]{0,63}|"),"无效渠道 / Invalid product flavor");
     Plan plan;
     try{
       plan=forceOriginal?original(job,src,work):inspect(job,src,work);
@@ -139,6 +159,16 @@ final class Plan {
     p.name=root.getFileName().toString();
     p.lang="Gradle";
     List<String> apps=new ArrayList<>();
+    // Gradle project IDs may differ from their physical directories. Resolve only literal, in-tree mappings.
+    String settings=Fileset.read(script(root.toFile(),"settings"));
+    Map<String,String> mapping=new HashMap<>();
+    Matcher remap=match("(?m)^\\s*project\\s*\\(\\s*[\"'](:[a-zA-Z0-9_:-]+)[\"']\\s*\\)\\s*[.]projectDir\\s*=\\s*(?:file\\s*\\(|(?:new\\s+)?File\\s*\\(\\s*(?:rootDir|settingsDir)\\s*,)\\s*[\"'](?:[.]/)?([A-Za-z0-9_./-]+)[\"']\\s*\\)",settings);
+    while(remap.find()){
+      String folder=remap.group(2);
+      require(folder.matches("[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*"),"Invalid projectDir");
+      require(mapping.put(folder,remap.group(1))==null,"Duplicate projectDir");
+    }
+    Map<String,String> locations=new HashMap<>();
     try(Stream<Path> stream=Files.walk(root)){
       for(Iterator<Path> it=stream.iterator();it.hasNext();){
         job.check();
@@ -164,7 +194,10 @@ final class Plan {
         if(path.matches("(?:[A-Za-z][A-Za-z0-9_-]{0,60}/){0,12}build[.]gradle([.]kts)?")
             && !path.matches("(buildSrc|build-logic)/.*") && (relative.getNameCount()>1||new File(root.toFile(),"src/main").isDirectory())){
           String id=":"+path.substring(0,Math.max(0,path.lastIndexOf('/'))).replace('/',':');
-          if(!p.modules.contains(id))p.modules.add(id);
+          String dir=relative.getParent()==null?"":relative.getParent().toString().replace(File.separatorChar,'/');
+          id=mapping.getOrDefault(dir,id);
+          require(locations.put(id,dir.isEmpty()?"":dir+"/")==null,"Duplicate Gradle module "+id);
+          p.modules.add(id);
           if(Files.size(file)<=128*1024 && Fileset.read(file.toFile()).matches("(?s).*(com[.]android[.]application|libs[.]plugins[.]android[.]application).*"))apps.add(id);
         }
         File dest=work.toPath().resolve(relative).toFile();
@@ -176,6 +209,7 @@ final class Plan {
     else if(p.modules.contains(":app"))p.app=":app";
     else if(p.modules.size()==1)p.app=p.modules.get(0);
     require(p.app!=null,"未识别唯一应用模块 / Ambiguous app module");
+    p.physicalApp=locations.get(p.app);
     job.log("原始 Gradle · 未执行脚本，未检查依赖 / No script evaluation or dependency checks · "+p.app);
     return p;
   }
@@ -192,10 +226,10 @@ final class Plan {
             + p.modules.size()
             + " 个模块\n"
             + p.app
-            + ":assembleDebug · API 34";
+            + " · "+job.target;
     job.log(
         job.detail
-            + "\nGradle 8.7 · AGP 8.5.2"
+            + "\nAGP 8.5.2"
             + (p.versions.contains(KT) ? " · Kotlin 1.9.24" : ""));
     for (String dep : p.deps) job.log("依赖声明 " + dep);
     return p;
@@ -237,9 +271,9 @@ final class Plan {
       Properties props = new Properties();
       props.load(new StringReader(Fileset.read(wrapper)));
       require(
-          props.getProperty("distributionUrl", "").matches(".*/gradle-8\\.7-(bin|all)\\.zip"),
-          "仅支持 Gradle 8.7，未更改项目指定版本");
-    } else job.log("项目未指定 Wrapper，使用内置配置 8.7");
+          props.getProperty("distributionUrl", "").matches(".*/gradle-[0-9.]+-(bin|all)\\.zip"),
+          "无法识别 Gradle Wrapper 版本");
+    } else job.log("未指定 Wrapper，按 AGP 选择 / Select Gradle by AGP");
     File properties = new File(base, "gradle.properties");
     if (properties.exists()) {
       for (String s : Fileset.read(properties).split("\n")) {
@@ -306,7 +340,7 @@ final class Plan {
           job.check();
           Path f = it.next();
           if (Files.isDirectory(f)) continue;
-          String path = input.toPath().relativize(f).toString();
+          String path = input.toPath().relativize(f).toString().replace(File.separatorChar, '/');
           if (path.endsWith(".java")) java = true;
           if (path.endsWith(".kt")) {
             kotlin = true;
@@ -496,7 +530,7 @@ final class Plan {
               s.matches("namespace\\s*=?\\s*[\"'][A-Za-z][\\w.]*[\"']")
                   || s.matches("buildToolsVersion\\s*=?\\s*[\"']34\\.0\\.0[\"']");
           if (s.startsWith("compileSdk")) {
-            require(s.matches("compileSdk(Version)?\\s*=?\\s*34"), "当前平台仅支持 compileSdk 34");
+            require(s.matches("compileSdk(Version)?\\s*=?\\s*3[0-6]"), "当前平台仅支持 compileSdk 30–36");
             sdk = true;
             ok = true;
           }
@@ -534,7 +568,7 @@ final class Plan {
       }
     }
     require(scope.size() == 1, "Gradle 块未闭合");
-    require(!module || sdk, "模块需要明确声明 compileSdk 34");
+    require(!module || sdk, "模块需要明确声明 compileSdk");
     Fileset.write(new File(dest, source.getName()), safe.toString());
     return plugins;
   }

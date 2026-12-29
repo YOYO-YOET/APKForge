@@ -19,11 +19,13 @@ final class Preflight {
   }
   static String report(File base, File nativeDir, boolean planOk, boolean built,
                        String sha, Plan plan, boolean launched) {
-    StringBuilder s = new StringBuilder("APK Forge 0.8.0\n");
+    StringBuilder s = new StringBuilder("APK Forge 0.9.0\n");
     row(s,"Project structure","工程结构",planOk?"PASS":"BLOCKED");
     if (plan != null) {
       row(s,"Project","项目",plan.name+" · "+plan.lang);
       row(s,"Toolchain","工具链",plan.versionsText());
+      if(!Setup.supported(plan.gradle))row(s,"Gradle version","Gradle 版本","MISSING "+plan.gradle+" · Desktop");
+      if(plan.nativeBuild)row(s,"Native toolchain","原生工具链","NDK/CMake · not bundled / 未内置");
       row(s,"Scripts","脚本",plan.original?"ORIGINAL · trust required":"Managed");
       row(s,"Layout","工程布局",plan.layout);
       row(s,"Modules","模块",String.join(", ",plan.modules));

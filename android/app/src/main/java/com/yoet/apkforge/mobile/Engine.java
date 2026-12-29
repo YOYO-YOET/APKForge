@@ -117,10 +117,12 @@ final class Engine {
     for (String s :
         "java.base/java.util java.base/java.lang java.base/java.lang.invoke java.prefs/java.util.prefs java.base/java.nio.charset java.base/java.net java.base/java.util.concurrent.atomic"
             .split(" ")) args.add("--add-opens=" + s + "=ALL-UNNAMED");
+    File lib=new File(base,"gradle-"+distribution+"/lib");
+    File cli=new File(lib,"gradle-gradle-cli-main-"+distribution+".jar");
     Collections.addAll(
         args,
         "-cp",
-        base + "/gradle-"+distribution+"/lib/gradle-launcher-"+distribution+".jar",
+        (cli.isFile()?cli:new File(lib,"gradle-launcher-"+distribution+".jar")).getPath(),
         "org.gradle.launcher.GradleMain");
     return args;
   }
@@ -139,7 +141,7 @@ final class Engine {
     job.check();
     job.phase("准备 Gradle 工作副本");
     distribution=plan.gradle;
-    Plan.require(distribution.matches("8[.](7|9|11[.]1|13)"),"Gradle "+distribution+" · 未收录，请使用受支持的版本");
+    Plan.require(Setup.supported(distribution),"Gradle "+distribution+" · 未收录，请使用受支持的版本");
     Plan.require(job.target.matches("(assemble|bundle)(Debug|Release)"),"Invalid build task");
     job.unsigned=false;
     String properties =
@@ -170,7 +172,7 @@ final class Engine {
     if (offline) args.add("--offline");
     else {
       File transfers = new File(base, "transfers.gradle");
-      if (transfers.isFile()) Collections.addAll(args, "--init-script", transfers.getPath());
+      if (distribution.equals("8.7") && transfers.isFile()) Collections.addAll(args, "--init-script", transfers.getPath());
     }
     // The official 8.5.2 marker delegates to this same AGP artifact.
     if (offline && plan.versions.contains(Plan.LIB)) {
@@ -209,10 +211,14 @@ final class Engine {
         Path p=it.next();
         if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)||!p.toString().endsWith(suffix))continue;
         String variant=p.getParent().getFileName().toString().toLowerCase(Locale.ROOT);
-        if(variant.endsWith(job.variant()) && p.toFile().getCanonicalPath().startsWith(plan.work.getCanonicalPath()+File.separator))outputs.add(p.toFile());
+        String requested=job.flavor.toLowerCase(Locale.ROOT);
+        boolean match=requested.isEmpty()?variant.endsWith(job.variant()):
+            variant.equals(requested+job.variant()) || (variant.equals(job.variant()) &&
+              p.getParent().getParent().getFileName().toString().equalsIgnoreCase(requested));
+        if(match && p.toFile().getCanonicalPath().startsWith(plan.work.getCanonicalPath()+File.separator))outputs.add(p.toFile());
       }
     }
-    Plan.require(outputs.size()==1,"需要一个产物 / Expected one output · "+job.target+" · "+outputs.size());
+    Plan.require(outputs.size()==1,"请检查渠道名或 ABI 拆分 / Expected one output, check flavor and splits · "+job.target+" · "+outputs.size());
     File built=outputs.get(0);
     if(job.bundle())BundleCheck.verify(job,built);else verify(built);
     File out=new File(job.dir,built.getName());

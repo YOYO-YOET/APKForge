@@ -140,6 +140,55 @@ class Core(unittest.TestCase):
         )
         self.assertEqual(p["agp"], "8.5.2")
 
+    def test_export_roots(self):
+        for name,marker in [("Unity","unityLibrary"),("Godot","project.godot"),
+                            ("React Native","package.json"),("Cordova","config.xml"),("Capacitor","capacitor.config.ts")]:
+            with self.subTest(name=name):
+                base=self.t/name
+                root=create(base,"java")
+                (root/marker).write_text({"config.xml":"<widget/>","package.json":'{"react-native":"1"}'}.get(marker,""))
+                report=scan(base)
+                self.assertEqual(report["kind"],name)
+                self.assertFalse(report["issues"])
+
+    def test_mapped_module(self):
+        root=create(self.t,"java")
+        (root/"settings.gradle").write_text("include ':client'\nproject(':client').projectDir=file('app')")
+        self.assertEqual(scan(self.t)["modules"][0]["module"],":client")
+        (root/"settings.gradle").write_text("project(':client').projectDir=file('../app')")
+        self.assertTrue(scan(self.t)["issues"])
+
+    def test_infer_without_wrapper(self):
+        root=create(self.t,"java")
+        (root/"gradle/wrapper/gradle-wrapper.properties").unlink()
+        report=scan(self.t)
+        self.assertEqual(report["gradle"],"8.7")
+        self.assertTrue(report["official"])
+        self.assertFalse(report["wrapper"])
+
+    def test_native_versions(self):
+        root=create(self.t,"java")
+        with (root/"app/build.gradle").open("a") as f:
+            f.write('android { ndkVersion "26.1.10909125"; externalNativeBuild { cmake { version "3.22.1" } } }')
+        report=scan(self.t)
+        self.assertEqual(report["ndkVersion"],"26.1.10909125")
+        self.assertEqual(report["cmakeVersion"],"3.22.1")
+
+    def test_jdk_selection(self):
+        with patch("forge.environment.scan_jdk",return_value=[(Path("jdk17"),17),(Path("jdk21"),21)]):
+            self.assertEqual(inspect(dict(agp="8.5.2",gradle="8.7",javaTarget="21"),self.t)["java"],21)
+            self.assertEqual(inspect(dict(agp="8.0.2",gradle="8.0.2",javaTarget="21"),self.t)["java"],17)
+
+    def test_cli_main(self):
+        from forge.environment import scan_gradle
+        root=self.t/"gradle-8.13"/"lib"
+        root.mkdir(parents=True)
+        (root/"gradle-launcher-8.13.jar").touch()
+        cli=root/"gradle-gradle-cli-main-8.13.jar"
+        cli.touch()
+        with patch.dict(os.environ,GRADLE_HOME=str(root.parent)):
+            self.assertEqual(scan_gradle(self.t,"8.13"),(str(cli),"8.13"))
+
     def test_kotlin(self):
         create(self.t, "kotlin")
         p = scan(self.t)

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import shutil
 import tempfile
 import time
 import urllib.request
@@ -25,7 +26,7 @@ class HttpsRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def request(url):
-    if not url.startswith("https://"):
+    if not (url.full_url if isinstance(url,urllib.request.Request) else url).startswith("https://"):
         raise ValueError("下载地址无效")
     return urllib.request.build_opener(HttpsRedirect).open(url, timeout=25)
 
@@ -83,17 +84,17 @@ def install(home, info, parts, check, log, progress):
             if info["checksum"] and digest.lower() != info["checksum"].lower():
                 raise ValueError("项目与官方 Gradle SHA-256 不一致")
             target = tools / ("gradle-" + v)
-        elif category == "jdk" and v == "17":
+        elif category == "jdk" and v in ("11","17","21"):
             release = json.loads(
                 metadata(
-                    "https://api.github.com/repos/adoptium/temurin17-binaries/releases/latest"
+                    f"https://api.github.com/repos/adoptium/temurin{v}-binaries/releases/latest"
                 )
             )
             pkg = next(
                 (
                     a
                     for a in release["assets"]
-                    if a["name"].startswith("OpenJDK17U-jdk_x64_windows_hotspot_")
+                    if a["name"].startswith(f"OpenJDK{v}U-jdk_x64_windows_hotspot_")
                     and a["name"].endswith(".zip")
                 ),
                 None,
@@ -103,11 +104,11 @@ def install(home, info, parts, check, log, progress):
             url = pkg["browser_download_url"]
             digest = (pkg.get("digest") or "").removeprefix("sha256:")
             if not url.startswith(
-                "https://github.com/adoptium/temurin17-binaries/"
+                f"https://github.com/adoptium/temurin{v}-binaries/"
             ) or not url.endswith(".zip"):
                 raise ValueError("无法确认 Temurin 来源")
-            target = tools / "jdk-17"
-        elif category in {"platforms", "build-tools"} and re.fullmatch(
+            target = tools / ("jdk-"+v)
+        elif category in {"platforms", "build-tools", "cmake", "ndk"} and re.fullmatch(
             r"(android-)?[\d.]+", v
         ):
             if tree is None:
@@ -119,45 +120,83 @@ def install(home, info, parts, check, log, progress):
         if target.exists():
             raise ValueError("目标已存在，未覆盖，请先检查 " + str(target))
         if not re.fullmatch(r"[a-fA-F0-9]{64}", digest) and not (
-            category in {"platforms", "build-tools"}
+            category in {"platforms", "build-tools", "cmake", "ndk"}
             and re.fullmatch(r"[a-fA-F0-9]{40}", digest)
         ):
             raise ValueError("官方元数据缺少校验值")
         h = hashlib.sha256() if len(digest) == 64 else hashlib.sha1()
         with tempfile.TemporaryDirectory(dir=tools) as temp:
             folder = Path(temp)
-            path, extracted = folder / "download.zip", folder / "extracted"
-            with request(url) as response, path.open("xb") as out:
-                total = int(response.headers.get("Content-Length") or 0)
-                size = 0
-                stamp = 0
-                while True:
+            path, extracted = tools/(digest+".part"), folder/"extracted"
+            limit=(2048 if category=="ndk" else 512)*MiB
+            if path.is_symlink():
+                raise ValueError("Invalid cache path")
+            size=path.stat().st_size if path.exists() else 0
+            if size>limit:
+                path.unlink()
+                size=0
+            req=urllib.request.Request(url,headers={"Accept-Encoding":"identity"})
+            if size:
+                req.add_header("Range",f"bytes={size}-")
+            try:
+                response=request(req)
+            except urllib.error.HTTPError as e:
+                if e.code!=416 or not size:
+                    raise
+                path.unlink()
+                size=0
+                response=request(url)
+            with response:
+                if response.status==200:
+                    size=0
+                elif response.status==206:
+                    interval=re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)",response.headers.get("Content-Range",""))
+                    if not interval or int(interval[1])!=size or int(interval[2])+1!=int(interval[3]):
+                        raise ValueError("Content-Range mismatch")
+                else:
+                    raise ValueError("Unexpected download status")
+                length=int(response.headers.get("Content-Length") or 0)
+                total=(size+length if length else 0) if response.status==200 else int(interval[3])
+                if total>limit or shutil.disk_usage(tools).free<max(0,total-size)+(3072 if category=="ndk" else 512)*MiB:
+                    raise ValueError("下载超限或可用空间不足")
+                stamp=0
+                with path.open("ab" if size else "wb") as out:
+                    while True:
+                        check()
+                        block=response.read(256*1024)
+                        if not block:
+                            break
+                        size+=len(block)
+                        if size>limit:
+                            raise ValueError("工具包超出下载上限")
+                        out.write(block)
+                        if time.monotonic()-stamp>0.25:
+                            progress(part,size,total)
+                            stamp=time.monotonic()
+                if total and size!=total:
+                    raise ValueError("Incomplete download")
+            progress(part,size,total)
+            with path.open("rb") as stream:
+                while block:=stream.read(MiB):
                     check()
-                    block = response.read(256 * 1024)
-                    if not block:
-                        break
-                    size += len(block)
-                    if size > 512 * MiB:
-                        raise ValueError("工具包超出下载上限")
                     h.update(block)
-                    out.write(block)
-                    if time.monotonic() - stamp > 0.25:
-                        progress(part, size, total)
-                        stamp = time.monotonic()
-            progress(part, size, total)
-            if h.hexdigest() != digest.lower():
-                raise ValueError("下载校验失败 " + part)
+            if h.hexdigest()!=digest.lower():
+                path.unlink()
+                raise ValueError("下载校验失败 "+part)
             log(f"{part} 下载 {size:,} 字节，校验通过，正在安装")
-            unpack(path, extracted, check=check)
+            unpack(path,extracted,check=check,verified_ndk=category=="ndk")
             if os.name != "nt":
                 with zipfile.ZipFile(path) as z:
                     for e in z.infolist():
                         if not e.is_dir() and (e.external_attr >> 16) & 0o111:
                             (extracted / e.filename).chmod(0o755)
             children = list(extracted.iterdir())
+            if category=="cmake" and (extracted/"bin"/("cmake.exe" if sys.platform=="win32" else "cmake")).is_file():
+                children=[extracted]
             if len(children) != 1 or not children[0].is_dir():
                 raise ValueError("官方安装包结构异常")
             target.parent.mkdir(parents=True, exist_ok=True)
             children[0].rename(target)
+            path.unlink()
         log("已安装 " + part)
     progress("", 0, 0)

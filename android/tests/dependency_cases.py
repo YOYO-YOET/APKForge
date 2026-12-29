@@ -53,3 +53,7 @@ kt=next(n for n in kotlin if n.endswith('MainActivity.kt'))
 assert 'Kotlin · APK Forge'.encode() in kotlin[kt]
 kotlin[kt]=kotlin[kt].replace('"Kotlin · APK Forge"'.encode(),b'example.core.Hello.msg()')
 store('kotlin-source-jar',kotlin)
+# ADT project calling a real class from libs/core.jar.
+manifest=noLib['mobile/src/main/AndroidManifest.xml'].replace(b'<manifest ',b'<manifest package="example.forge" ').replace(b'<application ',b'<uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34"/><application ')
+activity=next(s for k,s in noLib.items() if k.endswith('MainActivity.java'))
+store('adt-jar',{'project.properties':b'target=android-34','src/example/forge/MainActivity.java':activity,'AndroidManifest.xml':manifest,'libs/core.jar':jar})

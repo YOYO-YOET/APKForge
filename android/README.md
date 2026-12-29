@@ -1,4 +1,13 @@
-# APK Forge ARM64 0.8.0
+# APK Forge ARM64 0.9.0
+
+0.9.0 · 在任务页选择智能、快速或完整模式。智能模式会为复杂工程申请运行原始 Gradle 脚本的授权。快速模式仅解析声明，完整模式直接预检原始脚本。AI 和原始脚本不能同时使用。多渠道项目填入 free 或 freeChina 等渠道名，再重新测试。ABI 拆分产生多个文件时手机端请单独构建一个目标。
+
+环境管理中心可单独安装、移除工具。手机固定 JDK 17，支持按需获取 15 个 Gradle 发行包、SDK 30–36 和五个 Build Tools 版本。目录列出可下载的版本，手机运行情况仍需实测。原始脚本能访问应用私有数据与网络。离线选项仅约束依赖解析和工具下载。只运行自己审查过的工程。
+
+导入静态网页 ZIP 时只保留一个 index.html 和同目录下的公开资源。模板启用 JavaScript，不申请联网权限，仅包含常见网页文件。不要放入密钥、内部 JSON 或其他私有数据。生成的包名取决于入口文件内容，修改入口会改变包名。网站后台、Node 构建和原生插件需另行准备。旧式单清单工程可使用 libs 下直接存放的 JAR、AAR 和按 ABI 分类的预编译库。
+
+Windows 可使用现成的 Android Gradle 导出目录。Flutter 需要本地 FLUTTER_ROOT。React Native、Cordova、Capacitor、Unity、Godot 等请先用对应工具导出并备好依赖。不会自动安装框架或执行 npm 安装。
+
 
 面向 Android ARM64 的本地 Gradle 构建器。测试版，采用调试证书。包名 com.yoet.apkforge.arm64.v61。沿用 0.7.1 对应包名和证书。卸载会移除应用内数据和密钥。未连接 OPPO K15 Pro，Android 17 安装、进程权限、下载与导出尚待实机验收。
 

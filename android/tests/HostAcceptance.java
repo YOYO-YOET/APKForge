@@ -60,7 +60,7 @@ public class HostAcceptance {
       Fileset.erase(temp);
       Fileset.erase(run);
       Fileset.mkdir(temp);
-      boolean want = name.matches("java|kotlin|multi|common|legacy|rift|classic|bare-kotlin|only-module|solo-kotlin|no-settings|source-jar|source-project|recover-include|local-jar|local-aar|kotlin-source-jar");
+      boolean want = name.matches("web-only|java|kotlin|multi|common|legacy|rift|classic|bare-kotlin|only-module|solo-kotlin|no-settings|source-jar|source-project|recover-include|local-jar|local-aar|kotlin-source-jar");
       Job j = new Job(run);
       try {
         File src = new File(temp, "unpacked");
@@ -93,7 +93,7 @@ public class HostAcceptance {
         pass &= j.failure.contains("does-not-exist") || j.recent().contains("does-not-exist");
       if (name.equals("cancel")) pass &= j.cancelled && j.seconds() < 12;
       if (name.equals("injection")) pass &= j.failure.contains("未知 Gradle");
-      if (name.matches("unsafe-xml|unsafe-build|web-only|flat-key|malformed|ambiguous"))
+      if (name.matches("unsafe-xml|unsafe-build|flat-key|malformed|ambiguous"))
         pass &= !j.recent().contains("GradleMain") && !j.success;
       if(name.matches("missing-jar|bad-jar|absent-project|source-mixed|processor-jar|unsafe-recovery|slip-jar|bomb-jar|split-jar|unsafe-aar|unsafe-path")) {
         pass &= !j.recent().contains("GradleMain");

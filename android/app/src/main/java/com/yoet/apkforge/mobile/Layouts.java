@@ -42,10 +42,104 @@ final class Layouts {
     check(val.matches(syntax),"清单字段无效或需要明确值 · "+name);
     return val;
   }
+  static File website(Plan p,File input,File stage)throws Exception{
+    List<Path> entries=new ArrayList<>();
+    try(Stream<Path> files=Files.walk(input.toPath())){
+      for(Iterator<Path> it=files.iterator();it.hasNext();){
+        p.job.check();
+        Path f=it.next();
+        String n=f.getFileName().toString();
+        check(!n.matches("pubspec[.]yaml|project[.]godot|config[.]xml|capacitor[.]config[.].*|node_modules|.*[.](java|kt|dart|tsx|jsx|gradle)"),
+          "请先导出独立静态站点 / Export a standalone static site first");
+        if(n.equals("index.html")&&Files.isRegularFile(f))entries.add(f);
+      }
+    }
+    check(entries.size()==1,"需唯一 index.html / Select one static site");
+    Path root=entries.get(0).getParent();
+    String pkg="local.forge.site"+Fileset.hash(entries.get(0).toFile()).substring(0,16);
+    File main=new File(stage,"app/src/main");
+    int count=0,skipped=0;
+    try(Stream<Path> files=Files.walk(root)){
+      for(Iterator<Path> it=files.iterator();it.hasNext();){
+        p.job.check();
+        Path f=it.next();
+        if(!Files.isRegularFile(f))continue;
+        String rel=root.relativize(f).toString().replace(File.separatorChar,'/');
+        if(rel.startsWith(".")||rel.contains("/.")||rel.matches("(?i)(.*/)?(package(-lock)?[.]json|google-services[.]json|credentials[.]json)")
+            ||!rel.matches("(?i).+[.](html?|css|js|mjs|wasm|json|png|jpg|jpeg|gif|webp|svg|ico|avif|mp3|mp4|ogg|wav|webm|woff2?|ttf|otf|webmanifest|glb|gltf)")){
+          skipped++;
+          continue;
+        }
+        File out=new File(main,"assets/site/"+rel);
+        Fileset.mkdir(out.getParentFile());
+        Files.copy(f,out.toPath());
+        count++;
+      }
+    }
+    Fileset.write(new File(stage,"settings.gradle"),Plan.REPOS+"include ':app'\n");
+    Fileset.write(new File(stage,"app/build.gradle"),"plugins {\nid 'com.android.application' version '8.5.2'\n}\nandroid {\nnamespace '"+pkg+"'\ncompileSdk 34\ndefaultConfig {\napplicationId '"+pkg+"'\nminSdk 23\ntargetSdk 34\nversionCode 1\nversionName '1.0'\n}\n}\n");
+    Fileset.write(new File(main,"AndroidManifest.xml"),"<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:label=\"Offline Site\" android:allowBackup=\"false\" android:theme=\"@android:style/Theme.Material.Light.NoActionBar\"><activity android:name=\".Site\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/><category android:name=\"android.intent.category.LAUNCHER\"/></intent-filter></activity></application></manifest>");
+    Fileset.write(new File(main,"java/Site.java"),"package "+pkg+";\n"+
+        "import android.app.Activity;\n"+
+        "import android.os.Bundle;\n"+
+        "import android.webkit.*;\n"+
+        "import java.io.*;\n"+
+        "import java.util.Locale;\n"+
+        "public final class Site extends Activity {\n"+
+        "  private WebView view;\n"+
+        "  private static final String HOST=\"appassets.androidplatform.net\";\n"+
+        "  @Override public void onCreate(Bundle state){\n"+
+        "    super.onCreate(state);\n"+
+        "    view=new WebView(this);\n"+
+        "    WebSettings settings=view.getSettings();\n"+
+        "    settings.setAllowFileAccess(false);\n"+
+        "    settings.setAllowContentAccess(false);\n"+
+        "    settings.setBlockNetworkLoads(true);\n"+
+        "    settings.setJavaScriptEnabled(true);\n"+
+        "    settings.setDomStorageEnabled(true);\n"+
+        "    view.setWebViewClient(new WebViewClient(){\n"+
+        "      boolean local(android.net.Uri u){\n"+
+        "        return \"https\".equals(u.getScheme()) && HOST.equals(u.getAuthority());\n"+
+        "      }\n"+
+        "      public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){\n"+
+        "        return !local(req.getUrl());\n"+
+        "      }\n"+
+        "      public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){\n"+
+        "        android.net.Uri u=req.getUrl();\n"+
+        "        String path=u.getPath();\n"+
+        "        if(local(u) && path!=null && path.startsWith(\"/\") && !path.contains(\"..\")\n"+
+        "            && path.indexOf('\\\\')<0 && path.indexOf(0)<0 && \"GET\".equals(req.getMethod())){\n"+
+        "          if(path.endsWith(\"/\"))path+=\"index.html\";\n"+
+        "          String ext=path.substring(path.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);\n"+
+        "          String type=MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);\n"+
+        "          if(ext.equals(\"js\")||ext.equals(\"mjs\"))type=\"application/javascript\";\n"+
+        "          if(ext.equals(\"wasm\"))type=\"application/wasm\";\n"+
+        "          if(ext.equals(\"css\"))type=\"text/css\";\n"+
+        "          if(ext.equals(\"html\"))type=\"text/html\";\n"+
+        "          try{return new WebResourceResponse(type==null?\"application/octet-stream\":type,null,getAssets().open(\"site\"+path));}\n"+
+        "          catch(IOException missing){}\n"+
+        "        }\n"+
+        "        return new WebResourceResponse(\"text/plain\",\"UTF-8\",404,\"Not Found\",null,new ByteArrayInputStream(new byte[0]));\n"+
+        "      }\n"+
+        "    });\n"+
+        "    setContentView(view);\n"+
+        "    view.loadUrl(\"https://\"+HOST+\"/index.html\");\n"+
+        "  }\n"+
+        "  @Override public void onBackPressed(){\n"+
+        "    if(view.canGoBack())view.goBack();else super.onBackPressed();\n"+
+        "  }\n"+
+        "  @Override protected void onDestroy(){view.destroy();super.onDestroy();}\n"+
+        "}\n");
+    p.name=pkg;
+    p.layout="WebView · offline / 离线 · "+count+" assets · "+skipped+" skipped / 已跳过";
+    p.job.log(p.layout);
+    return stage;
+  }
   static File adapt(Plan p,File input,List<File> builds,List<File> manifests,boolean web)throws Exception{
     File stage=new File(p.work.getParentFile(),"layout");
     Fileset.mkdir(stage);
     if(!builds.isEmpty())return modules(p,input,stage,builds);
+    if(manifests.isEmpty()&&web)return website(p,input,stage);
     check(manifests.size()==1,manifests.size()>1?"存在多个 AndroidManifest.xml，请单独导入一个应用":
         web?"仅发现网页资源，缺少 AndroidManifest.xml 和 Android 入口类":"缺少 Android 清单和 Gradle 工程，请检查是否选中了正确的 ZIP");
     File manifest=manifests.get(0),root=manifest.getParentFile();
@@ -69,7 +163,38 @@ final class Layouts {
     File main=new File(stage,"app/src/main");
     Fileset.mkdir(main);
     Fileset.write(new File(main,"AndroidManifest.xml"),xml);
-    check(!new File(root,"libs").exists()&&!new File(root,"jniLibs").exists(),"不支持的二进制或密钥文件");
+    File properties=new File(root,"project.properties");
+    if(properties.isFile()){
+      Properties config=new Properties();
+      try(InputStream in=new FileInputStream(properties)){config.load(in);}
+      check(!"true".equalsIgnoreCase(config.getProperty("android.library")) &&
+          config.stringPropertyNames().stream().noneMatch(k->k.startsWith("android.library.reference.")),
+          "ADT 库工程请先导出 Gradle / Export ADT library modules first");
+    }
+    StringBuilder libraries=new StringBuilder();
+    for(String name:new String[]{"libs","jniLibs"}){
+      File folder=new File(root,name);
+      if(!folder.exists())continue;
+      check(folder.isDirectory(),"Invalid "+name);
+      try(Stream<Path> walk=Files.walk(folder.toPath())){
+        for(Iterator<Path> it=walk.sorted().iterator();it.hasNext();){
+          p.job.check();
+          Path f=it.next();
+          if(!Files.isRegularFile(f))continue;
+          String rel=folder.toPath().relativize(f).toString().replace(File.separatorChar,'/');
+          File out;
+          if(name.equals("libs") && rel.matches("[A-Za-z0-9_][A-Za-z0-9_+.-]{0,100}[.](jar|aar)")&&!rel.contains("..")){
+            out=new File(stage,"app/libs/"+rel);
+            libraries.append("implementation(files(\"libs/").append(rel).append("\"))\n");
+          }else{
+            check(Plan.nativePath("main/jniLibs/"+rel),"不支持的二进制或密钥文件 / Invalid legacy library");
+            out=new File(main,"jniLibs/"+rel);
+          }
+          Fileset.mkdir(out.getParentFile());
+          Files.copy(f,out.toPath());
+        }
+      }
+    }
     File javaDir=new File(root,"java"),ktDir=new File(root,"kotlin"),src=new File(root,"src");
     if(src.isDirectory()){
       check(!javaDir.exists()&&!ktDir.exists(),"源码目录冲突，请只保留一种项目布局");
@@ -86,6 +211,7 @@ final class Layouts {
         +(kt?"kotlinOptions { jvmTarget = '1.8' }\n":"")
         +"defaultConfig {\napplicationId '"+pkg+"'\nminSdk "+min+"\ntargetSdk "+target+"\nversionCode "+code+"\nversionName '"+version+"'\n}\n}\n";
     Fileset.write(new File(stage,"settings.gradle"),Plan.REPOS+"include ':app'\n");
+    if(libraries.length()>0)script+="dependencies {\n"+libraries+"}\n";
     Fileset.write(new File(stage,"app/build.gradle"),script);
     p.name=pkg;
     p.layout="Manifest → Gradle · "+pkg+" · "+version+" ("+code+") · minSdk "+min+" · targetSdk "+target+" · compileSdk 34";

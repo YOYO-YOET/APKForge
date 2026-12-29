@@ -74,6 +74,7 @@ def scan_jdk(private):
         Path(env.get("ProgramFiles", r"C:\Program Files"))
         / "Android/Android Studio/jbr",
         "/Applications/Android Studio.app/Contents/jbr/Contents/Home",
+        *[env.get("JAVA_HOME_"+str(v)) for v in (11,17,21)],
         *sorted(private.glob("jdk-*"), reverse=True),
     ]
     for home in dict.fromkeys(homes):
@@ -111,7 +112,8 @@ def scan_gradle(private, requested):
         for jar in (Path(path) / "lib").glob("gradle-launcher-*.jar"):
             version = re.fullmatch(r"gradle-launcher-([\d.]+)\.jar", jar.name)
             if version and (not requested or requested == version[1]):
-                return str(jar.resolve()), version[1]
+                cli=jar.with_name("gradle-gradle-cli-main-"+version[1]+".jar")
+                return str((cli if cli.is_file() else jar).resolve()), version[1]
     return "", ""
 
 
@@ -191,7 +193,8 @@ def inspect(info=None, home=None):
     def compatible(v):
         return v >= jmin and (not gv or v not in JVM or num(gv) >= num(JVM[v]))
 
-    candidates = list(scan_jdk(private))
+    preferred=int(info.get("javaTarget") or (11 if jmin==11 else 17))
+    candidates=sorted(scan_jdk(private),key=lambda item:item[1]!=preferred)
     path, version = next(((p, v) for p, v in candidates if compatible(v)), (None, None))
     if not path:
         errors.append(
@@ -202,8 +205,12 @@ def inspect(info=None, home=None):
                 else ""
             )
         )
-        if WIN64 and compatible(17):
-            install.append("jdk;17")
+        if WIN64:
+            choice=next((v for v in (preferred,17,11,21) if v in (11,17,21) and compatible(v)),None)
+            if choice:
+                install.append("jdk;"+str(choice))
+    elif info.get("javaTarget") and preferred!=version:
+        warnings.append(f"Java toolchain {preferred} · Gradle JVM {version}，请核对编译工具链")
     if not launcher:
         if gradle and info.get("official"):
             install.append("gradle;" + gradle)
@@ -234,19 +241,28 @@ def inspect(info=None, home=None):
         builds.add(baseline)
     if info and not levels:
         warnings.append("compileSdk 使用动态值或缺失，需由 Gradle 确认。")
-    candidates = [check_sdk(s, levels, builds) for s in sdk_locations(private)]
+    def sdk_info(folder):
+        result=check_sdk(folder,levels,builds)
+        for tool in ("ndk","cmake"):
+            v=info.get(tool+"Version")
+            if v and re.fullmatch(r"\d+(?:\.\d+){1,3}",v):
+                exe="ndk-build.cmd" if os.name=="nt" else "ndk-build"
+                if not (Path(folder)/tool/v/(exe if tool=="ndk" else "bin/cmake"+EXE)).is_file():
+                    result["missing"].append(tool+";"+v)
+        return result
+    candidates=[sdk_info(s) for s in sdk_locations(private)]
     sdk = (
         min(candidates, key=lambda c: len(c["missing"]))
         if candidates
-        else check_sdk(private / "sdk", levels, builds)
+        else sdk_info(private / "sdk")
     )
     if sdk["missing"]:
         errors.append("SDK 缺少 " + "、".join(sdk["missing"]))
         if levels and builds:
-            install.extend(check_sdk(private / "sdk", levels, builds)["missing"])
+            install.extend(sdk_info(private / "sdk")["missing"])
     for tool in info.get("native", []):
         sub = "ndk" if tool == "NDK" else "cmake"
-        if not any((Path(sdk["sdk"]) / sub).glob("*/source.properties")):
+        if not info.get(sub+"Version") and not any((Path(sdk["sdk"]) / sub).glob("*/source.properties")):
             warnings.append("可能需要额外安装 " + tool + "，请核对工程要求。")
     if (
         os.getenv("ANDROID_HOME")

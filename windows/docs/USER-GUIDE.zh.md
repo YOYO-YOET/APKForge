@@ -1,3 +1,11 @@
+0.9.0 · 在任务页选择智能、快速或完整模式。智能模式会为复杂工程申请运行原始 Gradle 脚本的授权。快速模式仅解析声明，完整模式直接预检原始脚本。AI 和原始脚本不能同时使用。多渠道项目填入 free 或 freeChina 等渠道名，再重新测试。ABI 拆分产生多个文件时手机端请单独构建一个目标。
+
+环境管理中心可单独安装、移除工具。手机固定 JDK 17，支持按需获取 15 个 Gradle 发行包、SDK 30–36 和五个 Build Tools 版本。目录列出可下载的版本，手机运行情况仍需实测。原始脚本能访问应用私有数据与网络。离线选项仅约束依赖解析和工具下载。只运行自己审查过的工程。
+
+导入静态网页 ZIP 时只保留一个 index.html 和同目录下的公开资源。模板启用 JavaScript，不申请联网权限，仅包含常见网页文件。不要放入密钥、内部 JSON 或其他私有数据。生成的包名取决于入口文件内容，修改入口会改变包名。网站后台、Node 构建和原生插件需另行准备。旧式单清单工程可使用 libs 下直接存放的 JAR、AAR 和按 ABI 分类的预编译库。
+
+Windows 可使用现成的 Android Gradle 导出目录。Flutter 需要本地 FLUTTER_ROOT。React Native、Cordova、Capacitor、Unity、Godot 等请先用对应工具导出并备好依赖。不会自动安装框架或执行 npm 安装。
+
 # APK Forge 0.4.0 使用说明
 
 ## 快速开始
@@ -13,9 +21,9 @@ Android 端 ZIP 上限 192 MiB，展开 384 MiB，单文件 80 MiB，2 万项。
 
 ## 手机操作
 在“项目”中选择 ZIP 或内置样例。自动切换至“任务”，查看模块、依赖声明、可用空间与工具文件。“环境”列出三个工具包和具体缺失量，可联网准备或手工导入。完成自检后回到“任务”，重新测试即可刷新源码检查。点击“准备并构建”确认信任。任务完成后点“保存 APK 到…”，历史入口可导出先前报告与日志。可在“设置”切换外观、语言或阅读法律说明。
-首次工具包共 258,589,318 字节，另计插件和依赖。离线缓存未预热时先联网。手机只生成调试签名 APK。新版独立安装，不继承旧版缓存与调试证书。导出日志前检查敏感信息。
+首次工具包共 258,589,318 字节，另计插件和依赖。离线缓存未预热时先联网。Release APK 可单独签名。新版独立安装，不继承旧版缓存与调试证书。导出日志前检查敏感信息。
 ## 工程结构与测试状态
-标准示例为根目录 settings.gradle(.kts)、build.gradle(.kts)、app/build.gradle(.kts)、app/src/main/AndroidManifest.xml 和 app/src/main/java/ 或 kotlin/。库模块也要在 settings 中声明。源码外层允许嵌套目录。单独的 APK、反编译资源目录和普通网页压缩包不满足要求。
+标准示例为根目录 settings.gradle(.kts)、build.gradle(.kts)、app/build.gradle(.kts)、app/src/main/AndroidManifest.xml 和 app/src/main/java/ 或 kotlin/。库模块也要在 settings 中声明。源码外层允许嵌套目录。单独的 APK、反编译资源目录不满足要求。
 桌面有 AGP 7.0–7.4、8.0–8.13 与 9.0 的最低 Gradle 检查规则，仅表示可检查。构建回归基线为 Gradle 8.7、AGP 8.5.2、JDK 21、SDK 34、Build Tools 34.0.0、Kotlin 1.9.24。离线多模块构建可把 com.android.library 8.5.2 映射至同版本 AGP，仍需已有依赖缓存。
 PRESENT 只表示检测到文件，PENDING 表示尚待执行，MISSING 表示缺失，FAILED 表示实际失败，PASS 仅对该检查项有效。预检未执行项目代码，实际构建才验证依赖、编译与签名。通过只适用于已测环境和样例。
 ## 兼容性矩阵

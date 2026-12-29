@@ -1,8 +1,8 @@
-name: Publish APK Forge 0.8.0
+name: Publish APK Forge 0.9.0
 on:
   push:
     branches: [main]
-    paths: ['distribution/0.8.0.sha256']
+    paths: ['distribution/0.9.0.sha256']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,17 +20,17 @@ jobs:
           set -eu
           python3 distribution/assemble.py
           cd out
-          sha256sum -c ../distribution/0.8.0.sha256
-          python3 ../android/tools/check_apk.py APKForge-0.8.0-arm64.apk > /tmp/alignment.json
+          sha256sum -c ../distribution/0.9.0.sha256
+          python3 ../android/tools/check_apk.py APKForge-0.9.0-arm64.apk > /tmp/alignment.json
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$tools" verify --verbose --print-certs APKForge-0.8.0-arm64.apk
-          "$tools" verify --verbose --print-certs APKForge-0.8.0-Compat-arm64.apk
-          python3 ../android/tools/check_apk.py APKForge-0.8.0-Compat-arm64.apk >/tmp/compat.json
-          unzip -tq APKForge-0.8.0-Windows-x64.zip
-          unzip -tq APKForge-0.8.0-Source.zip
+          "$tools" verify --verbose --print-certs APKForge-0.9.0-arm64.apk
+          "$tools" verify --verbose --print-certs APKForge-0.9.0-Compat-arm64.apk
+          python3 ../android/tools/check_apk.py APKForge-0.9.0-Compat-arm64.apk >/tmp/compat.json
+          unzip -tq APKForge-0.9.0-Windows-x64.zip
+          unzip -tq APKForge-0.9.0-Source.zip
       - name: Publish verified assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.8.0 out/* distribution/0.8.0.sha256 --target "$GITHUB_SHA" --title 'APK Forge 0.8.0 · Android ARM64 & Windows x64' --notes-file RELEASE.md
+          gh release create v0.9.0 out/* distribution/0.9.0.sha256 --target "$GITHUB_SHA" --title 'APK Forge 0.9.0 · Android ARM64 & Windows x64' --notes-file RELEASE.md
 

@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 d = root/'distribution'
 out = root/'out'
 out.mkdir(exist_ok=True)
-prefix = 'APKForge-0.8.0-'
+prefix = 'APKForge-0.9.0-'
 
 def join(key):
     return b''.join(f.read_bytes() for f in sorted((d/'parts').glob(key+'.*')))
@@ -31,7 +31,7 @@ base=join('winpkg')
 if hashlib.sha256(base).hexdigest()!='b15dd2fbb860a30d9cc04351836750a0aa303d2421f3b5cb46e4e1edb9c93e0e':
     raise ValueError('Unexpected desktop runtime')
 def put(z,name,data,executable=False):
-    info=ZipInfo(name,(2026,12,28,0,0,0))
+    info=ZipInfo(name,(2026,12,29,0,0,0))
     info.create_system=3
     info.external_attr=(0o100755 if executable else 0o100644)<<16
     z.writestr(info,data)
@@ -41,7 +41,7 @@ with ZipFile(BytesIO(base)) as old, ZipFile(out/(prefix+'Windows-x64.zip'),'w') 
         data=old.read(item) if path.startswith(('runtime/','examples/','.github/')) else (root/'windows'/path).read_bytes()
         put(z,item,data)
 for key,label in [('main','arm64'),('side','Compat-arm64')]:
-    apk=join('v800-'+key+'-start')+runtime+join('v800-'+key+'-end')
+    apk=join('v900-'+key+'-start')+runtime+join('v900-'+key+'-end')
     (out/(prefix+label+'.apk')).write_bytes(apk)
 for name in ['CHANGELOG','TEST-REPORT']:
     (out/(prefix+name+'.md')).write_bytes((root/(name+'.md')).read_bytes())

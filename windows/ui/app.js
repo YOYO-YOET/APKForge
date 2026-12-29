@@ -121,7 +121,7 @@ function envCard(env, project = false) {
       "Build Tools",
       env.tools.join(" / ") || "未安装",
       env.tools.length &&
-        !env.missing.some((x) => x.startsWith("build-tools;")),
+        !env.missing.some((x) => x.startsWith("build-tools;") || x.startsWith("ndk;") || x.startsWith("cmake;")),
     ],
     [
       "Gradle",
@@ -241,7 +241,7 @@ function analysis(r) {
   const notes = (arr, style) =>
     arr.map((m) => `<div class="note ${style}">${esc(m)}</div>`).join("");
   const sdk = e.install.some(
-    (x) => x.startsWith("platforms;") || x.startsWith("build-tools;"),
+    (x) => x.startsWith("platforms;") || x.startsWith("build-tools;") || x.startsWith("ndk;") || x.startsWith("cmake;"),
   );
   const install = e.install.length
     ? `<label><input type="checkbox" id="install">下载缺少的工具到私有目录 · ${esc(e.install.join("、"))}</label>${sdk ? '<label><input type="checkbox" id="license"> <span>我已阅读并同意 <a href="https://developer.android.com/studio/terms" target="_blank" rel="noopener noreferrer">Android SDK 许可协议</a></span></label>' : ""}`
@@ -258,6 +258,7 @@ function analysis(r) {
      ? facts([
          ["开发语言", p.languages.join(" / ")],
          ["Gradle", p.gradle],
+         ["NDK", p.ndkVersion], ["CMake", p.cmakeVersion], ["Java toolchain", p.javaTarget],
          ["AGP", p.agp],
          ["最低 JDK", e.required],
          ["Kotlin 插件", p.kotlin || "未检测到"],
@@ -275,7 +276,7 @@ function analysis(r) {
    p.issues.length
      ? `<div class="actions">${btn("home", "导入其他项目", "primary")}${btn("clean", "清理源码副本")}</div>`
      : `<h2>构建选项</h2>
- <div class="choices"><label>${tr("构建产物","Output")}<select id="format"><option>APK</option><option>AAB</option></select></label><label>构建类型<select id="mode"><option>Debug</option><option>Release</option></select></label>${selector}<label><input id="offline" type="checkbox">Gradle 离线模式</label></div>
+ <div class="choices"><label>${tr("构建产物","Output")}<select id="format"><option>APK</option><option>AAB</option></select></label><label>构建类型<select id="mode"><option>Debug</option><option>Release</option></select></label>${selector}<label>${tr("渠道名（可选）","Flavor (optional)")}<input id="flavor" placeholder="freeChina" maxlength="64"></label><label><input id="offline" type="checkbox">Gradle 离线模式</label></div>
  <p id="release"></p>${notes(e.errors, "warn")}${notes(e.warnings, "warn")}${install}
  <div class="note warn">Gradle 脚本拥有当前用户的文件和网络权限。工作副本不提供系统沙箱。陌生源码请在隔离虚拟机中处理，离线选项也无法阻止脚本自行联网。</div>
  <label><input type="checkbox" id="trusted">我信任这份源码，允许在本机执行构建脚本</label>
@@ -412,6 +413,7 @@ async function handle(b) {
           ? {
               mode: $("mode").value,
               format: $("format").value,
+              flavor: $("flavor").value.trim(),
               offline: $("offline").checked,
               install: !!$("install")?.checked,
               acceptSDK: !!$("license")?.checked,

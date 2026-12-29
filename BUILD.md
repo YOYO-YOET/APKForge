@@ -1,4 +1,4 @@
-# 0.8.0 构建记录
+# 0.9.0 构建记录
 
 源码包自带可用的运行时文件。下列步骤用于重编推理模块及桌面桥。先在源码根目录解压 third_party/llama.cpp-b5046.tar.gz。Android 使用 NDK r27c，Windows 跨编译使用 LLVM-MinGW 20241217 UCRT 工具链并将 bin 加入 PATH。使用 CMake 3.31.6 及 Ninja。
 
@@ -22,7 +22,7 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
 
 项目不会分发私钥。重新编译需使用自己的签名。预览 APK 由 Gradle 构建，再由 Android SDK apksigner 使用独立测试证书签名。发行工作流将已签名 APK 的头、未压缩的运行时和尾部还原为完全相同的字节，避免重复存储同一个 59 MB 运行时。Windows 便携包及第三方源码采用同样的分卷管理。工作流执行哈希、APK 签名、ELF 和 ZIP 检查，发布本地构建的产物。
 
-## 0.8.0 验证
+## 0.9.0 验证
 
 在 Android 源码副本中将应用标签替换为 APK Forge Compat，并给 Gradle 加 -I "$PWD/tools/side-by-side.gradle" 即可生成共存版。普通版直接执行 assembleDebug。交付件统一使用单独的测试证书。私钥不在仓库或下载包内。
 
@@ -34,19 +34,23 @@ Linux 宿主机测试可在上述基础上运行以下命令。真实模型测�
     java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.CompatibilityTest
     java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.ImportZip "$ZIP" "$NEW_DIR" rules
 
-### 0.8.0 真实样例
+### 0.9.0 真实样例
 
 在 android 目录下执行，OUT 为新的绝对目录。模型无需下载。需预先安装 JDK 17、Gradle、SDK 与所需 Maven 依赖。HostAcceptance 的临时根目录需包含 sdk、gradle-8.7、gradle-cache 及由 tools/native/watch.c 编译的 watch。原生样例另需 NDK 26.1.10909125 与 CMake 3.22.1。Gradle 缓存不在源码中分发。
 
     mkdir -p "$OUT/inputs"
     cp app/src/main/assets/samples/*.zip "$OUT/inputs/"
     python3 tests/matrix.py "$OUT/inputs"
+    python3 tests/layouts.py "$OUT/inputs"
+    python3 tests/dependency_cases.py "$OUT/inputs"
     python3 tests/catalog_case.py "$OUT/inputs/catalog.zip"
     python3 tests/compose.py "$OUT/inputs/kotlin.zip" "$OUT/inputs/compose.zip"
-    for n in java kotlin multi compose catalog plugin loose missing native sdk33 sdk35 sdk36; do
+    for n in java kotlin multi compose catalog plugin loose missing native sdk30 sdk31 sdk32 sdk33 sdk35 sdk36 mapped site classic adt-jar source-jar local-aar; do
       mode=auto
       case "$n" in loose|missing) mode=rules;; esac
       java -cp /tmp/forgechecks:$CP com.yoet.apkforge.mobile.ImportZip "$OUT/inputs/$n.zip" "$OUT/check-$n" "$mode" "$OUT" assembleDebug
     done
 
 同一输入可换新目录执行 assembleRelease、bundleDebug、bundleRelease。签名测试使用独立的一次性测试密钥，切勿将私钥、口令或含密钥的工程上传到仓库。
+
+渠道测试在 ImportZip 参数 assembleDebug 后追加 free，输入选择 flavor.zip。Gradle 版本检查使用发行包 lib 中的 gradle-gradle-cli-main-版本.jar，旧版本使用 gradle-launcher-版本.jar，执行 org.gradle.launcher.GradleMain --version。Windows 原生工具测试需在 Windows x64 运行。Linux 验证只覆盖安装包选择、下载、校验和解压，以及 Linux 本机 NDK 实际交叉编译。

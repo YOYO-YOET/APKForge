@@ -1,0 +1,55 @@
+versions/7.6.4.zip: OK
+PASS gradle-7.6.4/lib/gradle-launcher-7.6.4.jar
+versions/8.0.2.zip: OK
+PASS gradle-8.0.2/lib/gradle-launcher-8.0.2.jar
+versions/8.10.2.zip: OK
+PASS gradle-8.10.2/lib/gradle-gradle-cli-main-8.10.2.jar
+versions/8.11.1.zip: OK
+PASS gradle-8.11.1/lib/gradle-gradle-cli-main-8.11.1.jar
+versions/8.12.1.zip: OK
+PASS gradle-8.12.1/lib/gradle-gradle-cli-main-8.12.1.jar
+versions/8.13.zip: OK
+PASS gradle-8.13/lib/gradle-gradle-cli-main-8.13.jar
+versions/8.14.3.zip: OK
+PASS gradle-8.14.3/lib/gradle-gradle-cli-main-8.14.3.jar
+versions/8.2.zip: OK
+PASS gradle-8.2/lib/gradle-launcher-8.2.jar
+versions/8.4.zip: OK
+PASS gradle-8.4/lib/gradle-launcher-8.4.jar
+versions/8.5.zip: OK
+PASS gradle-8.5/lib/gradle-launcher-8.5.jar
+versions/8.6.zip: OK
+PASS gradle-8.6/lib/gradle-launcher-8.6.jar
+versions/8.8.zip: OK
+PASS gradle-8.8/lib/gradle-launcher-8.8.jar
+versions/8.9.zip: OK
+PASS gradle-8.9/lib/gradle-gradle-cli-main-8.9.jar
+versions/9.1.0.zip: OK
+PASS gradle-9.1.0/lib/gradle-gradle-cli-main-9.1.0.jar
+PASS gradle-8.7/lib/gradle-launcher-8.7.jar
+
+PASS Build Tools 35.0.0 bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88
+PASS Gradle 8.11.1 f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+PASS Gradle 8.13 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78
+PASS Gradle 8.9 d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+PASS SDK Platform 33 b32b10f787867987f03ae8e101d217e053a9065b7136379fb353b388379aed1d
+PASS SDK Platform 35 0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0
+PASS SDK Platform 36 37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e
+PASS Gradle 7.6.4 bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1
+PASS Gradle 8.0.2 ff7bf6a86f09b9b2c40bb8f48b25fc19cf2b2664fd1d220cd7ab833ec758d0d7
+PASS Gradle 8.2 38f66cd6eef217b4c35855bb11ea4e9fbc53594ccccb5fb82dfd317ef8c2c5a3
+PASS Gradle 8.4 3e1af3ae886920c3ac87f7a91f816c0c7c436f276a6eefdb3da152100fef72ae
+PASS Gradle 8.5 9d926787066a081739e8200858338b4a69e837c3a821a33aca9db09dd4a41026
+PASS Gradle 8.6 9631d53cf3e74bfa726893aee1f8994fee4e060c401335946dba2156f440f24c
+PASS Gradle 8.8 a4b4158601f8636cdeeab09bd76afb640030bb5b144aafe261a5e8af027dc612
+PASS Gradle 8.10.2 31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26
+PASS Gradle 8.12.1 8d97a97984f6cbd2b85fe4c60a743440a347544bf18818048e611f5288d46c94
+PASS Gradle 8.14.3 bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+PASS Gradle 9.1.0 a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806
+PASS Build Tools 30.0.3 24593500aa95d2f99fb4f10658aae7e65cb519be6cd33fa164f15f27f3c4a2d6
+PASS Build Tools 33.0.1 0fdf2746200ee21d50a837451350e14cb11a544cbb40be5e539a89164cf3b8e5
+PASS Build Tools 36.0.0 5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b
+PASS SDK Platform 30 f3f5b75744dbf6ee6ed3e8174a71e513bfee502d0bc3463ea97e517bff68d84e
+PASS SDK Platform 31 1d69fe1d7f9788d82ff3a374faf4f6ccc9d1d372aa84a86b5bcfb517523b0b3f
+PASS SDK Platform 32 01d8da1c900e70fcf5da39767d5444e39928935b1a5927055ce749fc348ca7ae
+PASS budget profiles

@@ -63,16 +63,40 @@ final class Setup {
     new Part("Gradle 8.9","https://downloads.gradle.org/distributions/gradle-8.9-bin.zip",136114148L,"d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab","gradle-8.9","gradle-8.9","lib/gradle-launcher-8.9.jar"),
     new Part("SDK Platform 33","https://dl.google.com/android/repository/platform-33-ext3_r03.zip",67334237L,"b32b10f787867987f03ae8e101d217e053a9065b7136379fb353b388379aed1d","android-13","sdk/platforms/android-33","android.jar"),
     new Part("SDK Platform 35","https://dl.google.com/android/repository/platform-35_r02.zip",64273788L,"0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0","android-35","sdk/platforms/android-35","android.jar"),
-    new Part("SDK Platform 36","https://dl.google.com/android/repository/platform-36_r02.zip",65878410L,"37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e","android-36","sdk/platforms/android-36","android.jar")
+    new Part("SDK Platform 36","https://dl.google.com/android/repository/platform-36_r02.zip",65878410L,"37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e","android-36","sdk/platforms/android-36","android.jar"),
+    new Part("Gradle 7.6.4","https://downloads.gradle.org/distributions/gradle-7.6.4-bin.zip",122701480L,"bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1","gradle-7.6.4","gradle-7.6.4","lib/gradle-launcher-7.6.4.jar"),
+    new Part("Gradle 8.0.2","https://downloads.gradle.org/distributions/gradle-8.0.2-bin.zip",124116070L,"ff7bf6a86f09b9b2c40bb8f48b25fc19cf2b2664fd1d220cd7ab833ec758d0d7","gradle-8.0.2","gradle-8.0.2","lib/gradle-launcher-8.0.2.jar"),
+    new Part("Gradle 8.2","https://downloads.gradle.org/distributions/gradle-8.2-bin.zip",128689645L,"38f66cd6eef217b4c35855bb11ea4e9fbc53594ccccb5fb82dfd317ef8c2c5a3","gradle-8.2","gradle-8.2","lib/gradle-launcher-8.2.jar"),
+    new Part("Gradle 8.4","https://downloads.gradle.org/distributions/gradle-8.4-bin.zip",130979468L,"3e1af3ae886920c3ac87f7a91f816c0c7c436f276a6eefdb3da152100fef72ae","gradle-8.4","gradle-8.4","lib/gradle-launcher-8.4.jar"),
+    new Part("Gradle 8.5","https://downloads.gradle.org/distributions/gradle-8.5-bin.zip",132519731L,"9d926787066a081739e8200858338b4a69e837c3a821a33aca9db09dd4a41026","gradle-8.5","gradle-8.5","lib/gradle-launcher-8.5.jar"),
+    new Part("Gradle 8.6","https://downloads.gradle.org/distributions/gradle-8.6-bin.zip",132788867L,"9631d53cf3e74bfa726893aee1f8994fee4e060c401335946dba2156f440f24c","gradle-8.6","gradle-8.6","lib/gradle-launcher-8.6.jar"),
+    new Part("Gradle 8.8","https://downloads.gradle.org/distributions/gradle-8.8-bin.zip",138039528L,"a4b4158601f8636cdeeab09bd76afb640030bb5b144aafe261a5e8af027dc612","gradle-8.8","gradle-8.8","lib/gradle-launcher-8.8.jar"),
+    new Part("Gradle 8.10.2","https://downloads.gradle.org/distributions/gradle-8.10.2-bin.zip",136715430L,"31c55713e40233a8303827ceb42ca48a47267a0ad4bab9177123121e71524c26","gradle-8.10.2","gradle-8.10.2","lib/gradle-launcher-8.10.2.jar"),
+    new Part("Gradle 8.12.1","https://downloads.gradle.org/distributions/gradle-8.12.1-bin.zip",136556486L,"8d97a97984f6cbd2b85fe4c60a743440a347544bf18818048e611f5288d46c94","gradle-8.12.1","gradle-8.12.1","lib/gradle-launcher-8.12.1.jar"),
+    new Part("Gradle 8.14.3","https://downloads.gradle.org/distributions/gradle-8.14.3-bin.zip",137393837L,"bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531","gradle-8.14.3","gradle-8.14.3","lib/gradle-launcher-8.14.3.jar"),
+    new Part("Gradle 9.1.0","https://downloads.gradle.org/distributions/gradle-9.1.0-bin.zip",134528013L,"a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806","gradle-9.1.0","gradle-9.1.0","lib/gradle-launcher-9.1.0.jar"),
+    new Part("Build Tools 30.0.3","https://dl.google.com/android/repository/build-tools_r30.0.3-linux.zip",53134793L,"24593500aa95d2f99fb4f10658aae7e65cb519be6cd33fa164f15f27f3c4a2d6","android-11","sdk/build-tools/30.0.3","core-lambda-stubs.jar"),
+    new Part("Build Tools 33.0.1","https://dl.google.com/android/repository/build-tools_r33.0.1-linux.zip",56003178L,"0fdf2746200ee21d50a837451350e14cb11a544cbb40be5e539a89164cf3b8e5","android-13","sdk/build-tools/33.0.1","core-lambda-stubs.jar"),
+    new Part("Build Tools 36.0.0","https://dl.google.com/android/repository/build-tools_r36_linux.zip",63737259L,"5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b","android-16","sdk/build-tools/36.0.0","core-lambda-stubs.jar"),
+    new Part("SDK Platform 30","https://dl.google.com/android/repository/platform-30_r03.zip",52328361L,"f3f5b75744dbf6ee6ed3e8174a71e513bfee502d0bc3463ea97e517bff68d84e","android-11","sdk/platforms/android-30","android.jar"),
+    new Part("SDK Platform 31","https://dl.google.com/android/repository/platform-31_r01.zip",56475526L,"1d69fe1d7f9788d82ff3a374faf4f6ccc9d1d372aa84a86b5bcfb517523b0b3f","android-12","sdk/platforms/android-31","android.jar"),
+    new Part("SDK Platform 32","https://dl.google.com/android/repository/platform-32_r01.zip",66108299L,"01d8da1c900e70fcf5da39767d5444e39928935b1a5927055ce749fc348ca7ae","android-12","sdk/platforms/android-32","android.jar")
   };
+  static List<Part> catalog(){
+    List<Part> all=new ArrayList<>(Arrays.asList(PARTS));
+    Collections.addAll(all,EXTRA);
+    return all;
+  }
+  static boolean supported(String version){
+    for(Part part:catalog())if(part.target.equals("gradle-"+version))return true;
+    return false;
+  }
   static List<Part> requested(Plan p){
     if(p==null)return Arrays.asList(PARTS);
     ArrayList<Part> parts=new ArrayList<>();
-    List<Part> all=new ArrayList<>(Arrays.asList(PARTS));
-    Collections.addAll(all,EXTRA);
-    for(Part part:all){
-      if(part.target.equals("gradle-"+p.gradle)||part.target.equals("sdk/build-tools/34.0.0")
-          ||part.target.equals("sdk/build-tools/35.0.0")&&(p.tools.equals("35.0.0")||p.agp.matches("8[.](?:[89]|1[0-9])[.].*"))
+    for(Part part:catalog()){
+      if(part.target.equals("gradle-"+p.gradle)||part.target.equals("sdk/build-tools/"+p.defaultTools())
+          ||(!p.tools.isEmpty() && part.target.equals("sdk/build-tools/"+p.tools))
           ||part.target.startsWith("sdk/platforms/android-") && (p.platforms.isEmpty()?part==PARTS[1]:p.platforms.contains(Integer.parseInt(part.target.substring("sdk/platforms/android-".length())))))parts.add(part);
     }
     return parts;
@@ -144,10 +168,13 @@ final class Setup {
   void prepare(boolean offline) throws Exception {prepare(offline,null);}
   void prepare(boolean offline,Plan plan) throws Exception {
     if(plan!=null){
-      Plan.require(plan.gradle.matches("8[.](7|9|11[.]1|13)"),"Gradle "+plan.gradle+" · available: 8.7 / 8.9 / 8.11.1 / 8.13");
-      for(int api:plan.platforms)Plan.require(api>=33&&api<=36,"SDK "+api+" · available: 33–36");
+      Plan.require(supported(plan.gradle),"Gradle "+plan.gradle+" · not in tool catalog / 未收录此版本");
+      for(int api:plan.platforms)Plan.require(api>=30&&api<=36,"SDK "+api+" · available: 30–36");
     }
-    for (Part p : requested(plan)) {
+    prepareParts(offline,requested(plan));
+  }
+  void prepareParts(boolean offline,List<Part> parts) throws Exception {
+    for (Part p : parts) {
       job.check();
       if (ready(base, p)) {
         job.log("已安装 " + p.label);

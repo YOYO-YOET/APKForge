@@ -65,7 +65,10 @@ public class MainActivity extends Activity {
   private final List<View> idle = new ArrayList<>();
   private final Handler ui = new Handler(Looper.getMainLooper());
   private CheckBox offline;
-  private Switch ai, original;
+  private Switch ai;
+  private Spinner strategy;
+  private EditText flavor;
+  private int strategyId(){return Math.max(0,strategy.getSelectedItemPosition());}
   private Button signOutput;
   private File signingInput;
   void pickSigningKey(){
@@ -394,7 +397,7 @@ public class MainActivity extends Activity {
     repairPanel.addView(ai);
     ai.setOnCheckedChangeListener(
         (v, on) -> {
-          if(on) original.setChecked(false);
+          if(on && strategyId()==2)strategy.setSelection(0);
           getPreferences(0).edit().putBoolean("ai", on).apply();
           clearProposal();
         });
@@ -408,19 +411,38 @@ public class MainActivity extends Activity {
     repairPanel.addView(idleButton(tr("管理模型与缓存", "Models and cache"), false, this::models));
     review = idleButton(tr("查看修复差异 / 回滚", "Review / discard changes"), false, this::review);
     repairPanel.addView(review);
-    original = new Switch(this);
-    original.setText(tr("原始 Gradle 脚本（仅可信工程）", "Original Gradle scripts (trusted only)"));
-    original.setTextColor(FG);
-    original.setMinHeight(dp(48));
-    original.setSaveEnabled(false);
-    original.setOnCheckedChangeListener((v,on)->{
-      if(on) ai.setChecked(false);
-      clearProposal();
+    repairPanel.addView(label(tr("构建模式","Build mode"),13,FG));
+    strategy=new Spinner(this);
+    strategy.setSaveEnabled(false);
+    strategy.setMinimumHeight(dp(48));
+    strategy.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,
+        new String[]{tr("智能 · 自动选择","Smart · automatic"),tr("快速 · 仅声明式","Quick · managed only"),tr("完整 · 可信 Gradle","Full · trusted Gradle")}));
+    strategy.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+      public void onNothingSelected(AdapterView<?> v){}
+      public void onItemSelected(AdapterView<?> v,View row,int pos,long id){
+        if(pos==2)ai.setChecked(false);
+        if(again!=null)render();
+      }
     });
-    idle.add(original);
-    repairPanel.addView(original);
-    repairPanel.addView(label(tr("强制原始模式并关闭 AI。默认遇到复杂配置会提示授权，脚本能读写私有文件并联网。",
-        "Force original scripts without AI. Complex projects prompt before execution. Scripts have network and app file access."),12,MUTED));
+    idle.add(strategy);
+    repairPanel.addView(strategy);
+    repairPanel.addView(label(tr("快速模式和 AI 不回退到原始脚本。运行原始脚本需授权，它能访问应用文件和网络。",
+        "Quick mode and AI never fall back. Original scripts require approval and can access app files and network."),12,MUTED));
+    flavor=new EditText(this);
+    flavor.setHint(tr("可选渠道名，如 freeChina","Optional flavor, e.g. freeChina"));
+    flavor.setTextColor(FG);
+    flavor.setHintTextColor(MUTED);
+    flavor.setTextSize(14);
+    flavor.setSingleLine();
+    flavor.setSaveEnabled(false);
+    flavor.setMinimumHeight(dp(48));
+    flavor.addTextChangedListener(new android.text.TextWatcher(){
+      public void afterTextChanged(android.text.Editable e){if(again!=null)render();}
+      public void beforeTextChanged(CharSequence s,int i,int n,int a){}
+      public void onTextChanged(CharSequence s,int i,int n,int a){}
+    });
+    idle.add(flavor);
+    repairPanel.addView(flavor);
     repairPanel.addView(label(tr("构建产物","Build output"),13,FG));
     outputMode=new Spinner(this);
     outputMode.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,
@@ -518,7 +540,7 @@ public class MainActivity extends Activity {
             false,
             () -> terms(() -> launch(new Intent(this, ForgeService.class).setAction("setup")))));
     install.addView(idleButton("导入工具包", false, () -> terms(this::importTools)));
-    install.addView(idleButton(tr("管理可选工具链","Optional toolchains"),false,this::toolchains));
+    install.addView(idleButton(tr("构建环境管理中心","Build environments"),false,this::toolchains));
     addGap(env, 8);
     section(panels[3], tr("偏好设置", "Preferences"), tr("开发者 · YOET 出品", "Developer · YOET"));
     LinearLayout prefs = card(panels[3], dp(28), SURFACE);
@@ -850,7 +872,7 @@ public class MainActivity extends Activity {
 
   Intent sourceIntent(String action) {
     Intent i = new Intent(this, ForgeService.class).setAction(action).putExtra("example", sample);
-    i.putExtra("original",original.isChecked()).putExtra("target",target());
+    i.putExtra("flavor",flavor.getText().toString().trim()).putExtra("quick",strategyId()==1).putExtra("original",strategyId()==2).putExtra("target",target());
     if (source != null) i.setData(source).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     return i;
   }
@@ -955,8 +977,9 @@ public class MainActivity extends Activity {
         .setItems(
             names,
             (d, w) -> {
-              original.setChecked(false);
+              if(strategyId()==2)strategy.setSelection(0);
               source = null;
+              flavor.setText("");
               sample = w;
               testSource();
             })
@@ -1011,7 +1034,7 @@ public class MainActivity extends Activity {
       render();
       i.putExtra("offline", offline.isChecked());
       if ("test".equals(i.getAction()) || "build".equals(i.getAction()))
-        i.putExtra("target",target()).putExtra("original", original.isChecked()).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
+        i.putExtra("flavor",flavor.getText().toString().trim()).putExtra("quick",strategyId()==1).putExtra("target",target()).putExtra("original", strategyId()==2).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
       startForegroundService(i);
       ui.postDelayed(
           () -> {
@@ -1028,12 +1051,19 @@ public class MainActivity extends Activity {
   void toolchains(){
     File root=ForgeService.root(this);
     List<String> rows=new ArrayList<>();
-    for(Setup.Part p:Setup.EXTRA)rows.add(p.label+" · "+Fileset.mb(p.bytes)
+    for(Setup.Part p:Setup.catalog())rows.add(p.label+" · "+Fileset.mb(p.bytes)
         +(Setup.ready(root,p)?tr(" · 已安装"," · Installed"):tr(" · 按需下载"," · On demand")));
-    new AlertDialog.Builder(this).setTitle(tr("可选工具链","Optional toolchains"))
+    new AlertDialog.Builder(this).setTitle(tr("构建环境 · JDK 17","Build environments · JDK 17"))
       .setItems(rows.toArray(new String[0]),(d,k)->{
-        Setup.Part p=Setup.EXTRA[k];
-        if(!Setup.ready(root,p)){toast(tr("匹配工程构建时自动下载","Downloaded when needed"));return;}
+        Setup.Part p=Setup.catalog().get(k);
+        if(!Setup.ready(root,p)){
+          if(offline.isChecked()){toast(tr("请关闭离线模式或导入官方 ZIP","Disable offline mode or import the official ZIP"));return;}
+          new AlertDialog.Builder(this).setTitle(p.label)
+            .setMessage(p.url+"\n"+p.bytes+" B\nSHA-256 "+p.digest)
+            .setNegativeButton(t("取消"),null).setPositiveButton(tr("下载","Download"),(x,y)->
+              terms(()->launch(new Intent(this,ForgeService.class).setAction("get-tool").putExtra("part",k)))).show();
+          return;
+        }
         new AlertDialog.Builder(this).setTitle(p.label)
           .setMessage(tr("删除后，下次用到时需重新下载。","The next build that needs this tool will download it again."))
           .setNegativeButton(t("取消"),null).setPositiveButton(tr("删除","Delete"),(x,y)->
@@ -1130,7 +1160,8 @@ public class MainActivity extends Activity {
               .setData(uri)
               .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     if (code == 102 && uri != null) {
-      original.setChecked(false);
+      if(strategyId()==2)strategy.setSelection(0);
+      flavor.setText("");
       source = uri;
       sample = -1;
       try {

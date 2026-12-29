@@ -37,6 +37,27 @@ public class CompatibilityTest {
      Plan orig=Plan.original(job,base,new File(tmp,"orig"));
      check("original scripts preserved",orig.original&&orig.app.equals(":app")&&Fileset.hash(build).equals(Fileset.hash(new File(orig.work,"app/build.gradle.kts"))));
      check("catalog, project properties, no stale APK",new File(orig.work,"gradle/libs.versions.toml").isFile()&&orig.extra.contains("custom=true")&&!orig.extra.contains("6g")&&!new File(orig.work,"app/build").exists()&&!new File(orig.work,"local.properties").exists());
+     job.flavor="freeChina";
+     job.target="bundleRelease";
+     Plan trusted=Plan.auto(job,base,new File(tmp,"fallback"),false,false);
+     check("fallback and flavor",trusted.original&&trusted.task().equals(":app:bundleFreeChinaRelease"));
+     try {Plan.auto(job,base,new File(tmp,"quick"),false,true);throw new AssertionError();}
+     catch(IOException expected){check("quick/repair never execute fallback",true);}
+     job.flavor="free --init-script test";
+     try {Plan.auto(job,base,new File(tmp,"badTask"),true,false);throw new AssertionError();}
+     catch(IOException expected){check("invalid flavor blocked",expected.getMessage().contains("Invalid product flavor"));}
+     job.flavor="";
+     Set<String> versions=new HashSet<>();
+     for(Setup.Part part:Setup.catalog())check(part.label+" unique pin",versions.add(part.target)&&part.digest.matches("[a-f0-9]{64}")&&part.bytes>0);
+     check("Gradle catalog",Setup.supported("7.6.4")&&Setup.supported("8.10.2")&&Setup.supported("9.1.0")&&!Setup.supported("../gradle-8.7"));
+     File sites=new File(tmp,"sites");
+     Fileset.write(new File(sites,"index.html"),"<html>home</html>");
+     Fileset.write(new File(sites,".env"),"private");
+     Plan site=Plan.inspect(job,sites,new File(tmp,"site"));
+     check("site excludes secrets",!new File(site.work,"app/src/main/assets/site/.env").exists());
+     Fileset.write(new File(sites,"other/index.html"),"<html/>");
+     try{Plan.inspect(job,sites,new File(tmp,"ambiguous"));throw new AssertionError();}
+     catch(IOException expected){check("multiple sites refused",expected.getMessage().contains("index.html"));}
    }finally{Fileset.erase(tmp);}
  }
 }

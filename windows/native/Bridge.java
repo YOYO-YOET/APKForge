@@ -17,6 +17,15 @@ public final class Bridge {
       }finally{Fileset.erase(temp);}
       return;
     }
+    if(args.length==3 && args[0].equals("--layout")){
+      File target=new File(args[2]).getCanonicalFile();
+      if(target.exists())throw new IOException("Output already exists");
+      try(Job j=new Job(new File(target.getParent(),"layout-report"))){
+        Plan p=Plan.inspect(j,new File(args[1]).getCanonicalFile(),target);
+        System.out.println(p.layout);
+      }
+      return;
+    }
     File root = new File(args[0]).getCanonicalFile();
     File work = root.getParentFile();
     try (Job j = new Job(new File(work, "analysis"))) {

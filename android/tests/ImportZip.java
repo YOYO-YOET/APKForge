@@ -7,6 +7,7 @@ public class ImportZip {
    try(Job j=new Job(new File(dir,"report"))){
      Fileset.unpack(j,zip,input,true);
      boolean original=args.length>2 && args[2].equals("original");
+     if(args.length>5)j.flavor=args[5];
      if(args.length>4)j.target=args[4];
      if(args.length>2 && args[2].equals("rules")){
        Repair r=new Repair(sha,0);

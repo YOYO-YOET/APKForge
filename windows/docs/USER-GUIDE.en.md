@@ -1,3 +1,11 @@
+0.9.0 · Smart mode requests approval before running original scripts. Quick accepts managed declarations only. Full inspects trusted scripts directly. AI excludes original scripts. Type a flavor such as free or freeChina and retest before building. On mobile select one output for split APKs.
+
+Build environments lets you install or remove individual packages. Android uses JDK 17 and offers 15 Gradle distributions, SDK 30–36 and five Build Tools versions. Availability does not imply successful device tests. Review scripts before granting access to app files and network. Offline mode only affects dependency resolution and tool downloads.
+
+Use one index.html with public assets beneath it. The offline template enables JavaScript without requesting Internet permission. Only common web assets are included. Keep private files and confidential JSON out. Editing index.html changes the generated application ID. Backends, Node builds and native bridges are outside this template. Legacy single-manifest projects may use JAR, AAR and ABI-specific prebuilt libraries in libs.
+
+Windows can build existing Android Gradle exports. Set FLUTTER_ROOT for Flutter. Prepare framework dependencies and exports first for React Native, Cordova, Capacitor, Unity and Godot. APK Forge does not install these frameworks or run npm install.
+
 # APK Forge 0.4.0 User guide
 
 ## Getting started
@@ -13,9 +21,9 @@ Android accepts ZIP up to 192 MiB, 384 MiB extracted, 80 MiB per file and 20,000
 
 ## On your phone
 Choose a ZIP or sample under Project. Task opens automatically with modules, declared dependencies, free space and tool files. Tools lists the three packages and missing sizes. Prepare online or import the ZIPs manually. Return to Task and retest to refresh the source report after setup. Select Prepare & build and confirm trust. After success, select Save APK… or use History to export prior reports and logs. Settings includes appearance, language and legal notices.
-Initial tool archives total 258,589,318 bytes, plus plugins and dependencies. Connect first to populate the cache. Mobile builds use a debug certificate. This version installs separately and does not inherit previous caches or debug keys. Review logs for sensitive data before sharing.
+Initial tool archives total 258,589,318 bytes, plus plugins and dependencies. Connect first to populate the cache. Release APKs can be signed separately. This version installs separately and does not inherit previous caches or debug keys. Review logs for sensitive data before sharing.
 ## Layout and test states
-A typical project contains settings.gradle(.kts), build.gradle(.kts), app/build.gradle(.kts), app/src/main/AndroidManifest.xml and app/src/main/java/ or kotlin/. Declare library modules in settings too. Enclosing folders are allowed. An APK alone, extracted resources or a web archive cannot be built as Android source.
+A typical project contains settings.gradle(.kts), build.gradle(.kts), app/build.gradle(.kts), app/src/main/AndroidManifest.xml and app/src/main/java/ or kotlin/. Declare library modules in settings too. Enclosing folders are allowed. An APK alone, extracted resources cannot be built as Android source.
 Desktop checks minimum Gradle versions for AGP 7.0–7.4, 8.0–8.13 and 9.0. These are inspection rules only. The regression baseline is Gradle 8.7, AGP 8.5.2, JDK 21, SDK 34, Build Tools 34.0.0 and Kotlin 1.9.24. Offline multi-module builds can map com.android.library 8.5.2 to the same AGP version, with cached dependencies still required.
 PRESENT indicates detected files, PENDING awaits execution, MISSING indicates an absent item, FAILED indicates an actual failure and PASS applies only to that check. Preflight runs no project code. Actual builds verify dependencies, compilation and signatures. Results apply only to tested samples and environments.
 ## Compatibility matrix

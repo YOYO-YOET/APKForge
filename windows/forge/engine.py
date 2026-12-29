@@ -185,6 +185,18 @@ class Job:
         from .repair import apply
         apply(self,base,sha)
         info = scan(base)
+        if info["kind"]=="未识别" and any(f.name in ("index.html","AndroidManifest.xml") for f in base.rglob("*")):
+            from .repair import BIN
+            jdk=next((p for p,v in environment.scan_jdk(self.store.home/"tools") if v>=11),None)
+            if not jdk:
+                raise ValueError("转换需要本机 JDK 11+ / JDK 11+ required")
+            dest=self.work/"converted"
+            command=[jdk/"bin"/("java"+environment.EXE),"-Xmx256m","-jar",BIN/"repair.jar","--layout",base,dest]
+            if run(command,BIN,child_env(self.store.home,dict(jdk=str(jdk),sdk="")),self.check,self.log):
+                raise ValueError("无法转换该工程，请查看日志 / Layout conversion failed")
+            base=dest
+            info=scan(base)
+            info["warnings"].append("已在副本生成 Gradle 工程 / Converted in a private copy")
         if info["name"] == "src":
             info["name"] = Path(self.meta["name"]).stem
         self.set(project=info, name=info["name"])
@@ -241,7 +253,7 @@ class Job:
                 raise ValueError("离线模式禁止下载工具")
             if (
                 any(
-                    x.startswith(("platforms;", "build-tools;")) for x in env["install"]
+                    x.startswith(("platforms;", "build-tools;", "ndk;", "cmake;")) for x in env["install"]
                 )
                 and opt.get("acceptSDK") is not True
             ):

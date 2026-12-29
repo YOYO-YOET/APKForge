@@ -1,0 +1,23 @@
+site ready None []
+site success None ['app-debug.apk']
+flavor ready None []
+flavor success None ['app-paid-debug.apk']
+classic ready None []
+classic unsigned None ['app-debug.aab']
+['> Task :app:createDebugBundleListingFileRedirect', '> Task :app:bundleDebug', '', 'BUILD SUCCESSFUL in 9s', '35 actionable tasks: 25 executed, 10 from cache', '» 正在查找 APK / AAB', '» 正在验证 APK / AAB', 'app-debug.aab · Android App Bundle · UNSIGNED · 未签名 · SHA256 b3bacb1580c08299cf05b58bba060df7c080cf97f8e6a83704987bc5aae74914']
+unity-export ready None []
+unity-export success None ['app-debug.apk']
+
+mapped ready None []
+mapped success None ['handset-debug.apk']
+native ready None []
+native success None ['app-debug.apk']
+
+准备下载 cmake;3.22.1
+cmake;3.22.1 下载 16,116,742 字节，校验通过，正在安装
+已安装 cmake;3.22.1
+准备下载 ndk;26.1.10909125
+ndk;26.1.10909125 下载 661,624,075 字节，校验通过，正在安装
+已安装 ndk;26.1.10909125
+PASS ndk/26.1.10909125/ndk-build.cmd
+PASS cmake/3.22.1/bin/cmake.exe

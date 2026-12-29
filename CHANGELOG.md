@@ -1,7 +1,9 @@
-# APK Forge 0.8.0 · 2026-12-28
+# APK Forge 0.9.0 · 2026-12-29
 
-- Android 遇到复杂 Gradle 配置时自动识别原始工程，预检只读，确认可信后运行真实 Gradle。支持常见 Kotlin DSL、Compose、版本目录、嵌套模块和 buildSrc。保留原有受限模式，AI 不自动切换到脚本执行。
-- 增加 Gradle 8.9、8.11.1、8.13、SDK 33、35、36 和 Build Tools 35.0.0 的固定版本下载、断点续传、校验和移除。保留 Gradle 8.7、SDK 34、Build Tools 34.0.0 和内置 JDK 17。按可用内存、CPU、存储调整资源，启用 Gradle 构建缓存。
-- 增加单 Activity 散装源码整理，从模块备份找回明确匹配的字符串、颜色与尺寸。工作副本预览，不覆盖输入。
-- 两端增加 Debug / Release 和 APK / AAB 选择。区分未签名与已验签。Android 支持在构建完成后使用单独的 PKCS12 签署未签名 Release APK。桌面支持已有项目签名。AAB 可另用 JDK 签名。
-- 标准版和共存版分别保留 0.7.1 的包名、证书。Android 客户端仅 ARM64。没有新增系统权限，没有打包模型或 NDK。
+- Android 新增智能、快速、完整三种模式。快速模式仅接收可识别声明。智能模式遇到复杂配置会提示授权，完整模式预检原始 Gradle 工程。启用 AI 时不回退执行原始脚本。
+- 手机环境管理中心可逐项下载、校验、删除。Gradle 发行包从 4 个扩到 15 个，SDK 30–36，Build Tools 30.0.3、33.0.1、34.0.0、35.0.0、36.0.0。自动选择新旧 Gradle 启动入口。手机仍使用 JDK 17。
+- 两端可填写渠道名、识别常见 projectDir 字面量映射、打包单入口离线网页、导入旧式单清单及 libs 下的 JAR、AAR 和预编译库。模板按 index.html 内容生成包名，无联网权限，请仅打包公开网页资源。
+- Windows 增加 JDK 11、17、21 的识别与按需安装选项，识别指定版本的 NDK 和 CMake，支持工具下载续传。没有 Wrapper 时根据已识别的 AGP 选择 Gradle。允许预检已有 Android 导出目录，不会安装第三方框架。
+- 标准版 arm64.apk 和共存版 Compat-arm64.apk 分别沿用 0.7.1、0.8.0 对应包名和测试证书。0.7.0 签名不同，请保留原安装和数据。Windows 解压后运行 Start.cmd。
+
+仅在审查过的工程上授权运行脚本。离线选项不能隔离脚本。Linux 宿主机完成编译、验签和样例回归。未实测 Android 设备或原生 Windows。手机未提供 NDK。Flutter、React Native、Unity、Cordova、Capacitor、Godot 仍需自行准备框架依赖和 Gradle 工程，未验证完整框架构建。详见 TEST-REPORT。

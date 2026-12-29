@@ -4,6 +4,8 @@ import re
 
 
 def detect(names, read):
+    if "project.godot" in names or "godot-lib" in names:
+        return "Godot"
     if "pubspec.yaml" in names and re.search(
         r"(?m)^\s*flutter\s*:", read("pubspec.yaml")
     ):
