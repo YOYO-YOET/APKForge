@@ -59,6 +59,7 @@ def kill_tree(p):
             subprocess.run(
                 [str(cmd), "/PID", str(p.pid), "/T", "/F"],
                 timeout=10,
+                creationflags=subprocess.CREATE_NO_WINDOW,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )

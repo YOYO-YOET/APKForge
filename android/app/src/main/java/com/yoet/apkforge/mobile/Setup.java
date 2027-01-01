@@ -1,12 +1,10 @@
 package com.yoet.apkforge.mobile;
 
 import java.io.*;
-import java.net.*;
 import java.nio.file.*;
 import java.util.*;
-import javax.net.ssl.HttpsURLConnection;
 
-/** Pinned distributions. Source project never controls URLs, checksums or extraction paths. */
+/** Fast path for pinned distributions, with official metadata for other stable versions. */
 final class Setup {
   static final class Part {
     final String label, url, digest, folder, target, probe;
@@ -85,21 +83,38 @@ final class Setup {
   static List<Part> catalog(){
     List<Part> all=new ArrayList<>(Arrays.asList(PARTS));
     Collections.addAll(all,EXTRA);
+    all.add(ArmJdk.JAVA21);
     return all;
   }
-  static boolean supported(String version){
-    for(Part part:catalog())if(part.target.equals("gradle-"+version))return true;
-    return false;
-  }
-  static List<Part> requested(Plan p){
-    if(p==null)return Arrays.asList(PARTS);
+  static boolean supported(String version) { return Toolchain.stable(version); }
+
+  static List<Part> requested(Plan p) {
+    if (p==null) return Arrays.asList(PARTS);
     ArrayList<Part> parts=new ArrayList<>();
-    for(Part part:catalog()){
-      if(part.target.equals("gradle-"+p.gradle)||part.target.equals("sdk/build-tools/"+p.defaultTools())
-          ||(!p.tools.isEmpty() && part.target.equals("sdk/build-tools/"+p.tools))
-          ||part.target.startsWith("sdk/platforms/android-") && (p.platforms.isEmpty()?part==PARTS[1]:p.platforms.contains(Integer.parseInt(part.target.substring("sdk/platforms/android-".length())))))parts.add(part);
-    }
+    if (p.jdkVersion==21) parts.add(ArmJdk.JAVA21);
+    if (!p.gradle.isEmpty()) parts.add(DistributionIndex.describe("gradle-"+p.gradle));
+    for (int api:p.platforms) parts.add(DistributionIndex.describe("sdk/platforms/android-"+api));
+    for (String version:p.buildTools) parts.add(DistributionIndex.describe("sdk/build-tools/"+version));
     return parts;
+  }
+
+  static List<Part> installedCatalog(File base) {
+    List<Part> all=catalog();
+    Set<String> included=new HashSet<>();
+    for(Part part:all) included.add(part.target);
+    for(String parent:new String[]{"","sdk/platforms/","sdk/build-tools/"}) {
+      File[] files=new File(base,parent).listFiles();
+      if(files==null) continue;
+      for(File folder:files) {
+        String target=parent+folder.getName();
+        if(included.contains(target) || !folder.isDirectory() || Files.isSymbolicLink(folder.toPath())) continue;
+        try {
+          Part part=DistributionIndex.describe(target);
+          if (ready(base,part)) all.add(part);
+        } catch(IllegalArgumentException ignored) { /* unrelated folder */ }
+      }
+    }
+    return all;
   }
 
   final File base, archive, stage;
@@ -121,30 +136,67 @@ final class Setup {
 
   static boolean ready(File base, Part p) {
     File dest = new File(base, p.target);
-    return new File(dest, p.probe).isFile() && new File(dest, ".forge-" + p.digest).isFile();
+    if (!new File(dest,p.probe).isFile() || Files.isSymbolicLink(dest.toPath())) return false;
+    if (!p.digest.isEmpty()) return new File(dest,".forge-"+p.digest).isFile();
+    return installedHash(dest).length()>0;
+  }
+
+  static String installedHash(File dest) {
+    String[] markers=dest.list((dir,name)->name.matches("[.]forge-(?:[a-f0-9]{40}|[a-f0-9]{64})"));
+    if (markers==null || markers.length!=1 || !new File(dest,markers[0]).isFile()) return "";
+    return markers[0].substring(7);
   }
 
   static long missing(File base) {
+    return missing(base,null);
+  }
+
+  static long missing(File base,Plan plan) {
     long n = 0;
-    for (Part p : PARTS) if (!ready(base, p)) n += p.bytes;
+    for (Part p : requested(plan)) if (!ready(base,p)) n += p.bytes>0?p.bytes:160*Fileset.M;
     return n;
+  }
+
+  static long required(File base,Plan plan) {
+    long bytes=missing(base,plan);
+    return 600*Fileset.M+bytes*3+(plan!=null && plan.gradle.isEmpty()?450*Fileset.M:0);
   }
 
   void install(Part p) throws Exception {
     job.phase("校验 " + p.label);
-    String hash = Fileset.hash(archive);
-    job.log("SHA-256 " + hash);
-    if (!hash.equals(p.digest) || archive.length() != p.bytes)
+    String algorithm=p.digest.length()==40?"SHA-1":"SHA-256";
+    String hash = Fileset.hash(archive,algorithm);
+    job.log(algorithm+" "+hash);
+    if (!hash.equals(p.digest) || p.bytes>0 && archive.length()!=p.bytes)
       throw new IOException("工具包校验失败，已拒绝安装");
     job.phase("安装 " + p.label);
-    Fileset.unpack(job, archive, stage, false);
-    File src = new File(stage, p.folder), dest = new File(base, p.target);
+    File src = new File(stage,p.folder), dest = new File(base,p.target);
+    if (p==ArmJdk.JAVA21) ArmJdk.extract(job,archive,src);
+    else Fileset.unpack(job,archive,stage,false);
+    if (p.folder.isEmpty()) {
+      File[] children=stage.listFiles();
+      Plan.require(children!=null && children.length==1 && children[0].isDirectory(),"Invalid SDK layout");
+      src=children[0];
+    }
     if (!new File(src, p.probe).isFile()) throw new IOException("工具包内容不完整");
     Fileset.write(new File(src, ".forge-" + p.digest), p.label);
     job.check();
     if (!ready(base, p)) {
-      Fileset.erase(dest);
-      Fileset.move(src, dest);
+      Plan.require(dest.getCanonicalFile().equals(dest.getAbsoluteFile()),"Invalid tool path");
+      File previous=new File(dest.getParentFile(),dest.getName()+".previous");
+      if (!dest.exists() && previous.isDirectory() && !Files.isSymbolicLink(previous.toPath()))
+        Fileset.move(previous,dest);
+      if (dest.exists()) {
+        Fileset.erase(previous);
+        Fileset.move(dest,previous);
+      }
+      try {
+        Fileset.move(src,dest);
+      } catch (IOException ex) {
+        if (previous.exists() && !dest.exists()) Fileset.move(previous,dest);
+        throw ex;
+      }
+      Fileset.erase(previous);
     }
     job.log("安装完成 · " + p.label);
   }
@@ -153,12 +205,11 @@ final class Setup {
     job.phase("导入离线工具包");
     try {
       Fileset.receive(job, in, archive, 150 * Fileset.M, -1);
-      for (Part p : PARTS)
+      for (Part p : catalog())
         if (p.bytes == archive.length()) {
           install(p);
           return;
         }
-      for(Part p:EXTRA)if(p.bytes==archive.length()){install(p);return;}
       throw new IOException("不是所需的官方 ZIP 版本，请核对 README 文件名和大小");
     } finally {
       clear();
@@ -167,20 +218,36 @@ final class Setup {
 
   void prepare(boolean offline) throws Exception {prepare(offline,null);}
   void prepare(boolean offline,Plan plan) throws Exception {
-    if(plan!=null){
-      Plan.require(supported(plan.gradle),"Gradle "+plan.gradle+" · not in tool catalog / 未收录此版本");
-      for(int api:plan.platforms)Plan.require(api>=30&&api<=36,"SDK "+api+" · available: 30–36");
+    if (plan!=null) {
+      Plan.require(plan.blockers.isEmpty(),String.join("\n",plan.blockers));
+      if (plan.gradle.isEmpty()) {
+        plan.gradle=new DistributionIndex(base,job).publisherGradle(plan.agp,offline);
+        job.log("AGP " + plan.agp + " · publisher Gradle " + plan.gradle);
+      }
     }
-    prepareParts(offline,requested(plan));
+    prepareParts(offline,requested(plan),plan==null?"":plan.wrapperHash);
   }
+
   void prepareParts(boolean offline,List<Part> parts) throws Exception {
-    for (Part p : parts) {
+    prepareParts(offline,parts,"");
+  }
+
+  private void prepareParts(boolean offline,List<Part> parts,String wrapperHash) throws Exception {
+    DistributionIndex index=new DistributionIndex(base,job);
+    for (Part request:parts) {
       job.check();
-      if (ready(base, p)) {
+      boolean installed=ready(base,request);
+      if (!installed && offline)
+        throw new IOException("离线缓存缺少 / Offline cache missing · "+request.label);
+      Part p=!installed && request.digest.isEmpty()?index.resolve(request):request;
+      if (p.target.startsWith("gradle-") && !wrapperHash.isEmpty()) {
+        String digest=p.digest.isEmpty()?installedHash(new File(base,p.target)):p.digest;
+        Plan.require(wrapperHash.equals(digest),"Gradle SHA-256 mismatch · Wrapper 与官方校验值不符");
+      }
+      if (installed) {
         job.log("已安装 " + p.label);
         continue;
       }
-      if (offline) throw new IOException("离线模式缺少 " + p.label + "，请导入对应 ZIP");
       try {
         for (int i = 1; ; i++) {
           try {
@@ -202,7 +269,7 @@ final class Setup {
   }
 
   void download(Part p) throws Exception {
-    job.phase("下载 " + p.label + " · " + Fileset.mb(p.bytes));
+    job.phase("下载 " + p.label + (p.bytes>0?" · "+Fileset.mb(p.bytes):""));
     File partial=new File(base,"downloads/"+p.digest+".part");
     ModelStore.fetch(job,p.url,partial,p.bytes,p.digest);
     Fileset.move(partial,archive);
@@ -218,8 +285,19 @@ final class Setup {
       if (!Fileset.hash(archive).equals(sha)) throw new IOException("内置运行时校验失败");
       Fileset.unpack(job, archive, stage, false);
       Fileset.write(new File(stage, ".forge-" + sha), "17");
-      Fileset.erase(dest);
-      Fileset.move(stage, dest);
+      File old = new File(base,"arm.previous");
+      if (!dest.exists() && old.isDirectory()) Fileset.move(old,dest);
+      if (dest.exists()) {
+        Fileset.erase(old);
+        Fileset.move(dest,old);
+      }
+      try {
+        Fileset.move(stage,dest);
+      } catch (IOException error) {
+        if (!dest.exists() && old.isDirectory()) Fileset.move(old,dest);
+        throw error;
+      }
+      Fileset.erase(old);
     } finally {
       clear();
     }

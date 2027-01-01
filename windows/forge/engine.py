@@ -161,6 +161,16 @@ class Job:
                     write_json(self.output / "report.json", self.data)
         return self.snapshot()
 
+    def prepare_bridge(self):
+        """Only the signed-off tool download option may bootstrap the desktop repair bridge."""
+        jdk=next((p for p,v in environment.scan_jdk(self.store.home/"tools") if v>=11),None)
+        if not jdk and environment.WIN64 and self.meta.get("tools") and not self.meta.get("offline"):
+            self.stage("正在准备本地工具")
+            provision.install(self.store.home, {}, ["jdk;17"], self.check, self.log,
+                              lambda part,done,total:self.set(download=dict(part=part,done=done,total=total)))
+            jdk=next((p for p,v in environment.scan_jdk(self.store.home/"tools") if v>=11),None)
+        return jdk
+
     def _execute(self):
         self.stage("正在解压源码")
         base = self.work / "src"
@@ -184,11 +194,13 @@ class Job:
         self.log(f"导入 {count} 个条目，{size:,} 字节")
         self.stage("正在分析项目结构")
         from .repair import apply
+        if not self.is_build and self.meta.get("repair","off")!="off":
+            self.prepare_bridge()
         apply(self,base,sha)
         info = scan(base)
         if info["kind"]=="未识别" and any(f.name in ("index.html","AndroidManifest.xml") for f in base.rglob("*")):
             from .repair import BIN
-            jdk=next((p for p,v in environment.scan_jdk(self.store.home/"tools") if v>=11),None)
+            jdk=self.prepare_bridge()
             if not jdk:
                 raise ValueError("转换需要本机 JDK 11+ / JDK 11+ required")
             dest=self.work/"converted"
@@ -200,6 +212,8 @@ class Job:
             info["warnings"].append("已在副本生成 Gradle 工程 / Converted in a private copy")
         if info["name"] == "src":
             info["name"] = Path(self.meta["name"]).stem
+        online=bool(self.is_build and self.options.get("install") and self.options.get("trusted") is True and not self.options.get("offline"))
+        provision.resolve_gradle(self.store.home,info,online)
         self.set(project=info, name=info["name"])
         self.check()
         self.stage("正在检测构建环境")

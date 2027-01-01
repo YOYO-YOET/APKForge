@@ -1,12 +1,34 @@
-# APK Forge 0.9.2 · 2026-12-29
+> **审计版状态**　本分支只提供源码，尚未发布原签名安装包。请保留 0.9.2 共存版。下文 TEST 签名及验收记录属于此前的构建。当前结果见 [审计记录](AUDIT.md)。
 
-本版复查了 0.9.1 的离线日志诊断，修复了能在真实构建中复现的错误提示。
+# 0.9.3 共存版安装说明
 
-- Gradle 提示找不到方法时，Android 的错误摘要和报告会指向脚本配置，避免误导用户去下载依赖。
-- 新增 Kotlin DSL 脚本、版本目录、自动化测试失败、脚本待授权、源码变化、文件完整性和产物缺失等诊断。现在共有 38 类规则，无法确定原因时单独提示。
-- 区分普通 Kotlin 代码中的 libs 和 Gradle 版本目录。过滤常见警告前缀，避免警告里的异常名称盖过编译错误。重试时清除旧提示和缺失库列表。
-- 加强凭据和网址参数过滤。复制脱敏诊断只包含内置说明、规则编号及数字。完整日志和报告仍可能包含路径、源码或凭据，分享前请检查。
+| 字段 | 0.9.2 Compat | 0.9.3 |
+|---|---|---|
+| 包名 | com.yoet.apkforge.arm64.v61.compat701 | com.yoet.apkforge.arm64.v61.compat701 |
+| versionCode | 902 | 903 |
+| 最低 API / 目标 API | 28 / 34 | 28 / 34 |
+| 签名 | 原证书 | TEST 独立测试证书，UNSIGNED 等待原证书 |
 
-Android ARM64 标准版及共存版分别沿用原包名和测试签名，按现有安装版本选择。Windows x64 完整解压后运行 Start.cmd。旧版本继续保留。
+旧证书 SHA-256 为 `acd38a6cd1d627d3bffb2491ad66f4a57ece58096dc20ef0408239125879340e`。
 
-Linux 宿主机验证，未在 Android 真机或 Windows 原生环境运行。详见 TEST-REPORT.md。
+TEST 证书 SHA-256 为 `36a973f8104b7bf1619bc4ea32613a8564d812c75cb717d50071261656f63946`。
+
+## 保留旧版数据
+
+请勿卸载旧版、清除存储或拿 TEST 包尝试覆盖。卸载可能造成工程历史、签名密钥及应用私有文件丢失。TEST 只适用于尚未安装该包名的测试设备，将来也无法直接切换到原签名版。没有旧私钥时，请等待持有者签署正式包。旧 APK 和证书指纹不能代替私钥。
+
+## 持有 0.9.2 共存版原密钥时
+
+1. 在自己的电脑上核对 SHA256SUMS.txt。准备配套的 UNSIGNED.apk 和 OfflineSigner.jar。建议先导出重要记录和密钥备份。
+2. 安装桌面 JDK 17。双击 JAR 或执行 `java -jar APKForge-0.9.3-OfflineSigner.jar`。
+3. 选择未签名包和原 JKS / PKCS12，输入密钥库密码。私钥密码相同时第二栏留空。全程在本机处理，无需上传密钥或密码。
+4. 工具核对未签名包摘要与原证书，生成 APKForge-0.9.3-Compat-arm64.apk 后执行 v3 验签。已有同名文件时停止。把生成的包复制到手机并使用系统安装器更新。若系统不允许更新，请停止并保留原安装。
+5. 签名后先在备份设备上检查原有项目、历史、设置和构建密钥，确认无误后再用于日常设备。本次没有原密钥，未执行真实覆盖安装。
+
+交互式终端也可运行 `java -jar APKForge-0.9.3-OfflineSigner.jar input.apk original.jks output.apk`，按提示输入密码。工具只接受配套未签名包。自行重编后按 BUILD.md 重新生成绑定的 JAR。
+
+## Windows
+
+便携版请完整解压后运行 APKForge.exe。安装版使用当前用户的版本独立目录。两者默认共用用户目录下的 .apkforge 工作区。Windows 启动器和安装程序未做 Authenticode 发行者签名，使用前请核对文件摘要。
+
+**English** — Keep 0.9.2 installed. TEST will fail to update it. On a trusted computer with JDK 17, open the offline signer, choose the matching unsigned APK and original Compat keystore, then enter the passwords locally. Only install the verified output. Actual in-place migration has not been tested.

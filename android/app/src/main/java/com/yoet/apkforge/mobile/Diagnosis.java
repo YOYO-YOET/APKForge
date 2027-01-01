@@ -11,7 +11,7 @@ final class Diagnosis {
   private static final Pattern NOISE = Pattern.compile(
       "(?i)^(?:w: |warning[: ]|note: |\\[warn\\]|.{1,350}\\.(?:java|kt|xml):[0-9: ]+warning:)");
   private static final Pattern LOCATION = Pattern.compile(
-      "(?i)([\\p{L}0-9_.-]{1,100}\\.(?:gradle(?:\\.kts)?|java|kt|xml|cpp))['\"]?\\s*(?::|line:?|第|\\()\\s*([0-9]{1,9})");
+      "(?i)([\\p{L}0-9_.-]{1,100}\\.(?:gradle(?:\\.kts)?|java|kt|xml|cpp|cc|cxx|c|h|hpp|cmake|toml)|CMakeLists\\.txt)['\"]?\\s*(?::|line:?|第|\\()\\s*([0-9]{1,9})");
   private static final Pattern TOPIC = Pattern.compile(
       "(?i)(?:resource |method |reference[: ]+|no cached version of |could not (?:find|resolve) )([a-z0-9_.-]+(?:[/:][a-z0-9_.-]+){0,2})");
   private static final class Rule {

@@ -48,6 +48,8 @@ final class ModelStore {
         && (h.equals("huggingface.co")
             || h.endsWith(".hf.co")
             || h.equals("downloads.gradle.org")
+            || h.equals("services.gradle.org")
+            || h.equals("packages.termux.dev")
             || h.equals("dl.google.com")
             || h.equals("repo.maven.apache.org")
             || h.equals("github.com")
@@ -64,12 +66,18 @@ final class ModelStore {
 
   static void fetch(Job job, String url, File dest, long bytes, String digest) throws Exception {
     Fileset.mkdir(dest.getParentFile());
-    if (dest.length() > bytes) Fileset.erase(dest);
+    long limit = bytes>0 ? bytes : 256*Fileset.M;
+    String algorithm=digest.length()==40?"SHA-1":"SHA-256";
+    if (dest.length() > limit) Fileset.erase(dest);
+    if ((bytes<0 || dest.length()==bytes) && dest.isFile()) {
+      if (Fileset.hash(dest, algorithm).equals(digest)) return;
+      if (dest.length()==limit) Fileset.erase(dest);
+    }
     long start = dest.length();
-    if (dest.getParentFile().getUsableSpace() < bytes - start + 32 * Fileset.M)
+    if (dest.getParentFile().getUsableSpace() < limit - start + 32 * Fileset.M)
       throw new IOException("Storage / 空间不足");
     URL next = new URL(url);
-    for (int n = 0; start < bytes && n < 7; n++) {
+    for (int n = 0; (bytes<0 || start < bytes) && n < 7; n++) {
       job.check();
       if (!allowed(next)) throw new IOException("拒绝下载来源 / Blocked origin");
       HttpsURLConnection c = (HttpsURLConnection) next.openConnection();
@@ -84,8 +92,23 @@ final class ModelStore {
           next = new URL(next, c.getHeaderField("Location"));
           continue;
         }
-        long used =
-            offset(code, c.getHeaderField("Content-Range"), start, c.getContentLengthLong(), bytes);
+        if (code==416 && start>0) {
+          Fileset.erase(dest);
+          start=0;
+          next=new URL(url);
+          continue;
+        }
+        long expected=bytes;
+        if (bytes<0) {
+          if (code==206) {
+            String range=c.getHeaderField("Content-Range");
+            if(range==null || !range.matches("bytes [0-9]+-[0-9]+/[0-9]{1,10}"))
+              throw new IOException("Content-Range mismatch");
+            expected=Long.parseLong(range.substring(range.indexOf('/')+1));
+          } else expected=c.getContentLengthLong();
+          if(expected>limit)throw new IOException("Size exceeded");
+        }
+        long used=offset(code,c.getHeaderField("Content-Range"),start,c.getContentLengthLong(),expected);
         try (InputStream in = c.getInputStream();
             OutputStream out = new BufferedOutputStream(new FileOutputStream(dest, used > 0))) {
           job.stream = in;
@@ -93,24 +116,26 @@ final class ModelStore {
           for (int k; (k = in.read(buf)) != -1; ) {
             job.check();
             used += k;
-            if (used > bytes) throw new IOException("Size exceeded");
+            if (used > limit || expected>0 && used>expected) throw new IOException("Size exceeded");
             out.write(buf, 0, k);
-            job.progress = used + " / " + bytes + " B · " + used * 100 / bytes + "%";
+            if ((used-k)/262144 != used/262144 || used==expected)
+              job.progress = expected>0 ? used + " / " + expected + " B · " + used * 100 / expected + "%" : Fileset.mb(used);
           }
         } finally {
           job.stream = null;
         }
+        if (expected>0 && used!=expected) throw new IOException("Incomplete / 未下载完整");
         break;
       } finally {
         c.disconnect();
       }
     }
     job.check();
-    if (dest.length() != bytes) throw new IOException("Incomplete / 未下载完整");
-    job.phase("SHA-256");
-    if (!Fileset.hash(dest).equals(digest)) {
+    if (!dest.isFile() || (bytes>0 && dest.length() != bytes)) throw new IOException("Incomplete / 未下载完整");
+    job.phase(algorithm);
+    if (!Fileset.hash(dest,algorithm).equals(digest)) {
       Fileset.erase(dest);
-      throw new IOException("SHA-256 mismatch / 文件校验失败");
+      throw new IOException(algorithm+" mismatch / 文件校验失败");
     }
     job.check();
   }

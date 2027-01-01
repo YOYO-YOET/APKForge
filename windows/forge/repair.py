@@ -1,5 +1,6 @@
 """Optional repair in a disposable extraction. Paths come only from the local planner."""
 import base64
+import json
 import hashlib
 import queue
 from pathlib import Path
@@ -30,6 +31,8 @@ def model(job, key):
     file=directory/(key+".gguf")
     part=file.with_suffix(".part")
     if not file.is_file():
+        if job.meta.get("offline"):
+            raise ValueError("离线模式缺少模型 / Model not cached")
         job.stage("Qwen2.5-Coder "+ver+"B · "+str(size)+" B")
         pos=part.stat().st_size if part.exists() else 0
         if pos>size:
@@ -68,6 +71,11 @@ def inside(base, name):
         raise ValueError("Repair path rejected")
     return p
 
+def repair_hash(digest, preview, files, copies):
+    data=json.dumps([digest, preview, files, copies], sort_keys=True, ensure_ascii=False, separators=(",",":"))
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
 def apply(job, root, digest):
     mode=job.meta.get("repair","off")
     if mode=="off":
@@ -75,7 +83,10 @@ def apply(job, root, digest):
     if job.is_build:
         if job.options.get("repairDigest")!=job.meta.get("repairDigest") or not job.meta.get("repairDigest"):
             raise ValueError("Review the repair diff again")
+        if job.meta["repairDigest"] != repair_hash(digest,job.meta["preview"],job.meta["additions"],job.meta["copies"]):
+            raise ValueError("Repair changed since review / 预览已变化")
         for rel,content in job.meta["additions"].items():
+            job.check()
             p=inside(root,rel)
             p.parent.mkdir(parents=True,exist_ok=True)
             with p.open("xb") as f:
@@ -93,7 +104,7 @@ def apply(job, root, digest):
         raise ValueError("修复需要 JDK 11+ / JDK 11+ required for repair")
     args=[jdk/"bin"/("java"+environment.EXE),"-Xmx256m","-jar",BIN/"repair.jar",root,digest,"model" if mode in MODELS else "rules"]
     events=queue.Queue()
-    with (job.work/"planner.log").open("wb") as log, subprocess.Popen(args,cwd=BIN,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log) as proc:
+    with (job.work/"planner.log").open("wb") as log, subprocess.Popen(args,cwd=BIN,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log) as proc:
         def listen():
             for line in proc.stdout:
                 events.put(line)
@@ -111,7 +122,7 @@ def apply(job, root, digest):
                     break
                 cached=cached or model(job,mode)
                 job.stage("llama.cpp · Qwen2.5-Coder")
-                with subprocess.Popen([BIN/"forgeai.exe",cached],cwd=BIN,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log) as ai:
+                with subprocess.Popen([BIN/"forgeai.exe",cached],cwd=BIN,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log) as ai:
                     try:
                         data=base64.b64decode(line)
                         while True:
@@ -137,6 +148,6 @@ def apply(job, root, digest):
     changes=job.work/"changes"
     files={p.relative_to(changes).as_posix():p.read_bytes().decode() for p in changes.rglob("*") if p.is_file()}
     copies=[line.split("\t") for line in (job.work/"copies.txt").read_text("utf8").splitlines()]
-    checksum=hashlib.sha256((digest+preview).encode()).hexdigest()
+    checksum=repair_hash(digest,preview,files,copies)
     job.meta.update(preview=preview,additions=files,copies=copies,repairDigest=checksum)
     job.set(repair=preview,repairDigest=checksum)

@@ -40,10 +40,11 @@ public final class ForgeService extends Service {
   static volatile String testedSource = "", testedHash = "";
   static volatile boolean tested = false, needsTrust=false;
   static final String CHANNEL = "forgeBuild";
+  private int lastStart;
   final ExecutorService worker = Executors.newSingleThreadExecutor();
 
   static String key(Intent i) {
-    return i.getBooleanExtra("quick",false)+":"+i.getStringExtra("flavor")+":"+i.getStringExtra("target")+":"+(i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
+    return i.getBooleanExtra("rules",false)+":"+i.getBooleanExtra("ai",false)+":"+i.getIntExtra("model",0)+":"+i.getBooleanExtra("quick",false)+":"+i.getStringExtra("flavor")+":"+i.getStringExtra("target")+":"+(i.getBooleanExtra("original",false) ? "original:" : "managed:") + (i.getIntExtra("example", -1) >= 0
         ? "sample:" + i.getIntExtra("example", -1)
         : String.valueOf(i.getData()));
   }
@@ -95,7 +96,9 @@ public final class ForgeService extends Service {
 
   @Override
   public int onStartCommand(Intent i, int flags, int id) {
+    if (i==null || i.getAction()==null) {stopSelf(id);return START_NOT_STICKY;}
     startForeground(27, notification());
+    lastStart=id;
     if (latest != null && !latest.finished) return START_NOT_STICKY;
     try {
       Job job = new Job(new File(history(this), String.valueOf(System.currentTimeMillis())));
@@ -110,7 +113,9 @@ public final class ForgeService extends Service {
               job.check();
               job.success = true;
               job.stage =
-                  i.getAction().startsWith("ai-")
+                  "get-tool".equals(i.getAction()) || "drop-tool".equals(i.getAction())
+                      ? "工具管理完成 / Tools updated"
+                      : i.getAction().startsWith("ai-")
                       ? "AI · 完成 / Done"
                       : "test".equals(i.getAction())
                           ? "源码测试完成"
@@ -179,7 +184,9 @@ public final class ForgeService extends Service {
               }
               job.progress = "";
               job.close();
-              stopSelf();
+              new Handler(Looper.getMainLooper()).post(()->{
+                if (latest==job) stopSelfResult(lastStart);
+              });
             }
           });
     } catch (Exception e) {
@@ -211,9 +218,9 @@ public final class ForgeService extends Service {
     String action = i.getAction();
     File base = root(this), nativeDir = new File(getApplicationInfo().nativeLibraryDir);
     if("drop-tool".equals(action)||"get-tool".equals(action)){
-      int k=i.getIntExtra("part",-1);
-      Plan.require(k>=0&&k<Setup.catalog().size(),"Invalid tool");
-      Setup.Part part=Setup.catalog().get(k);
+      String target=i.getStringExtra("tool");
+      Plan.require(target!=null,"Invalid tool");
+      Setup.Part part=DistributionIndex.describe(target);
       if("get-tool".equals(action)){
         new Setup(base,j).prepareParts(offline,java.util.Collections.singletonList(part));
         j.summary=part.label+" · 已校验安装 / Verified and installed";
@@ -247,13 +254,14 @@ public final class ForgeService extends Service {
       return;
     }
     Setup setup = new Setup(base, j);
+    j.pageBytes=Os.sysconf(OsConstants._SC_PAGESIZE);
     j.log(
-        "APK Forge 0.9.2 · Android API "
+        "APK Forge 0.9.3 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)
             + " · 页大小 "
-            + Os.sysconf(OsConstants._SC_PAGESIZE)
+            + j.pageBytes
             + " · 剩余 "
             + Fileset.mb(base.getUsableSpace()));
     if (!android.os.Process.is64Bit() || !Arrays.asList(Build.SUPPORTED_ABIS).contains("arm64-v8a"))
@@ -264,8 +272,11 @@ public final class ForgeService extends Service {
       if(j.target==null)j.target="assembleDebug";
       Plan.require(j.target.matches("(assemble|bundle)(Debug|Release)"),"Invalid task");
       ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
-      getSystemService(ActivityManager.class).getMemoryInfo(info);
-      j.budget(Math.max(0,info.availMem-info.threshold)/Fileset.M,Runtime.getRuntime().availableProcessors(),base.getUsableSpace()/Fileset.M);
+      ActivityManager manager=getSystemService(ActivityManager.class);
+      manager.getMemoryInfo(info);
+      j.memory(Math.max(0,info.availMem-info.threshold)/Fileset.M,
+          Runtime.getRuntime().availableProcessors(),base.getUsableSpace()/Fileset.M,
+          manager.isLowRamDevice() || info.lowMemory);
       if ("test".equals(action)) {
         needsTrust=false;
         tested = false;
@@ -290,28 +301,29 @@ public final class ForgeService extends Service {
       Fileset.erase(zip);
       boolean original = i.getBooleanExtra("original", false);
       boolean ai = i.getBooleanExtra("ai", false);
-      Plan.require(!original || !ai, "Original mode excludes AI");
+      boolean repair = ai || i.getBooleanExtra("rules",false);
+      Plan.require(!original || !repair, "Original mode excludes repair");
       if ("test".equals(action)) {
         proposal = null;
-        if (ai) {
+        if (repair) {
           j.phase("扫描与补齐 / Scan & repair");
           Repair next = new Repair(sha, index);
           File[] checked = {null};
           Repair.Predictor predictor =
-              store.model(index).exists()
+              ai && store.model(index).exists()
                   ? prompt -> {
                     if (checked[0] == null) checked[0] = store.checked(index);
                     return Inference.ask(this, j, checked[0], prompt);
                   }
                   : null;
-          if (predictor == null) next.notes.add("未安装模型，仅规则扫描 / No model: rules only");
+          if (ai && predictor == null) next.notes.add("未安装模型，仅规则扫描 / No model: rules only");
           next.scan(j, src, predictor, sha.equals(errorSha) ? diagnostic : "");
           j.check();
           proposal = next;
         }
       }
       Repair r = proposal;
-      if (ai != (r != null) || ai && (!sha.equals(r.sha) || index != r.model))
+      if (repair != (r != null) || repair && (!sha.equals(r.sha) || index != r.model))
         throw new IOException("Retest / 请重新测试");
       if (r != null) {
         r.apply(src, j);
@@ -319,17 +331,26 @@ public final class ForgeService extends Service {
       }
       j.flavor=i.getStringExtra("flavor");
       if(j.flavor==null)j.flavor="";
-      plan=Plan.auto(j,src,new File(tmp,"project"),original,ai||i.getBooleanExtra("quick",false));
+      plan=Plan.auto(j,src,new File(tmp,"project"),original,repair||i.getBooleanExtra("quick",false));
       if("test".equals(action))needsTrust=plan.original;
       else if(plan.original && (!needsTrust||!i.getBooleanExtra("trustedScripts",false)))
         throw new IOException("原始脚本需授权 / Review original scripts");
       Fileset.erase(src);
+      ElfPages nativeFiles=new ElfPages();
+      nativeFiles.sources(j,plan.work);
+      if(nativeFiles.count>0)j.sourceAlignment=nativeFiles.summary();
+      if (j.pageBytes==16384 && nativeFiles.incompatible>0)
+        plan.local.actions.add("4 KiB ELF · 目标设备可能无法加载 / Rebuild for 16 KiB");
+      if (plan.nativeBuild) plan.blockers.add("NDK "+plan.ndkVersion+" · CMake "+plan.cmakeVersion+
+          " · 缺少 Android ARM64 宿主工具，请用桌面端编译或导入 jniLibs / Android host tools unavailable, use desktop or prebuilt jniLibs");
+      if(j.availableMiB<768)plan.blockers.add("可用内存不足 / Low memory · "+j.availableMiB+" MiB");
       j.summary = Preflight.report(base, nativeDir, true, false, sha, plan, false);
       if (r != null) j.summary += "\n" + r.preview();
       String missing = Preflight.absent(nativeDir);
       if (!missing.isEmpty()) throw new IOException("系统没有解出可执行入口 · " + missing);
       Fileset.write(new File(j.dir, "preflight.txt"), j.summary);
       j.log(j.summary);
+      Plan.require(plan.blockers.isEmpty(),String.join("\n",plan.blockers));
       if ("test".equals(action)) {
         testedSource = key(i);
         testedHash = sha;
@@ -337,9 +358,9 @@ public final class ForgeService extends Service {
         return;
       }
     }
-    long required = Setup.missing(base) > 0 ? 1500 : 600;
-    if (base.getUsableSpace() < required * Fileset.M)
-      throw new IOException("可用空间不足，请至少释放至 " + required + " MiB");
+    long required=Setup.required(base,plan);
+    if (!"import".equals(action) && base.getUsableSpace()<required)
+      throw new IOException("可用空间不足，请至少释放至 " + Fileset.mb(required));
     if ("import".equals(action)) {
       ArrayList<Uri> list = i.getParcelableArrayListExtra("archives");
       if (list == null || list.size() > 3) throw new IOException("一次最多导入 3 个官方 ZIP");
@@ -353,7 +374,9 @@ public final class ForgeService extends Service {
       }
     }
     setup.runtime(getAssets().open("arm-runtime.zip"), ARM_SHA);
-    File jdk = new File(base, "arm/jdk");
+    setup.prepare(offline,plan);
+    File jdk = ArmJdk.home(base,plan);
+    ArmJdk.trustStore(base,jdk);
     // Android installd owns the executable files. Refresh links after package updates.
     for (String tool :
         "java javac jar jarsigner javadoc javap jlink jmod keytool jspawnhelper".split(" ")) {
@@ -377,7 +400,6 @@ public final class ForgeService extends Service {
     e.probe();
     if (plan != null)
       j.summary = Preflight.report(base, nativeDir, true, false, testedHash, plan, true);
-    setup.prepare(offline,plan);
     if (plan == null) {
       j.phase("检查 Gradle 8.7");
       List<String> args = e.gradle();

@@ -17,6 +17,9 @@ final class LiquidRail extends LinearLayout {
   private final int inset,ink,sub,slop;
   private final boolean dark,isNav;
   private final IntConsumer callback;
+  interface Scrub { void at(float position); }
+  Scrub scrub;
+  private int highlighted=-1;
   private float position,stretch=1f,downX,downY;
   private int selected;
   private boolean dragging;
@@ -27,8 +30,8 @@ final class LiquidRail extends LinearLayout {
     this.callback=callback;isNav=icons!=null;
     dark=night;
     inset=dp(5);
-    ink=dark?0xfffcfdff:0xff15181c;
-    sub=dark?0xffbec2ca:0xff50555c;
+    ink=dark?0xffdcfff8:0xff005f52;
+    sub=dark?0xffc0d1d5:0xff465657;
     slop=ViewConfiguration.get(context).getScaledTouchSlop();
     setPadding(inset,inset,inset,inset);
     setOrientation(HORIZONTAL);
@@ -36,7 +39,7 @@ final class LiquidRail extends LinearLayout {
     setWillNotDraw(false);
     setBaselineAligned(false);
     GradientDrawable track=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-      dark?new int[]{0xf0383a40,0xf023252a}:new int[]{0xf4e4e7ec,0xf2dce0e6});
+      dark?new int[]{0xf12a393c,0xf01c272d}:new int[]{0xfaffffff,0xf4ebf3f1});
     track.setCornerRadius(dp(80));track.setStroke(1,dark?0x50ffffff:0xffffffff);
     setBackground(track);
     setElevation(dp(icons==null?1:6));
@@ -70,6 +73,7 @@ final class LiquidRail extends LinearLayout {
   void preview(float value){
     if(animation!=null)animation.cancel();
     position=DisplayPolicy.clamp(value,getChildCount());
+    highlight(Math.round(position));
     stretch=ValueAnimator.areAnimatorsEnabled()?DisplayPolicy.widthFactor(position-(float)Math.floor(position),1):1;
     invalidate();
   }
@@ -85,15 +89,20 @@ final class LiquidRail extends LinearLayout {
     if(changed)performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
     if(changed||isNav)callback.accept(n);
   }
-  void select(int n,boolean animate) {
-    if(animation!=null)animation.cancel();
-    selected=n;
+  private void highlight(int n){
+    if(highlighted==n)return;
+    highlighted=n;
     for(int i=0;i<getChildCount();i++){
       TextView v=(TextView)getChildAt(i);
       v.setSelected(i==n);
       v.setTextColor(i==n?ink:sub);
       v.setCompoundDrawableTintList(ColorStateList.valueOf(i==n?ink:sub));
     }
+  }
+  void select(int n,boolean animate) {
+    if(animation!=null){animation.cancel();animation=null;}
+    selected=n;
+    highlight(n);
     if(!animate||!ValueAnimator.areAnimatorsEnabled()||!isLaidOut()){
       position=n;stretch=1;invalidate();return;
     }
@@ -112,7 +121,7 @@ final class LiquidRail extends LinearLayout {
   @Override protected void onSizeChanged(int w,int h,int ow,int oh){
     super.onSizeChanged(w,h,ow,oh);
     fill.setShader(new LinearGradient(0,0,0,Math.max(1,h),
-        dark?new int[]{0xff666a73,0xff454951,0xff555963}:new int[]{0xffffffff,0xfff8fafc,0xffffffff},
+        dark?new int[]{0xc74d807b,0xe126514f,0xdf2f5b59}:new int[]{0xc1c2f3e7,0xe2beeee2,0xf0ddf8f1},
         null,Shader.TileMode.CLAMP));
   }
   private void bounds(float index,float scale){
@@ -151,11 +160,14 @@ final class LiquidRail extends LinearLayout {
     int action=ev.getActionMasked();
     if(action==MotionEvent.ACTION_MOVE){
       position=DisplayPolicy.clamp((ev.getX()-inset)/cell()-.5f,getChildCount());
+      if(scrub!=null)scrub.at(position);
       stretch=ValueAnimator.areAnimatorsEnabled()?1.12f:1f;invalidate();
     }else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL){
       dragging=false;
       getParent().requestDisallowInterceptTouchEvent(false);
-      choose(action==MotionEvent.ACTION_CANCEL?selected:Math.round(DisplayPolicy.clamp((ev.getX()-inset)/cell()-.5f,getChildCount())));
+      if(action==MotionEvent.ACTION_CANCEL){
+        if(isNav)callback.accept(selected);else select(selected,true);
+      }else choose(Math.round(DisplayPolicy.clamp((ev.getX()-inset)/cell()-.5f,getChildCount())));
     }
     return true;
   }

@@ -1,0 +1,13 @@
+/out/
+/third_party/
+/android/app/src/main/assets/arm-runtime.zip
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pass
+*.key
+*.pem
+*.idsig
+*.pyc
+__pycache__/

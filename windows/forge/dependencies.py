@@ -10,7 +10,23 @@ def inventory(text, catalog):
             text,
         )
     )
-    entries.update(re.findall(r"\b(libs\.[\w.]+)", text))
+    for accessor in re.findall(r"\b(libs\.[\w.]+)", text):
+        if accessor.startswith(("libs.versions.","libs.plugins.")):
+            continue
+        entries.add(accessor)
+        alias=accessor.removeprefix("libs.")
+        libraries=catalog.get("libraries",{})
+        value=next((v for k,v in libraries.items() if re.sub("[-_]",".",k)==alias),None)
+        if isinstance(value,str):
+            entries.add(value)
+        if isinstance(value,dict):
+            module=value.get("module") or (str(value.get("group",""))+":"+str(value.get("name","")))
+            version=value.get("version","")
+            if isinstance(version,dict):
+                version=catalog.get("versions",{}).get(version.get("ref",""),"")
+            if isinstance(module,str) and re.fullmatch(r"[\w.-]+:[\w.-]+",module):
+                entries.add(module+(":"+str(version) if version else ""))
+    entries.update(re.findall(r"""(?:enforcedPlatform|platform)\s*\(\s*['"]([\w.-]+:[\w.-]+:[\w.+-]+)['"]""",text))
     repos = [
         name
         for name in (

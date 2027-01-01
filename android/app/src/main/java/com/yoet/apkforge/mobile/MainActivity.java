@@ -48,14 +48,14 @@ public class MainActivity extends Activity {
         DisplayPolicy.english(
             getPreferences(0).getString("language", "system"),
             config.getLocales().get(0).getLanguage());
-    BG = dark ? 0xff10151d : 0xfff2f5f9;
-    SURFACE = dark ? 0xff19222f : 0xffffffff;
-    SURFACE_2 = dark ? 0xff24344b : 0xffe9f1ff;
-    FG = dark ? 0xfff4f5f6 : 0xff1b1d21;
-    MUTED = dark ? 0xffc2c6cd : 0xff555b64;
-    ACCENT = dark ? 0xffa4c9ff : 0xff2356ad;
+    BG = dark ? 0xff0e181c : 0xffeff5f4;
+    SURFACE = dark ? 0xff19262b : 0xffffffff;
+    SURFACE_2 = dark ? 0xff203b3d : 0xffe2f5f0;
+    FG = dark ? 0xfff3fbfa : 0xff132526;
+    MUTED = dark ? 0xffb0c4c8 : 0xff506467;
+    ACCENT = dark ? 0xff89ead5 : 0xff007563;
     BLUE = ACCENT;
-    LINE = dark ? 0xff41454d : 0xffdfe1e5;
+    LINE = dark ? 0xff304249 : 0xffdbe7e6;
     DANGER = dark ? 0xffffb6b9 : 0xffa32931;
   }
 
@@ -66,22 +66,41 @@ public class MainActivity extends Activity {
   private final List<View> idle = new ArrayList<>();
   private final Handler ui = new Handler(Looper.getMainLooper());
   private CheckBox offline;
-  private Switch ai;
+  private Switch ai, rules;
+  private Button fix, options;
+  private LinearLayout repairPanel;
+  private void setExpanded(boolean expanded){
+    repairPanel.setVisibility(expanded?View.VISIBLE:View.GONE);
+    options.setText(expanded?tr("收起构建设置","Hide build settings"):
+        tr("构建设置与资源补齐","Build settings and repair"));
+    options.setCompoundDrawablesWithIntrinsicBounds(0,0,expanded?0:R.drawable.ic_next,0);
+  }
+
+  private void safeRepair(){
+    if(strategyId()==2)strategy.setSelection(0);
+    ai.setChecked(false);
+    rules.setChecked(true);
+    clearProposal();
+    testSource();
+  }
   private Spinner strategy;
   private EditText flavor;
   private int strategyId(){return Math.max(0,strategy.getSelectedItemPosition());}
   private Button signOutput;
   private File signingInput;
+  private String signingDigest;
   void pickSigningKey(){
     Job done=ForgeService.latest;
     if(done==null || !done.finished || !done.unsigned || done.bundle())return;
     signingInput=done.apk;
+    signingDigest=done.unsignedDigest;
     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),109);
   }
 
   void signRelease(Uri uri){
     File apk=signingInput;
-    signingInput=null;
+    String digest=signingDigest;
+    signingInput=null; signingDigest=null;
     if(apk==null||!new HistoryStore(ForgeService.history(this)).allowed(apk))return;
     LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);
     fields.setPadding(dp(22),dp(8),dp(22),0);
@@ -97,11 +116,17 @@ public class MainActivity extends Activity {
         char[] secret=new char[pw.length()];pw.getText().getChars(0,pw.length(),secret,0);pw.setText("");
         String name=alias.getText().toString().trim();
         fileQueue.execute(()->{
-          File temp=null;
+          File temp=null, snapshot=null;
           try(InputStream stream=getContentResolver().openInputStream(uri)){
             if(stream==null)throw new IOException();
             temp=File.createTempFile("sign", ".tmp",apk.getParentFile());
-            String cert=ReleaseKey.sign(stream,secret,name,apk,temp);
+            snapshot=File.createTempFile("reviewed", ".apk",getCacheDir());
+            Files.copy(apk.toPath(),snapshot.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            if(!Fileset.hash(snapshot).equals(digest)){
+              ui.post(()->toast(tr("产物已变化，请重新构建","Output changed. Rebuild before signing.")));
+              return;
+            }
+            String cert=ReleaseKey.sign(stream,secret,name,snapshot,temp);
             String hash=Fileset.hash(temp);
             File result=new File(apk.getParentFile(),"signed-"+hash.substring(0,12)+".apk");
             Fileset.move(temp,result);
@@ -110,7 +135,7 @@ public class MainActivity extends Activity {
               .setPositiveButton(tr("导出","Export"),(x,y)->save(result)).setNegativeButton(tr("关闭","Close"),null).show());
           }catch(Exception ex){
             ui.post(()->toast(tr("签名失败，请检查密钥、别名和密码","Signing failed. Check key, alias and password.")));
-          }finally{Arrays.fill(secret,(char)0);if(temp!=null)temp.delete();}
+          }finally{Arrays.fill(secret,(char)0);if(temp!=null)temp.delete();if(snapshot!=null)snapshot.delete();}
         });
       }).show();
   }
@@ -228,9 +253,10 @@ public class MainActivity extends Activity {
         .setTitle(tr("修复差异", "Repair diff"))
         .setMessage(r.preview())
         .setNeutralButton(
-            tr("回滚并关闭 AI", "Discard and turn off AI"),
+            tr("回滚并重检", "Discard and retest"),
             (u, w) -> {
               ai.setChecked(false);
+              rules.setChecked(false);
               clearProposal();
               testSource();
             })
@@ -291,7 +317,7 @@ public class MainActivity extends Activity {
         label("APK Forge", getResources().getConfiguration().screenWidthDp < 360 ? 17 : 21, FG);
     brandName.setTypeface(null, Typeface.BOLD);
     brandCopy.addView(brandName);
-    brandCopy.addView(label(tr("YOET 出品", "By YOET"), 11, MUTED));
+    brandCopy.addView(label("YOET   /   0.9.3", 11, MUTED));
     brand.addView(brandCopy, new LinearLayout.LayoutParams(0, -2, 1));
     brand.addView(iconButton(R.drawable.ic_bell, tr("查看公告", "Announcements"), this::news));
     ImageButton recent =
@@ -353,8 +379,8 @@ public class MainActivity extends Activity {
     LinearLayout specs = hero;
     addGap(specs, 12);
     LinearLayout facts = row(specs);
-    half(facts, metric("本地引擎", "Gradle 8.x"));
-    half(facts, metric("工具链", "JDK 17"));
+    half(facts, metric("本地引擎", "Gradle"));
+    half(facts, metric("工具链", "JDK 17 / 21"));
     half(facts, metric("输出类型", "APK / AAB"));
     addGap(specs, 10);
     specs.addView(
@@ -382,24 +408,47 @@ public class MainActivity extends Activity {
     results.addView(detail);
     progress = label("", 12, BLUE);
     results.addView(progress);
-    LinearLayout repairPanel = new LinearLayout(this);
+    repairPanel = new LinearLayout(this);
     repairPanel.setOrientation(LinearLayout.VERTICAL);
     repairPanel.setPadding(dp(16), dp(6), dp(16), dp(8));
     repairPanel.setBackground(round(SURFACE_2, dp(20)));
     addGap(results, 10);
+    again = idleButton("准备并构建", true, this::build);
+    results.addView(again);
+    retest = idleButton("重新测试", false, this::testSource);
+    results.addView(retest);
+    fix = idleButton(tr("安全修复并预览", "Preview safe fixes"), false, this::safeRepair);
+    results.addView(fix);
+    review = idleButton(tr("查看修复差异或回滚", "Review or discard changes"), false, this::review);
+    results.addView(review);
+    options=actionButton("",false,()->setExpanded(repairPanel.getVisibility()!=View.VISIBLE));
+    results.addView(options);
     results.addView(repairPanel);
-    addGap(results, 12);
+    setExpanded(b!=null && b.getBoolean("expanded"));
+    addGap(results, 6);
+    rules=new Switch(this);
+    rules.setText(tr("规则补齐 · 仅在副本中添加", "Safe repair in a copy"));
+    rules.setTextColor(FG);
+    rules.setMinHeight(dp(48));
+    rules.setChecked(b!=null && b.getBoolean("rules"));
+    idle.add(rules);
+    repairPanel.addView(rules);
     ai = new Switch(this);
-    ai.setText(tr("AI 补齐资源文件", "AI resource repair"));
+    ai.setText(tr("使用本地 AI 辅助", "Assist with local AI"));
     ai.setTextColor(FG);
     ai.setMinHeight(dp(48));
-    ai.setChecked(getPreferences(0).getBoolean("ai", false));
+    ai.setChecked(b!=null && b.getBoolean("modelEnabled"));
+    rules.setOnCheckedChangeListener((v,on)->{
+      if(on && strategyId()==2)strategy.setSelection(0);
+      if(!on)ai.setChecked(false);
+      clearProposal();
+    });
     idle.add(ai);
     repairPanel.addView(ai);
     ai.setOnCheckedChangeListener(
         (v, on) -> {
           if(on && strategyId()==2)strategy.setSelection(0);
-          getPreferences(0).edit().putBoolean("ai", on).apply();
+          if(on)rules.setChecked(true);
           clearProposal();
         });
     repairPanel.addView(
@@ -410,8 +459,6 @@ public class MainActivity extends Activity {
             12,
             MUTED));
     repairPanel.addView(idleButton(tr("管理模型与缓存", "Models and cache"), false, this::models));
-    review = idleButton(tr("查看修复差异 / 回滚", "Review / discard changes"), false, this::review);
-    repairPanel.addView(review);
     repairPanel.addView(label(tr("构建模式","Build mode"),13,FG));
     strategy=new Spinner(this);
     strategy.setSaveEnabled(false);
@@ -421,14 +468,14 @@ public class MainActivity extends Activity {
     strategy.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
       public void onNothingSelected(AdapterView<?> v){}
       public void onItemSelected(AdapterView<?> v,View row,int pos,long id){
-        if(pos==2)ai.setChecked(false);
-        if(again!=null)render();
+        if(pos==2){ai.setChecked(false);rules.setChecked(false);}
+        if(sdkText!=null){lastFinished=false;render();}
       }
     });
     idle.add(strategy);
     repairPanel.addView(strategy);
-    repairPanel.addView(label(tr("快速模式和 AI 不回退到原始脚本。运行原始脚本需授权，它能访问应用文件和网络。",
-        "Quick mode and AI never fall back. Original scripts require approval and can access app files and network."),12,MUTED));
+    repairPanel.addView(label(tr("快速模式和修复模式不回退到原始脚本。运行原始脚本需授权，它能访问应用文件和网络。",
+        "Quick mode and repair never fall back. Original scripts require approval and can access app files and network."),12,MUTED));
     flavor=new EditText(this);
     flavor.setHint(tr("可选渠道名，如 freeChina","Optional flavor, e.g. freeChina"));
     flavor.setTextColor(FG);
@@ -438,7 +485,7 @@ public class MainActivity extends Activity {
     flavor.setSaveEnabled(false);
     flavor.setMinimumHeight(dp(48));
     flavor.addTextChangedListener(new android.text.TextWatcher(){
-      public void afterTextChanged(android.text.Editable e){if(again!=null)render();}
+      public void afterTextChanged(android.text.Editable e){if(sdkText!=null){lastFinished=false;render();}}
       public void beforeTextChanged(CharSequence s,int i,int n,int a){}
       public void onTextChanged(CharSequence s,int i,int n,int a){}
     });
@@ -452,16 +499,17 @@ public class MainActivity extends Activity {
     outputMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
       public void onNothingSelected(AdapterView<?> v){}
       public void onItemSelected(AdapterView<?> v,View row,int pos,long id){
-        if(again!=null){lastFinished=false; render();}
+        if(sdkText!=null){lastFinished=false; render();}
       }
     });
     idle.add(outputMode);
     repairPanel.addView(outputMode);
     repairPanel.addView(label(tr("更改产物后重新测试。Release 不会自动使用调试密钥。","Retest after changes. Release does not inject a debug key."),12,MUTED));
-    again = idleButton("准备并构建", true, this::build);
-    results.addView(again);
-    retest = idleButton("重新测试", false, this::testSource);
-    results.addView(retest);
+    if(b!=null){
+      strategy.setSelection(b.getInt("mode",0));
+      outputMode.setSelection(b.getInt("outputMode",0));
+      flavor.setText(b.getString("flavor",""));
+    }
     summary = label("", 13, FG);
     summary.setTextIsSelectable(true);
     results.addView(summary);
@@ -599,7 +647,9 @@ public class MainActivity extends Activity {
     if ("com.yoet.apkforge.SHOW_TASK".equals(getIntent().getAction()) && b == null) current = 1;
     dock = new LiquidRail(this, nav, icons, dark, current, pager::show);
     LinearLayout.LayoutParams bounds = new LinearLayout.LayoutParams(-1, -2);
-    bounds.setMargins(dp(16), dp(6), dp(16), dp(12));
+    bounds.gravity=Gravity.CENTER_HORIZONTAL;
+    if(getResources().getConfiguration().screenWidthDp>=544)bounds.width=dp(504);
+    bounds.setMargins(dp(18), dp(7), dp(18), dp(12));
     shell.addView(dock, bounds);
     setContentView(shell);
     render();
@@ -656,7 +706,10 @@ public class MainActivity extends Activity {
     LinearLayout c = new LinearLayout(this);
     c.setOrientation(LinearLayout.VERTICAL);
     c.setPadding(dp(20), dp(18), dp(20), dp(12));
-    c.setBackground(round(color, radius));
+    GradientDrawable surface=round(color, radius);
+    surface.setStroke(1, dark?0x24ffffff:0xb3ffffff);
+    c.setBackground(surface);
+    c.setElevation(dp(1));
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
     lp.bottomMargin = dp(12);
     parent.addView(c, lp);
@@ -708,7 +761,7 @@ public class MainActivity extends Activity {
     b.setTextSize(13);
     b.setAllCaps(false);
     b.setTypeface(null, Typeface.BOLD);
-    b.setTextColor(primary ? (dark ? 0xff19222f : 0xffffffff) : FG);
+    b.setTextColor(primary ? (dark ? 0xff19262b : 0xffffffff) : FG);
     b.setPadding(dp(12), dp(7), dp(12), dp(7));
     b.setMinHeight(dp(48));
     b.setMinWidth(0);
@@ -778,6 +831,12 @@ public class MainActivity extends Activity {
     super.onSaveInstanceState(b);
     if (pager == null) return;
     b.putInt("tab", pager.index());
+    b.putInt("mode",strategyId());
+    b.putInt("outputMode",outputMode.getSelectedItemPosition());
+    b.putString("flavor",flavor.getText().toString());
+    b.putBoolean("expanded",repairPanel.getVisibility()==View.VISIBLE);
+    b.putBoolean("rules",rules.isChecked());
+    b.putBoolean("modelEnabled",ai.isChecked());
     int[] scroll = new int[pages.length];
     for (int i = 0; i < pages.length; i++) scroll[i] = pages[i].getScrollY();
     b.putIntArray("pageY", scroll);
@@ -807,6 +866,21 @@ public class MainActivity extends Activity {
     super.onPause();
   }
 
+  private void refreshTools() {
+    long missing = Setup.missing(ForgeService.root(this));
+    File base = ForgeService.root(this);
+    StringBuilder tools =
+        new StringBuilder(missing == 0 ? t("平台文件已安装") : t("还需 ") + Fileset.mb(missing));
+    for (Setup.Part part : Setup.PARTS)
+      tools
+          .append("\n\n")
+          .append(part.label)
+          .append("   ·   ")
+          .append(Setup.ready(base, part) ? tr("已安装", "Installed") : Fileset.mb(part.bytes));
+    tools.append("\n\n").append(tr("内置 ARM64 JDK 与 AAPT2", "Bundled ARM64 JDK & AAPT2"));
+    sdkText.setText(tools);
+  }
+
   void render() {
     Job j = ForgeService.latest;
     boolean busy = launching || j != null && !j.finished;
@@ -821,7 +895,10 @@ public class MainActivity extends Activity {
       v.setAlpha(busy ? .5f : 1f);
     }
     boolean selected = source != null || sample >= 0;
-    review.setVisibility(!busy && ForgeService.proposal != null ? View.VISIBLE : View.GONE);
+    review.setVisibility(!busy && ForgeService.proposal != null && selected ? View.VISIBLE : View.GONE);
+    boolean failed=j!=null && j.finished && !j.cancelled && !j.failure.isEmpty();
+    fix.setVisibility(!busy && selected && failed && strategyId()!=2 && !rules.isChecked()?View.VISIBLE:View.GONE);
+    again.setText(failed?tr("重试构建","Retry build"):t("准备并构建"));
     again.setEnabled(
         !busy
             && selected
@@ -834,20 +911,9 @@ public class MainActivity extends Activity {
         again.isEnabled() && (j == null || j.apk == null) ? View.VISIBLE : View.GONE);
     if (j != null && j.apk != null && j.finished && j.success) {
       retest.setText(tr("重新测试源码", "Retest before rebuilding"));
-    } else retest.setText(t("重新测试"));
+    } else retest.setText(failed?tr("重新预检","Retry preflight"):t("重新测试"));
     retest.setVisibility(!busy && selected ? View.VISIBLE : View.GONE);
-    long missing = Setup.missing(ForgeService.root(this));
-    File base = ForgeService.root(this);
-    StringBuilder tools =
-        new StringBuilder(missing == 0 ? t("平台文件已安装") : t("还需 ") + Fileset.mb(missing));
-    for (Setup.Part part : Setup.PARTS)
-      tools
-          .append("\n\n")
-          .append(part.label)
-          .append("   ·   ")
-          .append(Setup.ready(base, part) ? tr("已安装", "Installed") : Fileset.mb(part.bytes));
-    tools.append("\n\n").append(tr("内置 ARM64 JDK 与 AAPT2", "Bundled ARM64 JDK & AAPT2"));
-    sdkText.setText(tools);
+    if (!busy || sdkText.length()==0) refreshTools();
     stage.setText(t(j == null ? "等待导入" : j.stage));
     stage.setTextColor(j != null && !j.failure.isEmpty() ? DANGER : ACCENT);
     clock.setText(t(j == null ? "" : j.seconds() + " 秒"));
@@ -890,6 +956,7 @@ public class MainActivity extends Activity {
   Intent sourceIntent(String action) {
     Intent i = new Intent(this, ForgeService.class).setAction(action).putExtra("example", sample);
     i.putExtra("flavor",flavor.getText().toString().trim()).putExtra("quick",strategyId()==1).putExtra("original",strategyId()==2).putExtra("target",target());
+    i.putExtra("rules",rules.isChecked()).putExtra("ai",ai.isChecked()).putExtra("model",modelIndex());
     if (source != null) i.setData(source).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     return i;
   }
@@ -950,7 +1017,7 @@ public class MainActivity extends Activity {
     }
     new AlertDialog.Builder(this)
         .setTitle(t("Android SDK 许可协议"))
-        .setMessage(t("首次使用需要接受 Google Android SDK 许可协议。联网时将按需下载约 246.6 MiB 的工具包，插件和依赖另计。"))
+        .setMessage(tr("首次使用需要接受 Google Android SDK 许可协议。按项目下载缺少的工具，插件和依赖另计。", "Accept the Android SDK license before use. Downloads depend on the project and cached tools."))
         .setNeutralButton(
             t("阅读协议"),
             (d, w) -> {
@@ -1023,8 +1090,8 @@ public class MainActivity extends Activity {
                     : ForgeService.proposal.preview()
                         + "\n"
                         + tr(
-                            "AI 生成结果不保证还原原功能。请核对后构建。\n",
-                            "AI additions may change behavior. Review before building.\n"))
+                            "补齐结果可能改变行为。请核对后构建。\n",
+                            "Proposed additions may change behavior. Review before building.\n"))
                 + t(offline.isChecked() ? "本次启用离线模式。" : "将自动准备缺少的工具和依赖。"))
         .setNegativeButton(t("取消"), null)
         .setPositiveButton(
@@ -1051,7 +1118,7 @@ public class MainActivity extends Activity {
       render();
       i.putExtra("offline", offline.isChecked());
       if ("test".equals(i.getAction()) || "build".equals(i.getAction()))
-        i.putExtra("flavor",flavor.getText().toString().trim()).putExtra("quick",strategyId()==1).putExtra("target",target()).putExtra("original", strategyId()==2).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
+        i.putExtra("flavor",flavor.getText().toString().trim()).putExtra("quick",strategyId()==1).putExtra("target",target()).putExtra("original", strategyId()==2).putExtra("rules",rules.isChecked()).putExtra("ai", ai.isChecked()).putExtra("model", modelIndex());
       startForegroundService(i);
       ui.postDelayed(
           () -> {
@@ -1065,26 +1132,73 @@ public class MainActivity extends Activity {
     }
   }
 
+  private void chooseVersion() {
+    if (offline.isChecked()) {
+      toast(tr("按版本下载需要联网", "Turn off offline mode to download a version"));
+      return;
+    }
+    String[] prefixes={"gradle-", "sdk/platforms/android-", "sdk/build-tools/"};
+    String[] examples={"8.9", "35", "34.0.0"};
+    String[] names={"Gradle", "SDK Platform", "Build Tools"};
+    new AlertDialog.Builder(this)
+        .setTitle(tr("按版本获取工具","Get a specific version"))
+        .setItems(names,(dialog,index)->{
+          EditText input=new EditText(this);
+          input.setHint(examples[index]);
+          input.setSingleLine();
+          input.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+          input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(14)});
+          AlertDialog version=new AlertDialog.Builder(this)
+              .setTitle(names[index])
+              .setMessage(tr("输入稳定版本号。从官方目录下载并核对摘要。","Enter a stable release. Downloads are checked against official metadata."))
+              .setView(input)
+              .setNegativeButton(t("取消"),null)
+              .setPositiveButton(tr("下载","Download"),null)
+              .create();
+          version.setOnShowListener(ignored->version.getButton(AlertDialog.BUTTON_POSITIVE)
+              .setOnClickListener(view->{
+                Setup.Part part;
+                try {
+                  part=DistributionIndex.describe(prefixes[index]+input.getText().toString().trim());
+                } catch (IllegalArgumentException invalid) {
+                  input.setError(tr("版本格式示例 ","Example: ")+examples[index]);
+                  return;
+                }
+                version.dismiss();
+                if (Setup.ready(ForgeService.root(this),part)) {
+                  toast(tr("此版本已安装","Already installed"));
+                  return;
+                }
+                terms(()->launch(new Intent(this,ForgeService.class).setAction("get-tool")
+                    .putExtra("tool",part.target)));
+              }));
+          version.show();
+        }).show();
+  }
+
   void toolchains(){
     File root=ForgeService.root(this);
     List<String> rows=new ArrayList<>();
-    for(Setup.Part p:Setup.catalog())rows.add(p.label+" · "+Fileset.mb(p.bytes)
+    List<Setup.Part> catalog=Setup.installedCatalog(root);
+    rows.add(tr("＋  按版本下载…","＋  Get a specific version…"));
+    for(Setup.Part p:catalog)rows.add(p.label+(p.bytes>0?" · "+Fileset.mb(p.bytes):"")
         +(Setup.ready(root,p)?tr(" · 已安装"," · Installed"):tr(" · 按需下载"," · On demand")));
-    new AlertDialog.Builder(this).setTitle(tr("构建环境 · JDK 17","Build environments · JDK 17"))
+    new AlertDialog.Builder(this).setTitle(tr("构建环境 · JDK 17 / 21","Build environments · JDK 17 / 21"))
       .setItems(rows.toArray(new String[0]),(d,k)->{
-        Setup.Part p=Setup.catalog().get(k);
+        if(k==0){chooseVersion();return;}
+        Setup.Part p=catalog.get(k-1);
         if(!Setup.ready(root,p)){
           if(offline.isChecked()){toast(tr("请关闭离线模式或导入官方 ZIP","Disable offline mode or import the official ZIP"));return;}
           new AlertDialog.Builder(this).setTitle(p.label)
-            .setMessage(p.url+"\n"+p.bytes+" B\nSHA-256 "+p.digest)
+            .setMessage(p.url+"\n"+(p.bytes>0?p.bytes+" B\n":"")+(p.digest.length()==40?"SHA-1 ":"SHA-256 ")+p.digest)
             .setNegativeButton(t("取消"),null).setPositiveButton(tr("下载","Download"),(x,y)->
-              terms(()->launch(new Intent(this,ForgeService.class).setAction("get-tool").putExtra("part",k)))).show();
+              terms(()->launch(new Intent(this,ForgeService.class).setAction("get-tool").putExtra("tool",p.target)))).show();
           return;
         }
         new AlertDialog.Builder(this).setTitle(p.label)
           .setMessage(tr("删除后，下次用到时需重新下载。","The next build that needs this tool will download it again."))
           .setNegativeButton(t("取消"),null).setPositiveButton(tr("删除","Delete"),(x,y)->
-            launch(new Intent(this,ForgeService.class).setAction("drop-tool").putExtra("part",k))).show();
+            launch(new Intent(this,ForgeService.class).setAction("drop-tool").putExtra("tool",p.target))).show();
       }).show();
   }
 

@@ -1,6 +1,1 @@
-// Host packaging only. The regular build retains the original package ID.
-beforeProject { project ->
-    project.pluginManager.withPlugin('com.android.application') {
-        project.android.defaultConfig.applicationIdSuffix = ".compat701"
-    }
-}
+// 0.9.3 uses the Compat ID directly. Kept for existing build commands.

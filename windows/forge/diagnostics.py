@@ -25,7 +25,7 @@ def _load():
 RULES = tuple(_load())
 ANSI = re.compile(r"\x1b\[[0-9;]*[mK]")
 NOISE = re.compile(r"^(?:w: |warning[: ]|note: |\[warn\]|.{1,350}\.(?:java|kt|xml):[0-9: ]+warning:)", re.I)
-LOCATION = re.compile(r"""([\w.-]{1,100}\.(?:gradle(?:\.kts)?|java|kt|xml|cpp))['"]?\s*(?::|line:?|第|\()\s*([0-9]{1,9})""", re.I)
+LOCATION = re.compile(r"""([\w.-]{1,100}\.(?:gradle(?:\.kts)?|java|kt|xml|cpp|cc|cxx|c|h|hpp|cmake|toml)|CMakeLists\.txt)['"]?\s*(?::|line:?|第|\()\s*([0-9]{1,9})""", re.I)
 
 
 def diagnose(lines, message="", *, numbered=True):

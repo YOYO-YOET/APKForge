@@ -42,22 +42,7 @@ ASSETS = {
 }
 
 
-def lock_home(home):
-    lock = (home / "server.lock").open("a+b")
-    try:
-        if os.name == "nt":
-            import msvcrt
-
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        lock.close()
-        raise RuntimeError("此目录已有运行中的 APK Forge 窗口。")
-    return lock
+from .storage import lock_home
 
 
 class Server(ThreadingHTTPServer):

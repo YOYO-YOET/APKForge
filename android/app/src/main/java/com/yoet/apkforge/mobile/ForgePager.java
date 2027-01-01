@@ -2,22 +2,22 @@ package com.yoet.apkforge.mobile;
 
 import android.animation.*;
 import android.content.Context;
+import android.os.Bundle;
 import android.view.*;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
-import android.view.accessibility.AccessibilityNodeInfo;
-import android.os.Bundle;
 
-/** Four persistent full-width pages. Only the two involved in a slide are visible. */
+/** A fractional page coordinate drives both the viewport and the dock, even across interruptions. */
 final class ForgePager extends FrameLayout {
   private final int slop;
   private final float density;
-  private float downX,downY,offset;
-  private long downTime;
-  private boolean blocked,dragging;
-  private int index,neighbor=-1;
+  private float downX, downY, position, anchor;
+  private boolean vertical, dragging, interrupted;
+  private int index;
   private LiquidRail dock;
   private ValueAnimator animation;
+  private VelocityTracker velocity;
 
   ForgePager(Context context) {
     super(context);
@@ -30,22 +30,19 @@ final class ForgePager extends FrameLayout {
 
   void attach(LiquidRail rail,int initial) {
     dock=rail;
-    index=Math.max(0,Math.min(initial,getChildCount()-1));
+    dock.scrub=value->{ stopAnimation(); move(value); };
+    index=(int)DisplayPolicy.clamp(initial,getChildCount());
     rest();
   }
 
   int index(){return index;}
 
   private void rest(){
-    offset=0;
-    neighbor=-1;
-    for(int n=0;n<getChildCount();n++){
-      View v=getChildAt(n);
-      v.setVisibility(n==index?VISIBLE:INVISIBLE);
-      v.setImportantForAccessibility(n==index?IMPORTANT_FOR_ACCESSIBILITY_AUTO:IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-      v.setTranslationX(0);
-      v.setScaleY(1f);
-    }
+    move(index);
+    dock.select(index,false);
+    for(int n=0;n<getChildCount();n++)
+      getChildAt(n).setImportantForAccessibility(n==index ? IMPORTANT_FOR_ACCESSIBILITY_AUTO
+          : IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
   }
 
   private void stopAnimation(){
@@ -56,43 +53,48 @@ final class ForgePager extends FrameLayout {
     }
   }
 
-  private void slide(int from,int to,float amount){
-    int direction=Integer.signum(to-from);
-    View outgoing=getChildAt(from),incoming=getChildAt(to);
-    incoming.setVisibility(VISIBLE);
-    outgoing.setTranslationX(-direction*amount*getWidth());
-    incoming.setTranslationX(direction*(1-amount)*getWidth());
-    float scale=ValueAnimator.areAnimatorsEnabled()?1f-.028f*(float)Math.sin(Math.PI*amount):1f;
-    incoming.setScaleY(scale);
-    outgoing.setScaleY(scale);
+  private void move(float value){
+    position=DisplayPolicy.clamp(value,getChildCount());
+    float fraction=position-(float)Math.floor(position);
+    float scale=ValueAnimator.areAnimatorsEnabled()?1f-.016f*(float)Math.sin(Math.PI*fraction):1f;
+    for(int n=0;n<getChildCount();n++){
+      View child=getChildAt(n);
+      float distance=n-position;
+      if(Math.abs(distance)>=1){child.setVisibility(INVISIBLE); continue;}
+      child.setTranslationX(distance*getWidth());
+      child.setScaleY(scale);
+      child.setVisibility(VISIBLE);
+    }
+    dock.preview(position);
+  }
+
+  @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){
+    super.onSizeChanged(w,h,oldw,oldh);
+    if(dock!=null)move(position);
   }
 
   void show(int target){
     if(target<0||target>=getChildCount())return;
     stopAnimation();
-    dragging=false;
-    blocked=true;
-    rest();
-    if(index!=target)settle(target,0,true);
-    else dock.select(index,false);
-  }
-
-  private void settle(int other,float start,boolean change){
-    int from=index;
-    if(change)index=other;
-    dock.select(index,true);
-    if(other<0||other==from||!isLaidOut()||!ValueAnimator.areAnimatorsEnabled()){
+    if(dragging && getParent()!=null)getParent().requestDisallowInterceptTouchEvent(false);
+    dragging=interrupted=false;
+    vertical=true;
+    index=target;
+    float distance=Math.abs(target-position);
+    if(distance<.001f||!isLaidOut()||!ValueAnimator.areAnimatorsEnabled()){
       rest();
       return;
     }
-    getChildAt(from).setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-    slide(from,other,start);
-    animation=ValueAnimator.ofFloat(start,change?1:0);
-    animation.setDuration(285);
-    animation.setInterpolator(new PathInterpolator(.22f,.04f,.14f,1f));
-    animation.addUpdateListener(a->slide(from,other,(float)a.getAnimatedValue()));
+    animation=ValueAnimator.ofFloat(position,index);
+    animation.setDuration(Math.min(358,165+Math.round(94*distance)));
+    animation.setInterpolator(new PathInterpolator(.18f,.66f,.21f,1f));
+    animation.addUpdateListener(a->move((float)a.getAnimatedValue()));
     animation.addListener(new AnimatorListenerAdapter(){
-      @Override public void onAnimationEnd(Animator a){animation=null;rest();}
+      @Override public void onAnimationEnd(Animator a){
+        animation=null;
+        rest();
+        sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED);
+      }
     });
     animation.start();
   }
@@ -114,62 +116,71 @@ final class ForgePager extends FrameLayout {
     return super.performAccessibilityAction(action,arguments);
   }
 
+  private void releaseTracker(){
+    if(velocity!=null){velocity.recycle();velocity=null;}
+  }
+
+  @Override public boolean dispatchTouchEvent(MotionEvent event){
+    int action=event.getActionMasked();
+    if(action==MotionEvent.ACTION_DOWN){
+      releaseTracker();
+      velocity=VelocityTracker.obtain();
+      downX=event.getX(); downY=event.getY();
+      vertical=dragging=false;
+      interrupted=animation!=null;
+      if(interrupted)stopAnimation();
+      anchor=position;
+    }
+    if(velocity!=null)velocity.addMovement(event);
+    boolean handled=super.dispatchTouchEvent(event);
+    if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)releaseTracker();
+    return handled;
+  }
+
+  private void track(MotionEvent event){
+    float dx=event.getX()-downX,dy=event.getY()-downY;
+    if(!dragging && !vertical && getWidth()>0){
+      if(DisplayPolicy.horizontal(dx,dy,slop)){
+        dragging=true;
+        getParent().requestDisallowInterceptTouchEvent(true);
+      }else if(Math.abs(dy)>slop)vertical=true;
+    }
+    if(dragging)move(anchor-dx/Math.max(1,getWidth()));
+  }
+
   @Override public boolean onInterceptTouchEvent(MotionEvent event){
     switch(event.getActionMasked()){
-      case MotionEvent.ACTION_DOWN:
-        blocked=animation!=null;
-        dragging=false;
-        downX=event.getX();downY=event.getY();downTime=event.getEventTime();
-        return blocked;
-      case MotionEvent.ACTION_POINTER_DOWN:
-        blocked=true;
-        break;
-      case MotionEvent.ACTION_MOVE:
-        if(!blocked && getWidth()>0){
-          float dx=event.getX()-downX,dy=event.getY()-downY;
-          if(DisplayPolicy.horizontal(dx,dy,slop)){
-            dragging=true;
-            getParent().requestDisallowInterceptTouchEvent(true);
-            drag(dx);
-            return true;
-          }
-          if(Math.abs(dy)>slop)blocked=true;
-        }
-        break;
+      case MotionEvent.ACTION_DOWN:return interrupted;
+      case MotionEvent.ACTION_POINTER_DOWN:vertical=true;break;
+      case MotionEvent.ACTION_MOVE:track(event);return dragging;
     }
     return false;
   }
 
-  private void drag(float dx){
-    int next=DisplayPolicy.adjacent(index,getChildCount(),dx);
-    if(next==index){
-      if(neighbor>=0){rest();dock.preview(index);}
-      return;
-    }
-    if(next!=neighbor)rest();
-    neighbor=next;
-    offset=Math.min(1f,Math.abs(dx)/Math.max(1,getWidth()));
-    slide(index,next,offset);
-    dock.preview(index+(next-index)*offset);
-  }
-
   @Override public boolean onTouchEvent(MotionEvent event){
-    if(!dragging)return blocked||super.onTouchEvent(event);
     int action=event.getActionMasked();
-    if(action==MotionEvent.ACTION_MOVE)drag(event.getX()-downX);
+    if(action==MotionEvent.ACTION_MOVE)track(event);
     if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){
-      if(action==MotionEvent.ACTION_UP)drag(event.getX()-downX);
-      dragging=false;
-      blocked=true;
-      getParent().requestDisallowInterceptTouchEvent(false);
-      boolean commit=neighbor>=0 && action==MotionEvent.ACTION_UP &&
-          DisplayPolicy.commit(offset,getWidth(),density,event.getEventTime()-downTime);
-      settle(neighbor,offset,commit);
+      int target=index;
+      if(dragging && action==MotionEvent.ACTION_UP){
+        track(event);
+        float speed=0;
+        if(velocity!=null){
+          velocity.computeCurrentVelocity(1000);
+          speed=-velocity.getXVelocity()/density;
+        }
+        target=DisplayPolicy.destination(anchor,position,speed,(downX-event.getX())/density,getChildCount());
+      }
+      if(dragging||interrupted)show(target);
+      vertical=true;
     }
     return true;
   }
 
   @Override protected void onDetachedFromWindow(){
-    stopAnimation();rest();super.onDetachedFromWindow();
+    releaseTracker();
+    stopAnimation();
+    if(dock!=null)rest();
+    super.onDetachedFromWindow();
   }
 }

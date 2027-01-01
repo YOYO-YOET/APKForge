@@ -5,7 +5,7 @@ import tomllib
 
 from .adapters import detect
 from .dependencies import inventory
-from .environment import MIN_GRADLE
+from .environment import MIN_GRADLE, num
 
 BUILDS = ("build.gradle.kts", "build.gradle")
 SETTINGS = ("settings.gradle.kts", "settings.gradle")
@@ -146,7 +146,7 @@ def scan(base):
         out["warnings"].append(kind+" · 仅构建已有 Android 导出目录，框架依赖须提前准备 / Android export only")
         if root.name=="build":
             dirs=[d.parent for d in root.rglob("build.gradle*") if d.name in BUILDS and d.is_file()]
-    settings =    settings = clean(read(first(root, SETTINGS)))
+    settings = clean(read(first(root, SETTINGS)))
     out["name"] = (
         grab(r"""rootProject\.name\s*=\s*["']([^"']+)""", settings) or root.name
     )
@@ -212,13 +212,20 @@ def scan(base):
         out["warnings"].append(
             "自定义 Wrapper 地址不会被执行或下载，仅匹配本地 Gradle。"
         )
+    replaced = False
+    minimum = MIN_GRADLE.get(".".join(agp.split(".")[:2]), "")
+    if version and minimum and num(version)<num(minimum) and re.fullmatch(
+            r"https://(?:services|downloads)\.gradle\.org/distributions/gradle-[\d.]+-(?:all|bin)\.zip",url):
+        out["warnings"].append(f"AGP {agp} · Gradle {version} → {minimum} · 仅在工作副本中调整")
+        version, replaced = minimum, True
+        url = f"https://downloads.gradle.org/distributions/gradle-{version}-bin.zip"
     if not url:
         version=MIN_GRADLE.get(".".join(agp.split(".")[:2]),"")
         if version:
             url="https://downloads.gradle.org/distributions/gradle-"+version+"-bin.zip"
             out["warnings"].append("未声明 Wrapper，按 AGP 推断 Gradle "+version)
         else:
-            out["warnings"].append("未声明 Wrapper，仅尝试本地 Gradle")
+            out["warnings"].append("未声明 Wrapper，优先使用 AGP 发布元数据或本地 Gradle")
     if not (root / "gradle/wrapper/gradle-wrapper.jar").is_file():
         out["warnings"].append("缺少 Wrapper JAR，将直接使用匹配的 Gradle 发行版。")
     if not any(m["application"] for m in out["modules"]):
@@ -241,6 +248,9 @@ def scan(base):
         ndkVersion=grab(r"""\bndkVersion\s*=?\s*["']([\d.]+)["']""",text),
         cmakeVersion=grab(r"""(?s)\bcmake\s*\{[^{}]*?\bversion\s*=?\s*["']([\d.]+)["']""",text),
         javaTarget=grab(r"(?:JavaLanguageVersion\.of|jvmToolchain)\s*\(\s*(\d{1,2})\s*\)",text),
+        javaLevel=grab(r"(?:JavaVersion\.VERSION_|jvmTarget\s*=\s*[\"']|sourceCompatibility\s*=?\s*)(\d{1,2})\b",text),
+        nativeBuild="externalNativeBuild" in text,
+        compose=bool(re.search(r"\bcompose\s*(?:=\s*)?true|org\.jetbrains\.kotlin\.plugin\.compose",text)),
         native=sorted(native),
         official=bool(
             re.fullmatch(
@@ -249,7 +259,7 @@ def scan(base):
             )
         ),
         distribution=url.split("/")[-1] if version else "",
-        checksum=grab(r"^\s*distributionSha256Sum\s*=\s*(\S+)", wrapper),
+        checksum="" if replaced else grab(r"^\s*distributionSha256Sum\s*=\s*(\S+)", wrapper),
         dependencies=inventory(text, catalog),
         localProperties=(root / "local.properties").is_file(),
     )

@@ -13,11 +13,12 @@ import java.util.stream.Stream;
 final class Plan {
   static final String APP = "com.android.application",
       LIB = "com.android.library",
-      KT = "org.jetbrains.kotlin.android";
+      KT = "org.jetbrains.kotlin.android",
+      COMPOSE = "org.jetbrains.kotlin.plugin.compose";
   static final String REPOS =
       "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\n"
           + "dependencyResolutionManagement { repositories { google(); mavenCentral() } }\n";
-  static final String MOD = ":[A-Za-z][A-Za-z0-9_-]{0,60}";
+  static final String MOD = ":[A-Za-z][A-Za-z0-9_-]{0,60}(?::[A-Za-z][A-Za-z0-9_-]{0,60}){0,7}";
   static final String QMOD = "[\"']" + MOD + "[\"']";
   final List<String> modules = new ArrayList<>(),
       deps = new ArrayList<>(),
@@ -35,7 +36,22 @@ final class Plan {
   }
 
   final Set<Integer> platforms=new TreeSet<>();
-  String gradle="8.7", agp="", kotlinPlugin="", tools="", requestedJava="";
+  final Set<String> buildTools = new TreeSet<>(), blockers = new LinkedHashSet<>();
+  String gradle="8.7", agp="", kotlinPlugin="", requestedJava="", wrapperHash="";
+  String ndkVersion="", cmakeVersion="";
+  int jdkVersion=17, exactJdk;
+  VersionCatalog aliases = new VersionCatalog();
+  boolean composePlugin;
+  void pluginVersion(String id, String version) throws IOException {
+    if (id.equals(APP) || id.equals(LIB)) {
+      require(original || agp.isEmpty() || agp.equals(version),"AGP 版本冲突 / Conflicting AGP versions");
+      if (agp.isEmpty()) agp=version;
+    } else if (id.equals(KT) || id.equals(COMPOSE)) {
+      require(original || kotlinPlugin.isEmpty() || kotlinPlugin.equals(version),"Kotlin / Compose 版本冲突");
+      if (kotlinPlugin.isEmpty()) kotlinPlugin=version;
+      composePlugin |= id.equals(COMPOSE);
+    }
+  }
   boolean nativeBuild,compose,catalog,buildLogic,wrapper;
   String physicalApp;
   String appDir(){if(physicalApp!=null)return physicalApp;return app.equals(":")?"":app.substring(1).replace(':','/')+"/";}
@@ -44,68 +60,14 @@ final class Plan {
     String flavor=job.flavor.isEmpty()?"":Character.toUpperCase(job.flavor.charAt(0))+job.flavor.substring(1);
     return (app.equals(":")?"":app)+":"+(job.bundle()?"bundle":"assemble")+flavor+v;
   }
-  String defaultTools(){
-    if(agp.startsWith("9."))return "36.0.0";
-    if(agp.matches("8[.](?:[89]|1[0-9])[.].*"))return "35.0.0";
-    if(agp.startsWith("8.1."))return "33.0.1";
-    if(agp.startsWith("8.0.")||agp.startsWith("7."))return "30.0.3";
-    return "34.0.0";
-  }
+  String defaultTools(){ return Toolchain.defaultTools(agp); }
   String versionsText(){
-    return "Gradle "+gradle+(wrapper?" (wrapper)":" (default)")+" · JDK 17"
+    return "Gradle "+(gradle.isEmpty()?"AGP metadata":gradle)+(wrapper?" (wrapper)":" (auto)")+" · JDK "+jdkVersion
       +(requestedJava.isEmpty()?"":" · Java target "+requestedJava)
       +(agp.isEmpty()?"":" · AGP "+agp)+(kotlinPlugin.isEmpty()?"":" · Kotlin "+kotlinPlugin)
-      +" · SDK "+platforms+" · Build Tools "+(tools.isEmpty()?defaultTools():tools)
+      +" · SDK "+platforms+" · Build Tools "+buildTools
       +(compose?" · Compose":"")+(catalog?" · TOML":"")+(buildLogic?" · buildSrc/build-logic":"")
-      +(nativeBuild?" · NDK/CMake required (not bundled)":"");
-  }
-  void scanTools(File root) throws Exception {
-    File props=new File(root,"gradle/wrapper/gradle-wrapper.properties");
-    if(props.isFile()){
-      Properties values=new Properties();
-      values.load(new StringReader(Fileset.read(props)));
-      String v=findVersion("gradle-([0-9.]+)-(?:bin|all)[.]zip",values.getProperty("distributionUrl",""));
-      require(!v.isEmpty(),"无法识别 Gradle 版本 / Invalid Gradle distribution");
-      gradle=v;
-      wrapper=true;
-    }
-    try(Stream<Path> stream=Files.walk(root.toPath())){
-      Iterator<Path> it=stream.iterator();
-      while(it.hasNext()){
-        job.check();
-        File f=it.next().toFile();
-        String n=f.getName();
-        buildLogic|=n.equals("buildSrc")||n.equals("build-logic");
-        nativeBuild|=n.equals("CMakeLists.txt")||n.equals("Android.mk");
-        if(!(n.matches("(build|settings)[.]gradle([.]kts)?")||n.equals("libs.versions.toml"))||!f.isFile()||f.length()>131072)continue;
-        boolean toml=n.endsWith(".toml");
-        catalog|=toml;
-        String s=Fileset.read(f);
-        compose|=s.contains("composeOptions")||s.contains("androidx.compose")||s.contains("compose = true");
-        nativeBuild|=s.contains("externalNativeBuild");
-        Matcher m=match("(?m)(?:^|[;{])\\s*compileSdk(?:Version)?\\s*(?:=|\\()?\\s*[\"']?(\\d{2,3})\\b",s);
-        while(m.find())platforms.add(Integer.parseInt(m.group(1)));
-        if(toml){
-          String api=findVersion("(?im)^\\s*compile[-_.]?sdk\\s*=\\s*[\"']?(\\d{2,3})\\b",s);
-          if(!api.isEmpty())platforms.add(Integer.valueOf(api));
-        }
-        if(agp.isEmpty())agp=findVersion("(?m)(?:com[.]android[.](?:application|library)[\"']\\s*\\)?\\s*version\\s*[\"']|com[.]android[.]tools[.]build:gradle:|^\\s*agp\\s*=\\s*[\"'])([0-9.]+)",s);
-        if(kotlinPlugin.isEmpty())kotlinPlugin=findVersion("(?m)(?:org[.]jetbrains[.]kotlin[.]android[\"']\\s*\\)?\\s*version\\s*[\"']|^\\s*kotlin\\s*=\\s*[\"'])([0-9.]+)",s);
-        if(tools.isEmpty())tools=findVersion("buildToolsVersion\\s*=?\\s*[\"']([0-9.]+)",s);
-        if(requestedJava.isEmpty())requestedJava=findVersion("(?:JavaVersion.VERSION_|jvmToolchain\\(|JavaLanguageVersion.of\\()([0-9_]+)",s);
-      }
-    }
-    if(platforms.isEmpty())platforms.add(34);
-    if(!wrapper && agp.startsWith("7."))gradle="7.6.4";
-    if(!wrapper && agp.startsWith("9.0."))gradle="9.1.0";
-    if(!wrapper && agp.matches("8[.][0-9]+[.][0-9]+")){
-      int minor=Integer.parseInt(agp.split("[.]")[1]);
-      gradle=minor>=11?"8.13":minor>=9?"8.11.1":minor==8?"8.10.2":minor==7?"8.9":minor>=5?"8.7":minor==4?"8.6":minor==3?"8.4":minor==2?"8.2":"8.0.2";
-    }
-    job.log(versionsText());
-    if(!requestedJava.isEmpty()&&requestedJava.matches("[0-9]{2}")&&Integer.parseInt(requestedJava)>17)
-      job.log("当前手机内置 JDK 17，请检查编译工具链 / Check requested Java target");
-    if(nativeBuild)job.log("C/C++ 源码需要匹配的 NDK，手机未内置 / Native sources require a compatible NDK");
+      +(nativeBuild?" · NDK "+ndkVersion+" / CMake "+cmakeVersion:"");
   }
   static String findVersion(String pattern,String text){
     Matcher m=match(pattern,text);return m.find()?m.group(1):"";
@@ -128,7 +90,7 @@ final class Plan {
       catch(IOException ambiguous){throw new IOException(unsupported.getMessage()+" / "+ambiguous.getMessage(),ambiguous);}
       job.log("已选择原始脚本 / Original scripts selected · "+unsupported.getMessage());
     }
-    plan.scanTools(plan.original?plan.work:plan.local.root);
+    if (plan.original) Toolchain.scan(plan,plan.work);
     job.detail=plan.task()+" · "+plan.versionsText();
     return plan;
   }
@@ -161,6 +123,8 @@ final class Plan {
     List<String> apps=new ArrayList<>();
     // Gradle project IDs may differ from their physical directories. Resolve only literal, in-tree mappings.
     String settings=Fileset.read(script(root.toFile(),"settings"));
+    try { p.aliases = VersionCatalog.read(root.toFile()); }
+    catch (IOException ex) { p.local.actions.add("TOML · "+ex.getMessage()); }
     Map<String,String> mapping=new HashMap<>();
     Matcher remap=match("(?m)^\\s*project\\s*\\(\\s*[\"'](:[a-zA-Z0-9_:-]+)[\"']\\s*\\)\\s*[.]projectDir\\s*=\\s*(?:file\\s*\\(|(?:new\\s+)?File\\s*\\(\\s*(?:rootDir|settingsDir)\\s*,)\\s*[\"'](?:[.]/)?([A-Za-z0-9_./-]+)[\"']\\s*\\)",settings);
     while(remap.find()){
@@ -198,7 +162,14 @@ final class Plan {
           id=mapping.getOrDefault(dir,id);
           require(locations.put(id,dir.isEmpty()?"":dir+"/")==null,"Duplicate Gradle module "+id);
           p.modules.add(id);
-          if(Files.size(file)<=128*1024 && Fileset.read(file.toFile()).matches("(?s).*(com[.]android[.]application|libs[.]plugins[.]android[.]application).*"))apps.add(id);
+          if (Files.size(file)<=128*1024) {
+            String body=Fileset.read(file.toFile());
+            boolean applies=body.contains(APP);
+            Matcher alias=match("alias\\s*\\(\\s*libs\\.plugins\\.([\\w.]+)\\s*\\)",body);
+            while (alias.find())
+              applies |= p.aliases.plugins.getOrDefault(alias.group(1),"").startsWith(APP+":");
+            if (applies) apps.add(id);
+          }
         }
         File dest=work.toPath().resolve(relative).toFile();
         Fileset.mkdir(dest.getParentFile());
@@ -206,8 +177,8 @@ final class Plan {
       }
     }
     if(apps.size()==1)p.app=apps.get(0);
-    else if(p.modules.contains(":app"))p.app=":app";
-    else if(p.modules.size()==1)p.app=p.modules.get(0);
+    else if(apps.isEmpty() && p.modules.contains(":app"))p.app=":app";
+    else if(p.modules.size()==1 && apps.isEmpty())p.app=p.modules.get(0);
     require(p.app!=null,"未识别唯一应用模块 / Ambiguous app module");
     p.physicalApp=locations.get(p.app);
     job.log("原始 Gradle · 未执行脚本，未检查依赖 / No script evaluation or dependency checks · "+p.app);
@@ -218,6 +189,7 @@ final class Plan {
     job.phase("识别工程与构建脚本");
     Plan p = new Plan(job, work);
     p.prepare(unpacked);
+    Toolchain.scan(p,p.local.root);
     job.detail =
         p.name
             + " · "
@@ -227,10 +199,7 @@ final class Plan {
             + " 个模块\n"
             + p.app
             + " · "+job.target;
-    job.log(
-        job.detail
-            + "\nAGP 8.5.2"
-            + (p.versions.contains(KT) ? " · Kotlin 1.9.24" : ""));
+    job.log(job.detail);
     for (String dep : p.deps) job.log("依赖声明 " + dep);
     return p;
   }
@@ -256,7 +225,6 @@ final class Plan {
         require(
             !s.equals("buildSrc") && !s.equals("build-logic"), "拒绝自定义构建逻辑 buildSrc / build-logic");
         require(!s.equals("pubspec.yaml"), "检测到 Flutter / Dart，本版仅运行原生 Android Gradle 工程");
-        require(!s.equals("libs.versions.toml"), "暂不支持版本目录，请使用直接插件版本及依赖坐标");
         if(!f.isFile())continue;
         if(s.equals("settings.gradle")||s.equals("settings.gradle.kts"))roots.add(f.getParentFile());
         if(s.equals("build.gradle")||s.equals("build.gradle.kts"))builds.add(f.getParentFile());
@@ -295,17 +263,18 @@ final class Plan {
       }
     }
     local.root = base;
+    aliases = VersionCatalog.read(base);
     accept(script(base,"settings"),work,"settings");
     if (new File(base,"build.gradle").exists() || new File(base,"build.gradle.kts").exists())
       accept(script(base,"build"),work,"root");
-    require(!modules.isEmpty() && modules.size() <= 24, "需要 1 到 24 个顶层模块");
+    require(!modules.isEmpty() && modules.size() <= 24, "需要 1 到 24 个模块");
     boolean java = false, kotlin = false;
     Set<String> declared = new HashSet<>(modules);
     List<String> pending = new ArrayList<>();
     for (int index=0; index<modules.size(); index++) {
       String m = modules.get(index);
       if (local.generated.contains(m)) { java=true; continue; }
-      String rel = m.substring(1);
+      String rel = m.substring(1).replace(':','/');
       File src = new File(base, rel), dst = new File(work, rel);
       if (!new File(src,"build.gradle").exists() && !new File(src,"build.gradle.kts").exists()) {
         pending.add(m);
@@ -318,7 +287,7 @@ final class Plan {
         String link=links.get(i);
         require(!link.matches(":forgeAuto[0-9]+"), "自动模块命名冲突 · " + link);
         if (!modules.contains(link)) {
-          require(new File(base,link.substring(1)).isDirectory(), "缺少库目录 · " + link);
+          require(new File(base,link.substring(1).replace(':','/')).isDirectory(), "缺少库目录 · " + link);
           local.include(link);
         }
       }
@@ -326,7 +295,7 @@ final class Plan {
           plugins.contains(APP) ^ plugins.contains(LIB),
           "模块须应用 Android application 或 library 插件 · " + m);
       require(
-          versions.containsAll(plugins), "找不到受支持的插件版本 · " + m + "，需要 AGP 8.5.2 / Kotlin 1.9.24");
+          versions.containsAll(plugins), "缺少明确的插件版本 / Missing plugin version · " + m + "");
       if (plugins.contains(APP)) {
         require(app == null, "发现多个应用模块，暂不自动选择");
         app = m;
@@ -344,7 +313,7 @@ final class Plan {
           if (path.endsWith(".java")) java = true;
           if (path.endsWith(".kt")) {
             kotlin = true;
-            require(plugins.contains(KT), "发现 .kt 但模块未声明 Kotlin Android 插件");
+            require(plugins.contains(KT) || (Toolchain.stable(agp) && Toolchain.compare(agp,"9.0")>=0), "发现 .kt 但模块未声明 Kotlin Android 插件");
           }
           require(
               !path.endsWith(".aidl")
@@ -361,7 +330,7 @@ final class Plan {
     }
     for (String id : pending) {
       require(links.contains(id), "缺少模块构建脚本 · " + id);
-      local.javaOnly(id,new File(base,id.substring(1)),new File(work,id.substring(1)));
+      local.javaOnly(id,new File(base,id.substring(1).replace(':','/')),new File(work,id.substring(1).replace(':','/')));
       java=true;
     }
     require(app != null, "只有库模块，无法生成 APK");
@@ -438,7 +407,7 @@ final class Plan {
           "不允许转义或插值 · " + role + " 第 " + line + " 行");
       for (String item :
           row.replace("{", "{\n").replace("}", "\n}\n").replace(';', '\n').split("\n")) {
-        String s = item.trim();
+        String s = aliases.expand(item.trim());
         if (s.isEmpty()) continue;
         String at = scope.peek();
         boolean ok = false;
@@ -460,7 +429,7 @@ final class Plan {
                             || module && next.matches("android|dependencies"))
                     || at.equals("android")
                         && next.matches(
-                            "defaultConfig|kotlinOptions|compileOptions|buildFeatures|buildTypes|packaging|packagingOptions|androidResources|aaptOptions")
+                            "defaultConfig|kotlinOptions|compileOptions|composeOptions|buildFeatures|buildTypes|packaging|packagingOptions|androidResources|aaptOptions")
                     || at.equals("defaultConfig") && next.equals("ndk")
                     || at.matches("packaging|packagingOptions") && next.matches("jniLibs|resources")
                     || at.equals("buildTypes") && next.matches("release|debug");
@@ -491,13 +460,13 @@ final class Plan {
         } else if (at.equals("plugins")) {
           Matcher p =
               match(
-                  "id\\s*\\(?\\s*[\"'](com\\.android\\.(?:application|library)|org\\.jetbrains\\.kotlin\\.android)[\"']\\s*\\)?(?:\\s+version\\s+[\"']([0-9.]+)[\"'])?(\\s+apply\\s+false)?",
+                  "id\\s*\\(?\\s*[\"'](com\\.android\\.(?:application|library)|org\\.jetbrains\\.kotlin\\.(?:android|plugin\\.compose))[\"']\\s*\\)?(?:\\s+version\\s+[\"']([0-9.]+)[\"'])?(\\s+apply\\s+false)?",
                   s);
           if (p.matches()) {
             String id = p.group(1), ver = p.group(2);
             if (ver != null) {
-              require(
-                  ver.equals(id.equals(KT) ? "1.9.24" : "8.5.2"), "插件版本不支持 · " + id + " " + ver);
+              require(Toolchain.stable(ver), "插件需固定版本 / Expected stable plugin version · " + id);
+              pluginVersion(id,ver);
               versions.add(id);
             }
             ok = root ? p.group(3) != null : p.group(3) == null;
@@ -509,11 +478,16 @@ final class Plan {
             safe.append(resolved).append('\n');
             continue;
           }
+          if (s.matches("(implementation|api|compileOnly|runtimeOnly)\\s*\\(\\s*platform\\(\\s*[\"'][a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+[\"']\\s*\\)\\s*\\)")) {
+            deps.add(s);
+            safe.append(s).append('\n');
+            continue;
+          }
           Matcher d =
               match(
                   "(implementation|api|compileOnly|runtimeOnly|testImplementation|androidTestImplementation|debugImplementation|releaseImplementation|testRuntimeOnly)\\s*\\(?\\s*(project\\(\\s*"
                       + QMOD
-                      + "\\s*\\)|[\"'][a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+[\"'])\\s*\\)?",
+                      + "\\s*\\)|[\"'][a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+(?::[a-zA-Z0-9_.-]+)?[\"'])\\s*\\)?",
                   s);
           if (d.matches()) {
             String value = d.group(2);
@@ -528,9 +502,9 @@ final class Plan {
         } else if (at.equals("android")) {
           ok =
               s.matches("namespace\\s*=?\\s*[\"'][A-Za-z][\\w.]*[\"']")
-                  || s.matches("buildToolsVersion\\s*=?\\s*[\"']34\\.0\\.0[\"']");
+                  || s.matches("buildToolsVersion\\s*=?\\s*[\"'][1-9][0-9]{1,2}\\.[0-9]{1,3}\\.[0-9]{1,3}[\"']");
           if (s.startsWith("compileSdk")) {
-            require(s.matches("compileSdk(Version)?\\s*=?\\s*3[0-6]"), "当前平台仅支持 compileSdk 30–36");
+            require(s.matches("compileSdk(Version)?\\s*=?\\s*[1-9][0-9]{1,2}"), "compileSdk 需为明确的 API 级别 / Expected numeric API");
             sdk = true;
             ok = true;
           }
@@ -553,11 +527,13 @@ final class Plan {
         } else if (at.equals("compileOptions")) {
           ok =
               s.matches(
-                  "(sourceCompatibility|targetCompatibility)\\s*=?\\s*JavaVersion\\.VERSION_(1_8|11|17)");
+                  "(sourceCompatibility|targetCompatibility)\\s*=?\\s*JavaVersion\\.VERSION_(1_8|11|17|21)");
         } else if (at.equals("kotlinOptions"))
-          ok = s.matches("jvmTarget\\s*=?\\s*[\"'](1\\.8|11|17)[\"']");
+          ok = s.matches("jvmTarget\\s*=?\\s*[\"'](1\\.8|11|17|21)[\"']");
+        else if (at.equals("composeOptions"))
+          ok = s.matches("kotlinCompilerExtensionVersion\\s*=?\\s*[\"'][0-9]+(?:[.][0-9]+){1,2}[\"']");
         else if (at.equals("buildFeatures"))
-          ok = s.matches("(viewBinding|buildConfig|dataBinding|resValues|aidl|shaders)\\s*=?\\s*(true|false)");
+          ok = s.matches("(compose|viewBinding|buildConfig|dataBinding|resValues|aidl|shaders)\\s*=?\\s*(true|false)");
         else if (at.matches("debug|release"))
           ok =
               s.matches(

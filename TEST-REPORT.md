@@ -1,39 +1,33 @@
-# APK Forge 0.9.2 复核报告 · 2026-12-29
+> **审计版状态**　本分支只提供源码，尚未发布原签名安装包。请保留 0.9.2 共存版。下文 TEST 签名及验收记录属于此前的构建。当前结果见 [审计记录](AUDIT.md)。
 
-基线为 GitHub main 提交 1faf145。核对 0.9.1 正式版 9 个附件的大小和 SHA-256，均与本地发行文件一致。两款旧 APK 的签名证书一致。以下为本轮测试，使用 Linux x86_64、JDK 17、Gradle 8.7、AGP 8.5.2、SDK 34 及 Build Tools 34.0.0。
+# APK Forge 0.9.3 测试报告
 
-## 真实构建
+基线为 YOYO-YOET/APKForge 的 0.9.2 源码，提交 b8eff8d。所有执行结果均来自 Linux x86_64 云主机。下表按运行环境划分，避免把交叉编译、静态检查和目标端实测混在一起。
 
-对内置 Java 示例生成干净对照和五个故障变体。先用命令行 Gradle 直接构建，再分别通过 Android 引擎的原始脚本模式和桌面 Job 的导入、预检及离线构建流程执行。五个故障工程预期构建失败，测试通过表示诊断正确。两端各有一个正常 APK 构建成功并通过签名验证。下表数字为各自完整日志行号，可能随本机缓存而变。
-
-| 工程 | 判断及源码位置 | Android 引擎 | 桌面 Job |
-|---|---|---:|---:|
-| good | 构建成功 | 验签通过 | 验签通过 |
-| syntax | 找不到名称，MainActivity.java 第 8 行 | 316 | 40 |
-| resource | 缺少 string/absent_title，AndroidManifest.xml 第 2 行 | 402 | 54 |
-| script | 未识别 missingOption，build.gradle 第 16 行 | 171 | 18 |
-| manifest | 缺少 android:exported，AndroidManifest.xml 第 3 行 | 281 | 37 |
-| dependency | 离线缓存缺少库，无源码位置 | 209 | 22 |
-
-复查中确认，旧引擎会把 Could not find method 归到依赖下载，导致错误提示与诊断卡片冲突。修正后重跑，Android 测试还检查异常文本不再包含该错误归因。桌面测试读取持久化报告并核对原始日志行。两端检查原始 ZIP 哈希不变。
-
-## 日志和规则
-
-- 使用上述 5 份命令行失败日志、新生成的 Kotlin DSL 语法错误日志和 0.9.1 留存的在线缺失依赖日志，共 7 份失败日志在两端回放。类型和位置符合预期。Kotlin DSL 定位 build.gradle.kts 第 3 行。在线日志仅作回归，本轮没有重新联网解析该缺失版本。
-- 另用 38 个已知类别样例和一个未知样例校验两个规则实现。样例逐项通过，不能据此推算任意工程的识别率。另测长日志、重复计数、普通 Kotlin 变量 libs、警告误报、重试、凭据过滤和脱敏摘要。
-- 桌面源码和解压后的 Windows 便携包均在 Linux 主机 Python 下运行 35 项测试，无跳过。Node 语法检查通过。Chromium 回放资源错误，实际点击中英文复制按钮并读取剪贴板，核对取消页面无残留。
-- Java 主机测试含兼容性、入口与历史、主题语言策略、规则修复、AAPT2 入口、日志诊断。另用临时 PKCS12 对示例 APK 签名并验签，工具对该示例 v1 签名提示 META-INF 下的构建元数据不受保护。下列 0.9.2 发行 APK 采用 v3，未出现该警告。
-
-## 发行物
-
-两版均从新的编译目录执行 :app:assembleDebug，versionCode 902，最低 API 28，非可调试。apksigner v3 验签通过。证书 SHA-256 均为 acd38a6cd1d627d3bffb2491ad66f4a57ece58096dc20ef0408239125879340e，与 0.9.1 一致。每包 95 个 ELF 通过静态检查，内置诊断规则和桌面端逐字节一致。
-
-| 产物 | SHA-256 |
+| 范围 | 结论 |
 |---|---|
-| com.yoet.apkforge.arm64.v61 | 8336647a5687850f70981255661f8d09f89e77bb0c1b685642f6e87d12fecc2d |
-| com.yoet.apkforge.arm64.v61.compat701 | 934c89403a86e252dc35b0673c98415cc8fe3fd2ab4f2cb62b0fe30d227d3fa9 |
-| Windows x64 ZIP | a69baee554c97e8c2c9dfe654c71b63a9c873c30fd5ea7297077c3fe015a6315 |
+| Android 软件本体 | AGP 8.7.3、Gradle 8.9、JDK 17、compileSdk 35，离线 assembleRelease 和 lintVitalRelease 成功 |
+| Android 引擎 | Linux JVM 运行导入、预检、修复、真实 Gradle 构建与产物检查，覆盖下列样例 |
+| Android 手机 | 未连接真机，未执行安装、更新、运行时权限、滑动帧率、内存压力、发热或后台恢复测试 |
+| Windows 桌面逻辑 | Linux 上执行 35 项 Python 单测和 Qt 离屏界面自动化。窗口内实际完成两项队列构建并验签 |
+| Windows 发行包 | 已交叉打包，验证便携包和安装包内容，未在 Windows 原生系统上启动、安装或卸载 |
+| 0.9.2 覆盖更新 | 原版签名私钥缺失。TEST 包确认与原证书不同，不能覆盖原版。尚未生成原证书签名版 |
 
-## 限制
+## 构建与回归
 
-未在 Android 真机、模拟器或 Windows 原生系统上安装、运行或升级。未验证实际 4 KB / 16 KB 设备。没有复测所有工具链版本、原生项目矩阵或模型推理。分析只读取每行前 1600 字符，桌面存盘上限 32 MiB，超出后另查实时尾部。级联报错、非标准插件及未识别的敏感信息仍需人工核对。复核方法见 BUILD.md，样例和输出在 Verification.zip 的 092 目录。
+- 主机 JVM 测试脚本 check093.sh 本次输出 131 条 PASS 记录，含低内存预算、4 KB / 16 KB 合成 ELF、资源冲突、恢复预览、日志、历史、取消、断点范围校验、诊断、AAPT2 升级入口等。同一用例可能产生多条检查记录。
+- 引擎三批记录共 22 次预期结果，包含重复构建、失败用例及修正后的版本目录复测。最后再用当前代码复验 Java、资源恢复、JNI 三次，均通过。数目不是独立框架数量。依赖使用预热的 Gradle 缓存。
+- AGP 8.7.3 的 Java 工程从旧 Wrapper 自动选用 Gradle 8.9，重复构建出现 18 项 FROM-CACHE。Kotlin 1.9.24、Compose 编译器 1.5.14 与 runtime 1.6.8、嵌套模块、版本目录和自定义模块路径均有实际构建。另测本地源码归档、静态网页、free 渠道和未签名产物。Compose 样例验证编译，未做手机画面测试。
+- 资源规则从同模块备份恢复字符串与 drawable/logo.xml。后者构建成功后使用 aapt dump resources 确认资源表含 drawable/logo，apksigner 验签通过。两份冲突源、目标已存在时均拒绝写入。
+- 真实 JNI 工程用 AGP 8.5.2、Gradle 8.7、NDK 26.1.10909125、CMake 3.22.1 在 Linux 构建，APK 内含 arm64-v8a 与 x86_64 两份 libmathdemo.so。手机仅支持打包预编译库，无法直接运行桌面 NDK 的 externalNativeBuild。
+- 受控失败样例涵盖 Java 符号错误 MainActivity.java 第 8 行、缺失资源 AndroidManifest.xml 第 2 行、清单 exported 第 3 行、脚本方法 build.gradle 第 16 行和离线缺依赖。Android 引擎与桌面引擎均识别失败，对照样例生成有效 APK。
+- 桌面任务接口复测 Java、嵌套模块、版本目录、Compose、资源恢复、JNI、渠道、AAB 和 Release。最初版本目录样例把 Kotlin 的 toInt() 用于 Groovy，桌面实际构建失败。样例改为 toInteger() 后两端复测通过。AAB 样例原先预期有签名，检查发现无签名，修正测试以核对 unsigned 状态和包内容。另用 jarsigner 加测试签名，桥接器分别返回 UNSIGNED 和 VERIFIED。
+- Qt 模拟拖入、选择、队列授权、两项真实构建、日志、签名、切页、主题与语言切换。截图来自 Linux 离屏 Qt。Windows 便携包校验 105 个文件，57 个 PE 文件均为 x64，启动器为 GUI 子系统 2。安装包 7-Zip 完整性检查通过，确认含启动器、桌面代码、嵌入解释器配置及 qwindows.dll。未做 Authenticode 签名。
+
+## 工具、签名和数据
+
+- 实际联网查询 AGP 8.7.3 元数据，下载并校验 Gradle 8.10.1、SDK Platform 29，随后离线复用。Windows 仅解析 Google 目录中的稳定 Windows SDK、Build Tools、NDK 和 CMake 地址。本轮未在 Windows 执行下载安装流程。
+- ARM64 JDK 21 包在主机完成校验与解压，未在 Android 启动。默认关闭 AI，补齐流程测试使用受控预测结果，未运行真实 GGUF 模型。版本解析有范围限制，动态 Gradle 脚本需要授信，未承诺任意工具链组合。
+- TEST APK 经 apksigner 验证为单签名 v3。zipalign -c -P 16 4 通过。check_apk.py 检查本体与运行时内 95 个 ELF，全部通过静态对齐检查。尚未在 4 KB 或 16 KB 设备运行。
+- 0.9.2 共存版和 0.9.3 共用包名 com.yoet.apkforge.arm64.v61.compat701，versionCode 从 902 升到 903，minSdk 28、targetSdk 34。证书指纹及离线操作见 RELEASE.md。交付的签名工具拒绝错误密钥与错误输入，均未生成输出。另用仅供测试的副本绑定测试证书，完成签名和 v3 验签，未用旧私钥测试。
+- 原版 8 项发行文件均通过 distribution/0.9.2.sha256 复核，未更新远端发行版。独立源码包包含构建输入和测试代码，不包含用户工程、签名私钥、SDK 缓存或交付安装包。

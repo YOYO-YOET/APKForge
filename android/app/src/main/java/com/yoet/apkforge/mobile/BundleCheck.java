@@ -30,12 +30,16 @@ final class BundleCheck {
           certs.add(Fileset.hex(MessageDigest.getInstance("SHA-256").digest(e.getCertificates()[0].getEncoded())));
         }
       }
+      ElfPages elf=new ElfPages();
+      elf.apk(job,jar);
+      if(elf.count>0)job.outputAlignment=elf.summary();
       for(String n:new String[]{"BundleConfig.pb","base/manifest/AndroidManifest.xml"})
         Plan.require(jar.getEntry(n)!=null&&jar.getEntry(n).getSize()>0,"Invalid AAB: "+n);
     }
     Plan.require((signed&&!plain&&certs.size()==1)||(!signed&&!metadata),"AAB 签名缺失或不完整 / Invalid JAR signature");
     job.unsigned=!signed;
     job.summary=file.getName()+" · "+Fileset.mb(file.length())+"\n"+(signed?"JAR verified · "+certs:"UNSIGNED / 未签名")+"\nSHA-256 "+Fileset.hash(file);
+    if(!job.outputAlignment.isEmpty())job.summary+="\n"+job.outputAlignment;
     job.log(job.summary);
   }
 

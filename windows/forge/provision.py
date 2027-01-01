@@ -36,6 +36,33 @@ def metadata(url):
         return response.read(6 * MiB)
 
 
+def resolve_gradle(home, info, online):
+    """Use the producer's Gradle only when neither a wrapper nor a known floor is available."""
+    agp=info.get("agp","")
+    if info.get("gradle") or info.get("wrapper") or not re.fullmatch(r"\d+(?:\.\d+){1,2}",agp):
+        return
+    file=home/"tools"/"metadata"/("agp-"+agp+".txt")
+    if file.is_file() and file.stat().st_size<32:
+        version=file.read_text(encoding="ascii").strip()
+    elif online:
+        path=f"https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/{agp}/gradle-{agp}.module"
+        record=json.loads(metadata(path))
+        if record.get("component",{}).get("version")!=agp:
+            raise ValueError("AGP publisher metadata mismatch")
+        version=record["createdBy"]["gradle"]["version"]
+    else:
+        return
+    if not isinstance(version,str) or not re.fullmatch(r"\d+(?:\.\d+){1,2}",version):
+        raise ValueError("Invalid Gradle version in AGP metadata")
+    file.parent.mkdir(parents=True,exist_ok=True)
+    if not file.exists():
+        temp=file.with_suffix(".tmp")
+        temp.write_text(version,encoding="ascii")
+        temp.replace(file)
+    info.update(gradle=version,official=True,checksum="",distribution=f"gradle-{version}-bin.zip")
+    info.setdefault("warnings",[]).append("AGP 发布元数据 / Publisher Gradle "+version)
+
+
 def android_package(tree, part):
     host = {"win32": "windows", "darwin": "macosx", "linux": "linux"}[sys.platform]
     choices = []
@@ -75,6 +102,8 @@ def install(home, info, parts, check, log, progress):
         log("准备下载 " + part)
         if category == "gradle":
             name = info["distribution"]
+            if name not in (f"gradle-{v}-bin.zip", f"gradle-{v}-all.zip"):
+                raise ValueError("Gradle distribution mismatch")
             if not info["official"] or not re.fullmatch(
                 r"gradle-[\d.]+-(bin|all)\.zip", name
             ):
@@ -107,6 +136,8 @@ def install(home, info, parts, check, log, progress):
                 f"https://github.com/adoptium/temurin{v}-binaries/"
             ) or not url.endswith(".zip"):
                 raise ValueError("无法确认 Temurin 来源")
+            if not digest:
+                digest=metadata(url+".sha256.txt").decode("ascii").split()[0]
             target = tools / ("jdk-"+v)
         elif category in {"platforms", "build-tools", "cmake", "ndk"} and re.fullmatch(
             r"(android-)?[\d.]+", v

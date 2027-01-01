@@ -45,23 +45,25 @@ def build(job, root, info, env, modules, mode, offline, child):
             job.log("已从本次工作副本排除上次生成的产物目录")
     script = job.work / "resolve.gradle"
     init_script(script)
-    # Google Maven's library plugin marker points at AGP with this identical version.
+    # Route a missing plugin marker only to an already cached AGP of exactly the requested version.
     cache = Path(child["GRADLE_USER_HOME"]) / "caches/modules-2/files-2.1"
-    marker = cache / "com.android.library/com.android.library.gradle.plugin/8.5.2"
-    agp = cache / "com.android.tools.build/gradle/8.5.2"
-    if (offline and info.get("agp") == "8.5.2" and len(info["modules"]) > 1
-            and not any(marker.glob("*/*.pom")) and any(agp.glob("*/gradle-8.5.2.jar"))):
-        with script.open("a", encoding="utf8") as f:
-            f.write("""
-beforeSettings { s ->
-    s.pluginManagement.resolutionStrategy.eachPlugin {
-        if (requested.id.id == 'com.android.library' && requested.version == '8.5.2') {
-            useModule('com.android.tools.build:gradle:8.5.2')
-        }
-    }
-}
+    agp=info.get("agp","")
+    if offline and re.fullmatch(r"\d+(?:\.\d+){1,2}",agp) and any(
+            (cache / "com.android.tools.build/gradle" / agp).glob(f"*/gradle-{agp}.jar")):
+        for plugin in ("com.android.application","com.android.library"):
+            if any((cache / plugin / (plugin+".gradle.plugin") / agp).glob("*/*.pom")):
+                continue
+            with script.open("a",encoding="utf8") as f:
+                f.write(f"""
+beforeSettings {{ s ->
+    s.pluginManagement.resolutionStrategy.eachPlugin {{
+        if (requested.id.id == '{plugin}' && requested.version == '{agp}') {{
+            useModule('com.android.tools.build:gradle:{agp}')
+        }}
+    }}
+}}
 """)
-        job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2")
+            job.log(f"Offline: {plugin} {agp} → com.android.tools.build:gradle:{agp}")
     tasks = [m["module"].rstrip(":") + (":bundle" if bundle else ":assemble") + variant for m in modules]
     command = [
         Path(env["jdk"]) / "bin" / ("java" + EXE),
@@ -81,8 +83,12 @@ beforeSettings { s ->
     ]
     if num(env["gradle"]) >= (6, 6, 0):
         command.append("--no-configuration-cache")
+    if env.get("compiler"):
+        command.append("-Porg.gradle.java.installations.paths="+env["compiler"])
+    if workers==1:
+        command.append("-Pkotlin.compiler.execution.strategy=in-process")
     if offline:
-        command.append("--offline")
+        command.extend(["--offline","-Porg.gradle.java.installations.auto-download=false"])
     command.extend(tasks)
     job.stage("正在检查项目依赖")
     job.log(
@@ -101,7 +107,7 @@ beforeSettings { s ->
             job.stage("正在准备构建任务")
         if s.startswith("> Task "):
             name = s.split(" ")[2]
-            job.set(tasks=job.data["tasks"] + 1, current=name)
+            job.set(tasks=job.data["tasks"] + 1, current=name, cached=job.data.get("cached",0)+int("FROM-CACHE" in s or "UP-TO-DATE" in s))
             if re.search(r":package\w*(Debug|Release)$", name):
                 job.stage("正在生成 APK / AAB")
             elif job.data["stage"] != "正在生成 APK / AAB":

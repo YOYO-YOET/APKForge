@@ -17,8 +17,23 @@ final class Job implements Closeable {
   volatile String whyZh = "", whyEn = "", shareZh = "", shareEn = "";
   volatile long end;
   volatile File apk; boolean repairTests, unsigned;
+  volatile String unsignedDigest = "";
   String target="assembleDebug", flavor="";
   int workers=2, heap=1500;
+  long pageBytes, availableMiB;
+  boolean lowMemory;
+  String sourceAlignment="", outputAlignment="";
+  long cachedTasks;
+  void memory(long available,int cpus,long free,boolean low) {
+    availableMiB=available;
+    lowMemory=low || available<1800;
+    budget(available,cpus,free);
+    if(lowMemory) {
+      workers=1;
+      heap=Math.min(768,heap);
+      log("低内存配置 / Low memory · "+heap+" MiB · 1 worker");
+    }
+  }
   void budget(long available,int cpus,long free){
     heap=(int)Math.min(2560,Math.max(512,available*40/100));
     workers=Math.max(1,Math.min(Math.min(4,Math.max(1,cpus/2)),heap/700));
@@ -44,13 +59,16 @@ final class Job implements Closeable {
     out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(transcript), UTF_8), true);
   }
 
+  private static final Pattern CLI_SECRET = Pattern.compile(
+      "(?i)((?:--?(?:storepass|keypass|ks-pass|key-pass|password|token)|Bearer)\\s+)[^\\r\\n]+");
   static String clean(String line) {
-    String safe = AUTH.matcher(line).replaceAll("$1***@");
+    String safe = AUTH.matcher(CLI_SECRET.matcher(line).replaceAll("$1***")).replaceAll("$1***@");
     safe = QUERY.matcher(safe).replaceAll("$1?***");
     return SECRET.matcher(safe).replaceAll("$1***");
   }
 
   synchronized void log(String msg) {
+    if (msg.length()>32768) msg=msg.substring(0,32768)+" … [truncated]";
     String line = clean(msg);
     out.println(line);
     tail.append(line).append('\n');

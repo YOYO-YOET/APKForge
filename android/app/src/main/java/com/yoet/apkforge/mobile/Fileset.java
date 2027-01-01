@@ -47,7 +47,11 @@ final class Fileset {
   }
 
   static String hash(File f) throws Exception {
-    MessageDigest md = MessageDigest.getInstance("SHA-256");
+    return hash(f,"SHA-256");
+  }
+
+  static String hash(File f,String algorithm) throws Exception {
+    MessageDigest md = MessageDigest.getInstance(algorithm);
     try (InputStream in = new FileInputStream(f)) {
       byte[] b = new byte[65536];
       for (int n; (n = in.read(b)) != -1; ) md.update(b, 0, n);

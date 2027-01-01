@@ -31,6 +31,15 @@ public final class DisplayTest {
     check(!DisplayPolicy.commit(.23f,1080,3,600));
     check(DisplayPolicy.commit(.15f,1080,3,70));
     check(!DisplayPolicy.commit(.03f,1080,3,10));
+    check(DisplayPolicy.destination(0,.46f,5100,162,4)==3);
+    check(DisplayPolicy.destination(3,2.8f,-2600,-94,4)==1);
+    check(DisplayPolicy.destination(2,2.25f,640,73,4)==3);
+    check(DisplayPolicy.destination(1,1.29f,0,97,4)==2);
+    check(DisplayPolicy.destination(1,1.07f,4900,24,4)==1);
+    check(DisplayPolicy.destination(2.76f,2.2f,0,-190,4)==2);
+    check(DisplayPolicy.destination(0,0,-5000,-207,4)==0);
+    check(DisplayPolicy.destination(3,3,4500,167,4)==3);
+    System.out.println("PASS: one, two and three page flings, partial restart and edge clamping");
     System.out.println("PASS: horizontal gestures, vertical rejection, first/last page, threshold and flick");
     System.out.println("PASS: light/dark system and overrides, locale zh/en/ja/fr and overrides, 3/4 item slide bounds. JVM policy tests only.");
   }

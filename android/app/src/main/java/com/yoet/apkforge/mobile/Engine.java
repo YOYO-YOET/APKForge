@@ -104,9 +104,9 @@ final class Engine {
                 java.getPath(),
                 "-XX:TieredStopAtLevel=1",
                 "-XX:+UseSerialGC",
-                "-XX:ActiveProcessorCount=3",
+                "-XX:ActiveProcessorCount="+(job.workers+1),
                 "-XX:-UsePerfData",
-                phone ? "-Xmx384m" : "-Xmx1500m",
+                phone ? (job.lowMemory?"-Xmx192m":"-Xmx320m") : "-Xmx1500m",
                 "-Djava.io.tmpdir=" + tmp,
                 "-Duser.home=" + home,
                 "-Dfile.encoding=UTF-8",
@@ -143,9 +143,13 @@ final class Engine {
     job.check();
     job.phase("准备 Gradle 工作副本");
     distribution=plan.gradle;
-    Plan.require(Setup.supported(distribution),"Gradle "+distribution+" · 未收录，请使用受支持的版本");
+    Plan.require(Setup.supported(distribution),"Invalid Gradle version · "+distribution);
+    if (phone) Plan.require(plan.blockers.isEmpty(),String.join("\n",plan.blockers));
+    Plan.require(new File(base,"gradle-"+distribution+"/lib/gradle-launcher-"+distribution+".jar").isFile(),
+        "Gradle missing / 缺少 Gradle "+distribution);
     Plan.require(job.target.matches("(assemble|bundle)(Debug|Release)"),"Invalid build task");
     job.unsigned=false;
+    job.unsignedDigest="";
     String properties =
         plan.extra
             + "org.gradle.jvmargs="
@@ -156,7 +160,11 @@ final class Engine {
             + "org.gradle.java.installations.auto-detect=false\n"
             + "org.gradle.java.installations.auto-download=false\n"
             + "android.builder.sdkDownload=false\n"
-            + "kotlin.compiler.execution.strategy=in-process\n";
+            + "org.gradle.caching=true\n"
+            + "org.gradle.parallel=false\n"
+            + "kotlin.incremental=true\n"
+            + "kotlin.compiler.execution.strategy=in-process\n"
+            + (job.lowMemory ? "org.gradle.workers.max=1\norg.gradle.vfs.watch=false\n" : "");
     Fileset.write(new File(plan.work, "gradle.properties"), properties);
     job.log("运行参数 · 独立 Gradle 缓存、"+job.workers+" workers、Kotlin 进程内编译，SDK 自动下载关闭");
     job.log("AAPT2 · " + aapt);
@@ -169,26 +177,26 @@ final class Engine {
         "--max-workers="+job.workers,
         "--build-cache",
         "--console=plain",
-        "--stacktrace",
-        "--info");
+        "--stacktrace");
+    if (!job.lowMemory) args.add("--info");
     if (offline) args.add("--offline");
     else {
       File transfers = new File(base, "transfers.gradle");
       if (distribution.equals("8.7") && transfers.isFile()) Collections.addAll(args, "--init-script", transfers.getPath());
     }
-    // The official 8.5.2 marker delegates to this same AGP artifact.
-    if (offline && plan.versions.contains(Plan.LIB)) {
-      File mapping = new File(plan.work, "forge-library.init.gradle");
-      Fileset.write(mapping, "beforeSettings { s -> s.pluginManagement.resolutionStrategy.eachPlugin { "
-          + "if (requested.id.id == 'com.android.library' && requested.version == '8.5.2') "
-          + "useModule('com.android.tools.build:gradle:8.5.2') } }");
-      Collections.addAll(args, "--init-script", mapping.getPath());
-      job.log("Offline: com.android.library 8.5.2 → com.android.tools.build:gradle:8.5.2");
+    // Map only the reviewed Android plugin IDs to the exact artifact already in the cache.
+    if (offline && !plan.original && Toolchain.stable(plan.agp)) {
+      File mapping = new File(plan.work,"forge-android.init.gradle");
+      Fileset.write(mapping,"beforeSettings { s -> s.pluginManagement.resolutionStrategy.eachPlugin { "
+          + "if (requested.id.id in ['com.android.application','com.android.library'] && "
+          + "requested.version == '"+plan.agp+"') useModule('com.android.tools.build:gradle:"+plan.agp+"') } }");
+      Collections.addAll(args,"--init-script",mapping.getPath());
+      job.log("Offline · Android plugins → com.android.tools.build:gradle:"+plan.agp);
     }
     args.add(plan.task());
     if(job.repairTests&&!job.release()){
       for(String mod:plan.modules){
-        File tests=new File(plan.work,mod.substring(1)+"/src/test");
+        File tests=new File(plan.work,mod.substring(1).replace(':','/')+"/src/test");
         if(Layouts.has(tests,".java")||Layouts.has(tests,".kt")){
           args.add(mod+(plan.local.generated.contains(mod)?":test":":testDebugUnitTest"));
         }
@@ -201,10 +209,15 @@ final class Engine {
             + String.join(
                 " ",
                 args.subList(args.indexOf("org.gradle.launcher.GradleMain") + 1, args.size())));
+    File prior = new File(plan.work,plan.appDir()+"build/outputs/"+(job.bundle()?"bundle":"apk"));
+    if (prior.exists()) {
+      Plan.require(prior.getCanonicalFile().equals(prior.getAbsoluteFile()),"Invalid output path");
+      Fileset.erase(prior);
+    }
     run(plan.work, args, 3000);
     job.check();
     job.phase("验证产物 / Verify output");
-    File folder=new File(plan.work,plan.appDir()+"build/outputs/"+(job.bundle()?"bundle":"apk"));
+    File folder=prior;
     String suffix=job.bundle()?".aab":".apk";
     List<File> outputs=new ArrayList<>();
     if(folder.isDirectory())try(java.util.stream.Stream<Path> stream=Files.walk(folder.toPath(),6)){
@@ -246,6 +259,12 @@ final class Engine {
 
   void verify(File apk) throws Exception {
     try (ZipFile z = new ZipFile(apk)) {
+      ElfPages elf=new ElfPages();
+      elf.apk(job,z);
+      if(elf.count>0) {
+        job.outputAlignment=elf.summary();
+        job.log(job.outputAlignment);
+      }
       for (String entry : new String[] {"AndroidManifest.xml", "classes.dex"})
         if (z.getEntry(entry) == null || z.getEntry(entry).getSize() <= 0)
           throw new IOException("无效 APK · 缺少 " + entry);
@@ -253,7 +272,8 @@ final class Engine {
     ApkVerifier.Result r = new ApkVerifier.Builder(apk).build().verify();
     if(!r.isVerified()&&job.release()&&noSigningData(apk)&&apk.getName().endsWith("-unsigned.apk")&&r.getSignerCertificates().isEmpty()){
       job.unsigned=true;
-      job.summary=apk.getName()+" · UNSIGNED / 未签名，不能安装 · SHA-256 "+Fileset.hash(apk);
+      job.unsignedDigest=Fileset.hash(apk);
+      job.summary=apk.getName()+" · UNSIGNED / 未签名，不能安装 · SHA-256 "+job.unsignedDigest;
       job.log(job.summary);
       return;
     }
@@ -275,6 +295,8 @@ final class Engine {
             + r.isVerifiedUsingV3Scheme()
             + "\nSHA-256  "
             + Fileset.hash(apk);
+    if (!job.outputAlignment.isEmpty()) job.summary+="\n"+job.outputAlignment;
+    job.summary+="\nFROM-CACHE · "+job.cachedTasks;
     job.log(job.summary + "\n签名证书 SHA-256 " + cert);
   }
 
@@ -298,6 +320,7 @@ final class Engine {
     }
     if (s.startsWith("> Task ")) {
       tasks++;
+      if(s.endsWith(" FROM-CACHE")) job.cachedTasks++;
       job.stage = s.substring(7, Math.min(s.length(), 115));
       job.progress = "收到 " + tasks + " 条任务状态 · 仓库读取 " + Fileset.mb(downloaded);
     } else if (s.startsWith("Downloading ")) {
@@ -376,8 +399,17 @@ final class Engine {
             () -> {
               try (BufferedReader reader =
                   new BufferedReader(new InputStreamReader(p.getInputStream(), UTF_8), 32768)) {
-                String line;
-                while ((line = reader.readLine()) != null) onLine(line);
+                char[] buf=new char[8192];
+                StringBuilder line=new StringBuilder();
+                for (int n;(n=reader.read(buf))!=-1;) {
+                  for(int i=0;i<n;i++) {
+                    if(buf[i]=='\n') {
+                      onLine(line.toString());
+                      line.setLength(0);
+                    } else if (buf[i]!='\r' && line.length()<32768) line.append(buf[i]);
+                  }
+                }
+                if(line.length()>0) onLine(line.toString());
               } catch (Throwable e) {
                 readError.set(e);
                 try {

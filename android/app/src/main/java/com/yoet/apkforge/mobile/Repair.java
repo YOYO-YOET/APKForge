@@ -101,6 +101,8 @@ final class Repair {
   }
 
   static String value(String type, String s) {
+    if (type.equals("bool")) return s.matches("true|false") ? s : "";
+    if (type.equals("integer")) return s.matches("-?[0-9]{1,9}") ? s : "";
     if (type.equals("color")) return s.matches("#(?:[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})") ? s : "";
     if (type.equals("dimen")) return s.matches("[0-9]{1,3}(?:dp|sp)") ? s : "";
     return s.matches("[\\p{L}\\p{N} ,.!?，。！？：:_-]{1,100}")
@@ -151,6 +153,32 @@ final class Repair {
   }
 
   static final String PKG = "[a-zA-Z][a-zA-Z0-9_]*(?:\\.[a-zA-Z][a-zA-Z0-9_]*)+";
+
+  // Restore files only from a unique same-module backup. Never draw a substitute asset.
+  boolean restoreResource(File root, File module, File main, String type, String name) throws Exception {
+    if (!type.matches("drawable|mipmap|layout|menu|xml|raw|anim|animator|font")
+        || !name.matches("[a-z][a-z0-9_]{0,70}") || binaries.size()>=32) return false;
+    List<File> candidates = new ArrayList<>();
+    for (String folder : new String[]{"backup","original"}) {
+      File dir=new File(module,folder+"/res/"+type);
+      for (String ext : new String[]{".xml",".png",".9.png",".webp",".jpg",".jpeg",".ttf",".otf",".json",".txt"}) {
+        if (type.matches("layout|menu|xml|anim|animator") && !ext.equals(".xml")) continue;
+        if (type.matches("drawable|mipmap") && !ext.matches("[.](xml|(?:9[.])?png|webp|jpe?g)")) continue;
+        if (type.equals("font") && !ext.matches("[.](ttf|otf|xml)")) continue;
+        File file=new File(dir,name+ext);
+        if(file.isFile() && file.length()>0 && file.length()<=8*Fileset.M) candidates.add(file);
+      }
+    }
+    if (candidates.size()!=1) return false;
+    File from=candidates.get(0);
+    String path=rel(root,new File(main,"res/"+type+"/"+from.getName()));
+    if (safe(root,path).exists()) return false;
+    String origin=rel(root,from);
+    safe(root,origin);
+    binaries.put(path,origin);
+    notes.add("归档恢复 / Restore: "+origin+" → "+path+" · SHA-256 "+Fileset.hash(from));
+    return true;
+  }
 
   void scan(Job j, File root, Predictor predictor, String errors) throws Exception {
     List<File> files = new ArrayList<>();
@@ -210,10 +238,26 @@ final class Repair {
       if (!script.exists() && new File(module, "build.gradle.kts").exists())
         script = new File(module, "build.gradle.kts");
       String build = script.exists() ? Fileset.read(script) : "";
-      boolean app =
-          build.contains(Plan.APP)
-              || (!script.exists() && (module.getName().equals("app") || mains.size() == 1));
-      if (!app) continue;
+      boolean app = build.contains(Plan.APP)
+          || (!script.exists() && (module.getName().equals("app") || mains.size()==1));
+      boolean library = build.contains(Plan.LIB);
+      if (!app && !library && build.contains("libs.plugins.")) {
+        File parent=module;
+        while (parent!=null && parent.toPath().startsWith(root.toPath())) {
+          if (new File(parent,"gradle/libs.versions.toml").isFile()) {
+            VersionCatalog aliases=VersionCatalog.read(parent);
+            Matcher alias=Plan.match("alias\\s*\\(\\s*libs\\.plugins\\.([\\w.]+)\\s*\\)",build);
+            while(alias.find()) {
+              String plugin=aliases.plugins.getOrDefault(alias.group(1),"");
+              app |= plugin.startsWith(Plan.APP+":");
+              library |= plugin.startsWith(Plan.LIB+":");
+            }
+            break;
+          }
+          parent=parent.getParentFile();
+        }
+      }
+      if (!app && !library) continue;
       File manifest = new File(main, "AndroidManifest.xml");
       String xml = manifest.exists() ? Fileset.read(manifest) : "";
       Set<String> refs = new LinkedHashSet<>(),
@@ -226,9 +270,9 @@ final class Repair {
       long read = 0;
       Pattern ref =
           Pattern.compile(
-              "(?:(?<!\\bandroid\\.)\\bR\\.|@)(string|color|dimen|layout|drawable|mipmap|style|id)[./]([a-zA-Z_][\\w]{0,70})");
+              "(?:(?<!\\bandroid\\.)\\bR\\.|@)(string|color|dimen|layout|drawable|mipmap|style|id|menu|xml|raw|anim|animator|font|bool|integer)[./]([a-zA-Z_][\\w]{0,70})");
       Pattern def =
-          Pattern.compile("<(string|color|dimen|style)\\b[^>]*?\\bname\\s*=\\s*[\"']([\\w.]+)");
+          Pattern.compile("<(string|color|dimen|style|bool|integer)\\b[^>]*?\\bname\\s*=\\s*[\"']([\\w.]+)");
       for (File f : files) {
         if (!f.toPath().startsWith(main.toPath())) continue;
         j.check();
@@ -266,6 +310,8 @@ final class Repair {
         }
         m = def.matcher(s);
         while (m.find()) defined.add(m.group(1) + "/" + m.group(2).replace('.', '_'));
+        m = Pattern.compile("<item\\s+[^>]{0,300}?type=[\"']([a-z]+)[\"'][^>]{0,300}?name=[\"']([\\w.]+)").matcher(s);
+        while(m.find()) defined.add(m.group(1)+"/"+m.group(2).replace('.','_'));
         m = Pattern.compile("@\\+id/(\\w+)").matcher(s);
         while (m.find()) defined.add("id/" + m.group(1));
         if (refs.size() > 4096 || imports.size() > 2048)
@@ -274,7 +320,7 @@ final class Repair {
       String ns = find("\\bnamespace\\s*=?\\s*[\"'](" + PKG + ")[\"']", build);
       if (ns.isEmpty()) ns = find("\\bpackage\\s*=\\s*[\"'](" + PKG + ")[\"']", xml);
       if (ns.isEmpty() && activities == 1) ns = pkg;
-      if (!manifest.exists() && activities == 1) {
+      if (app && !manifest.exists() && activities == 1) {
         put(
             root,
             manifest,
@@ -293,19 +339,24 @@ final class Repair {
         if (min.isEmpty()) min = "23";
         if (target.isEmpty()) target = "34";
         String ver = " version '8.5.2'";
+        String kotlinVersion = " version '1.9.24'";
         File parent = module.getParentFile();
         for (String fn : new String[] {"build.gradle", "build.gradle.kts"}) {
           File r = new File(parent, fn);
-          if (!module.equals(root) && r.isFile() && Fileset.read(r).contains(Plan.APP)) ver = "";
+          if (!module.equals(root) && r.isFile()) {
+            String parentScript=Fileset.read(r);
+            if (parentScript.contains(Plan.APP)) ver="";
+            if (parentScript.contains(Plan.KT)) kotlinVersion="";
+          }
         }
         build =
             "plugins {\nid 'com.android.application'"
                 + ver
                 + "\n"
-                + (kt ? "id 'org.jetbrains.kotlin.android' version '1.9.24'\n" : "")
+                + (kt ? "id 'org.jetbrains.kotlin.android'"+kotlinVersion+"\n" : "")
                 + "}\nandroid {\nnamespace '"
                 + ns
-                + "'\ncompileSdk 34\ndefaultConfig {\napplicationId '"
+                + "'\ncompileSdk "+Math.max(34,Integer.parseInt(target))+"\ndefaultConfig {\napplicationId '"
                 + ns
                 + "'\nminSdk "
                 + min
@@ -368,8 +419,8 @@ final class Repair {
         j.check();
         String[] pair = item.split("/");
         String type = pair[0], name = pair[1];
-        boolean fixed = false;
-        if(!backups.isEmpty() && additions.size()<30 && type.matches("string|color|dimen")&&name.matches("[a-zA-Z_][a-zA-Z0-9_]*")){
+        boolean fixed = restoreResource(root,module,main,type,name);
+        if(!backups.isEmpty() && additions.size()<30 && type.matches("string|color|dimen|bool|integer")&&name.matches("[a-zA-Z_][a-zA-Z0-9_]*")){
           // Only restore one exact, simple, unqualified archived value within the same module.
           Set<String> candidates=new LinkedHashSet<>();
           Pattern old=Pattern.compile("<"+type+"\\s+name=[\"']"+Pattern.quote(name)+"[\"']\\s*>([^<>]{1,100})</"+type+">");

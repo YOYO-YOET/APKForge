@@ -29,6 +29,8 @@ MIN_GRADLE = {
     "8.12": "8.13",
     "8.13": "8.13",
     "9.0": "9.1.0",
+    "9.1": "9.3.1",
+    "9.2": "9.4.1",
 }
 MIN_AGP = {
     "1.7": "7.2",
@@ -38,6 +40,7 @@ MIN_AGP = {
     "2.1": "8.6",
     "2.2": "8.10",
     "2.3": "8.13.2",
+    "2.4": "9.1.0",
 }
 JVM = {
     17: "7.3",
@@ -193,7 +196,9 @@ def inspect(info=None, home=None):
     def compatible(v):
         return v >= jmin and (not gv or v not in JVM or num(gv) >= num(JVM[v]))
 
-    preferred=int(info.get("javaTarget") or (11 if jmin==11 else 17))
+    level=int(info.get("javaLevel") or 0)
+    preferred=int(info.get("javaTarget") or (21 if level>17 else 11 if jmin==11 else 17))
+    jmin=max(jmin,level)
     candidates=sorted(scan_jdk(private),key=lambda item:item[1]!=preferred)
     path, version = next(((p, v) for p, v in candidates if compatible(v)), (None, None))
     if not path:
@@ -209,8 +214,13 @@ def inspect(info=None, home=None):
             choice=next((v for v in (preferred,17,11,21) if v in (11,17,21) and compatible(v)),None)
             if choice:
                 install.append("jdk;"+str(choice))
-    elif info.get("javaTarget") and preferred!=version:
-        warnings.append(f"Java toolchain {preferred} · Gradle JVM {version}，请核对编译工具链")
+    compiler=next((p for p,v in candidates if v==preferred),None)
+    if info.get("javaTarget") and not compiler:
+        errors.append(f"Java toolchain {preferred} · 缺少指定 JDK")
+        if WIN64 and preferred in (11,17,21) and f"jdk;{preferred}" not in install:
+            install.append(f"jdk;{preferred}")
+    elif compiler and preferred!=version:
+        warnings.append(f"Java toolchain {preferred} · Gradle JVM {version}")
     if not launcher:
         if gradle and info.get("official"):
             install.append("gradle;" + gradle)
@@ -224,7 +234,7 @@ def inspect(info=None, home=None):
         errors.append(f"Kotlin {kotlin} 的 Android 工具链至少需要 AGP {kmin}")
     levels = {m["compile"] for m in info.get("modules", []) if m["compile"]}
     builds = {m["buildTools"] for m in info.get("modules", []) if m["buildTools"]}
-    if not builds and av in MIN_GRADLE:
+    if agp and num(agp)>=(7,0,0):
         baseline = (
             "36.0.0"
             if num(agp) >= (9, 0, 0)
@@ -238,16 +248,29 @@ def inspect(info=None, home=None):
                 else "30.0.3"
             )
         )
-        builds.add(baseline)
+        if not builds or any(num(b)<num(baseline) for b in builds):
+            builds.add(baseline)
     if info and not levels:
         warnings.append("compileSdk 使用动态值或缺失，需由 Gradle 确认。")
+    native_defaults={}
+    if info.get("nativeBuild"):
+        if "CMake" in info.get("native",[]): native_defaults["cmake"]="3.22.1"
+        # Defaults from the Android Gradle Plugin release notes. Explicit module versions win.
+        for floor, default_ndk in (("9.0","28.2.13676358"),("8.7","27.0.12077973"),
+                                  ("8.4","26.1.10909125"),("8.0","25.1.8937393")):
+            if num(agp)>=num(floor):
+                native_defaults["ndk"]=default_ndk
+                break
     def sdk_info(folder):
         result=check_sdk(folder,levels,builds)
         for tool in ("ndk","cmake"):
-            v=info.get(tool+"Version")
+            v=info.get(tool+"Version") or native_defaults.get(tool)
             if v and re.fullmatch(r"\d+(?:\.\d+){1,3}",v):
-                exe="ndk-build.cmd" if os.name=="nt" else "ndk-build"
-                if not (Path(folder)/tool/v/(exe if tool=="ndk" else "bin/cmake"+EXE)).is_file():
+                folder_path=Path(folder)/tool/v
+                required=(["source.properties","build/cmake/android.toolchain.cmake"] if tool=="ndk" else ["bin/cmake"+EXE, "bin/ninja"+EXE])
+                if tool=="ndk" and os.name=="nt":
+                    required.append("toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe")
+                if not all((folder_path/name).is_file() for name in required):
                     result["missing"].append(tool+";"+v)
         return result
     candidates=[sdk_info(s) for s in sdk_locations(private)]
@@ -280,6 +303,7 @@ def inspect(info=None, home=None):
     return dict(
         **sdk,
         jdk=str(path or ""),
+        compiler=str(compiler or "") if info.get("javaTarget") else "",
         java=version,
         required=jmin,
         launcher=launcher,

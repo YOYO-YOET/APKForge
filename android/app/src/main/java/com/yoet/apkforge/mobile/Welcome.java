@@ -37,7 +37,7 @@ final class Welcome {
     TextView title=a.label(risk?"APK Forge":tr("更新公告","What's new"),24,Color.WHITE);
     title.setTypeface(null,Typeface.BOLD);
     copy.addView(title);
-    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.2","Release 0.9.2"),12,0xffd1d1d6));
+    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.3","Release 0.9.3"),12,0xffd1d1d6));
     FrameLayout illustration=new FrameLayout(a);
     illustration.setBackgroundResource(R.drawable.parcel_scene);
     int size=dp(a.getResources().getConfiguration().screenWidthDp<360?104:132);
@@ -108,20 +108,14 @@ final class Welcome {
       quit.setCompoundDrawables(null,null,null,null);quit.setGravity(Gravity.CENTER);
       body.addView(quit);
     }else{
-      feature(panel,R.drawable.ic_file,tr("看懂构建错误","Understand build errors"),
-        tr("新增脚本、版本目录和测试失败等诊断。已修正部分警告误判。可复制脱敏摘要。","New checks for scripts, version catalogs and tests. Fewer false alarms from warnings."));
-      feature(panel,R.drawable.ic_file,tr("三种模式与渠道选择","Build modes and flavors"),
-        tr("智能、快速、完整模式。可指定渠道，在环境管理中心单独下载 Gradle、SDK。","Smart, Quick or Full. Select a flavor and install Gradle or SDK packages individually."));
-      feature(panel,R.drawable.ic_file,tr("支持预编译原生库","Prebuilt native libraries"),
-        tr("可识别 ABI、打包和压缩设置。复杂工程可手动启用原始脚本。","ABI filters, packaging and compression settings are supported. Trusted projects can opt into original scripts."));
-      feature(panel,R.drawable.ic_file,tr("AI 补齐资源文件","AI resource repair"),
-        tr("默认关闭。先扫描，再选择本地模型。构建前请核对新增文件。","Off by default. Scan first, then review additions before building."));
-      feature(panel,R.drawable.ic_slide,tr("左右翻页","Swipe between pages"),
-        tr("左右滑动，或轻点底部胶囊。切换页面时构建仍会继续。","Swipe or use the bottom bar. Builds continue across pages."));
-      feature(panel,R.drawable.ic_history,tr("按需管理历史","Manage local history"),
-        tr("点右上角的历史图标，导出或删除 APK、构建日志和报告。","Open History at the top right to export or delete APKs, build logs and reports."));
-      feature(panel,R.drawable.ic_release,tr("随时查看公告","Revisit this notice"),
-        tr("轻点首页铃铛可再次查看。公告随安装包提供，无需联网。","Tap the bell to read this again. Announcements are bundled for offline use."));
+      feature(panel,R.drawable.ic_release,tr("跟随工程选择工具","Project-aware tools"),
+        tr("支持 AGP 8.7.3、版本目录和嵌套模块。缺少的 Gradle 与 SDK 可按需获取。","AGP 8.7.3, version catalogs and nested modules. Fetch missing Gradle and SDK packages on demand."));
+      feature(panel,R.drawable.ic_shield,tr("先预览，再修复","Review before repairing"),
+        tr("在副本里补齐资源，可随时回滚。本地 AI 默认关闭。","Preview additions in a copy or discard them. Local AI starts off."));
+      feature(panel,R.drawable.ic_tools,tr("适配不同手机","Device-aware builds"),
+        tr("检查内存、4 KB 或 16 KB 内存页和原生库对齐。构建失败可复制诊断并重试。","Check memory, 4 KB or 16 KB pages and native alignment. Copy diagnostics and retry failed builds."));
+      feature(panel,R.drawable.ic_slide,tr("快速滑动跨页","Flick across pages"),
+        tr("轻划切换一页，快速长划跨越多页，也可拖动底部导航。","Swipe for one page, flick to skip pages or slide along the dock."));
       a.addGap(body,4);
       body.addView(a.actionButton(reader==null?tr("进入工作台","Open workspace"):tr("关闭公告","Close"),true,()->{
         if(reader!=null){reader.dismiss();return;}

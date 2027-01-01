@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.."
 : "${OUT:?Set OUT to absolute scratch directory}" "${SDK_ZIPS:?Provide gradle.zip platform.zip build.zip directory}" "${CACHE:?Provide prefilled Gradle 8.7 cache path}"
 mkdir -p "$OUT"/{classes,gradle-cache/caches,inputs}
 P=app/src/main/java/com/yoet/apkforge/mobile
-JAR=app/libs/apksig-8.5.2.jar
+JAR='app/libs/*'
 gcc -O2 tools/native/watch.c -o "$OUT/watch"
-javac -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" "$P"/{BundleCheck,Engine,Setup,ModelStore,Job,Fileset,Plan,LocalLibraries,Layouts,DisplayPolicy,EntryPolicy,HistoryStore}.java tests/{HostAcceptance,AaptEntryTest,DisplayTest,EntryHistoryTest}.java
+javac -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" "$P"/{Words,ArmJdk,DistributionIndex,Toolchain,VersionCatalog,ElfPages,BundleCheck,Engine,Setup,ModelStore,Job,Fileset,Plan,LocalLibraries,Layouts,DisplayPolicy,EntryPolicy,HistoryStore}.java tests/{HostAcceptance,AaptEntryTest,DisplayTest,EntryHistoryTest}.java
 host_runner(){ java -cp "$OUT/classes:$JAR" com.yoet.apkforge.mobile.HostAcceptance "$OUT" "$@"; }
 if [ ! -d "$OUT/gradle-cache/caches/modules-2" ];then cp -r "$CACHE/caches/modules-2" "$OUT/gradle-cache/caches/"; fi
 python3 tests/samples.py "$OUT/inputs" .
