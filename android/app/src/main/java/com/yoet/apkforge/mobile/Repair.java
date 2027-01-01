@@ -36,13 +36,10 @@ final class Repair {
   }
 
   static File safe(File root, String path) throws IOException {
-    File f = new File(root, path);
-    if (path.contains("\\")
-        || path.matches("(?s).*\\p{Cntrl}.*")
-        || !f.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)
-        || !f.getAbsolutePath().equals(f.getCanonicalPath())
-        || path.length() > 400) throw new IOException("Unsafe path");
-    return f;
+    if (path.isEmpty() || path.startsWith("/") || path.contains("\\")
+        || path.matches("(?s).*\\p{Cntrl}.*") || path.length() > 400)
+      throw new IOException("Unsafe path");
+    return Fileset.checkedChild(root,new File(root,path),"Unsafe path");
   }
 
   static String rel(File root, File f) {

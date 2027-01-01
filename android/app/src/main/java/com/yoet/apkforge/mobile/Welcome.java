@@ -37,7 +37,7 @@ final class Welcome {
     TextView title=a.label(risk?"APK Forge":tr("更新公告","What's new"),24,Color.WHITE);
     title.setTypeface(null,Typeface.BOLD);
     copy.addView(title);
-    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.3","Release 0.9.3"),12,0xffd1d1d6));
+    copy.addView(a.label(risk?tr("在手机上构建 APK","Build APKs on your phone"):tr("本次更新 · 0.9.4","Release 0.9.4"),12,0xffd1d1d6));
     FrameLayout illustration=new FrameLayout(a);
     illustration.setBackgroundResource(R.drawable.parcel_scene);
     int size=dp(a.getResources().getConfiguration().screenWidthDp<360?104:132);
@@ -108,8 +108,8 @@ final class Welcome {
       quit.setCompoundDrawables(null,null,null,null);quit.setGravity(Gravity.CENTER);
       body.addView(quit);
     }else{
-      feature(panel,R.drawable.ic_release,tr("跟随工程选择工具","Project-aware tools"),
-        tr("支持 AGP 8.7.3、版本目录和嵌套模块。缺少的 Gradle 与 SDK 可按需获取。","AGP 8.7.3, version catalogs and nested modules. Fetch missing Gradle and SDK packages on demand."));
+      feature(panel,R.drawable.ic_release,tr("修复工具安装路径","Tool installation fix"),
+        tr("兼容 Android 系统目录别名，修复 Gradle 安装误报。安装失败时保留下载缓存，重试先校验。","Accept Android system directory aliases, fix false tool path errors, and retain verified downloads for retry."));
       feature(panel,R.drawable.ic_shield,tr("先预览，再修复","Review before repairing"),
         tr("在副本里补齐资源，可随时回滚。本地 AI 默认关闭。","Preview additions in a copy or discard them. Local AI starts off."));
       feature(panel,R.drawable.ic_tools,tr("适配不同手机","Device-aware builds"),

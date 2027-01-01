@@ -226,8 +226,7 @@ public final class ForgeService extends Service {
         j.summary=part.label+" · 已校验安装 / Verified and installed";
         return;
       }
-      File dir=new File(base,part.target);
-      Plan.require(dir.getCanonicalFile().equals(dir.getAbsoluteFile()),"Invalid path");
+      File dir=Fileset.checkedChild(base,new File(base,part.target),"Invalid tool path");
       Fileset.erase(dir);
       j.summary=part.label+" · 已删除 / Deleted";
       return;
@@ -256,7 +255,7 @@ public final class ForgeService extends Service {
     Setup setup = new Setup(base, j);
     j.pageBytes=Os.sysconf(OsConstants._SC_PAGESIZE);
     j.log(
-        "APK Forge 0.9.3 · Android API "
+        "APK Forge 0.9.4 · Android API "
             + Build.VERSION.SDK_INT
             + " · "
             + Arrays.toString(Build.SUPPORTED_ABIS)

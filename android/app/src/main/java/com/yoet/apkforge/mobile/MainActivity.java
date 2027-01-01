@@ -317,7 +317,7 @@ public class MainActivity extends Activity {
         label("APK Forge", getResources().getConfiguration().screenWidthDp < 360 ? 17 : 21, FG);
     brandName.setTypeface(null, Typeface.BOLD);
     brandCopy.addView(brandName);
-    brandCopy.addView(label("YOET   /   0.9.3", 11, MUTED));
+    brandCopy.addView(label("YOET   /   0.9.4", 11, MUTED));
     brand.addView(brandCopy, new LinearLayout.LayoutParams(0, -2, 1));
     brand.addView(iconButton(R.drawable.ic_bell, tr("查看公告", "Announcements"), this::news));
     ImageButton recent =

@@ -1,3 +1,7 @@
+> **0.9.4 Android 热修复（当前发行）**：见 [本次修复与发行报告](HOTFIX-0.9.4.md)。当前 APK 已按 0.9.3 新发行证书签名。以下 0.9.3、TEST、旧证书和桌面发行记录均为历史资料，不应当作为当前签名说明。
+
+当前 0.9.4 可使用下方构建流程生成未签名的 release APK；历史 OfflineSigner.jar 绑定旧版本和旧证书，不适用于本次签名。使用 Android SDK 的 apksigner 与当前私密归档中的发布 PKCS#12 密钥签名。签名后通过 apksigner verify --verbose --print-certs 确认报告中的证书指纹。
+
 # 0.9.3 构建与复验
 
 在源码根目录执行。示例使用 Bash、Python 3.11+、JDK 17。Android SDK 准备 platforms;android-35 与 build-tools;34.0.0，设置 ANDROID_HOME。Gradle Wrapper 为 8.9，AGP 为 8.7.3。首次联网下载依赖，后续可在缓存完整时追加 --offline。

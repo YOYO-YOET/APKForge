@@ -12,7 +12,7 @@ def main():
     parser.add_argument("output", type=Path)
     output = parser.parse_args().output
     names = {".gitignore", "README.md", "LICENSE", "BUILD.md", "RELEASE.md", "TEST-REPORT.md",
-             "CHANGELOG.md", "distribution/restore_inputs.py", "distribution/source093.py",
+             "CHANGELOG.md", "AUDIT.md", "HOTFIX-0.9.4.md", "distribution/restore_inputs.py", "distribution/source093.py",
              ".github/workflows/release.yml"}
     for key, (name, digest) in INPUTS.items():
         restore(key, name, digest)

@@ -52,7 +52,7 @@ final class Engine {
     File entry = new File(parent, "aapt2").getAbsoluteFile();
     Path link = entry.toPath();
     try {
-      if (Files.isSymbolicLink(parent.toPath())) throw new IOException("Unexpected symlink");
+      Fileset.checkedChild(base,parent,"Unexpected symlink");
       Fileset.mkdir(parent);
       // Android may move the install directory on every upgrade.
       if (Files.isSymbolicLink(link)) Files.delete(link);
@@ -210,12 +210,11 @@ final class Engine {
                 " ",
                 args.subList(args.indexOf("org.gradle.launcher.GradleMain") + 1, args.size())));
     File prior = new File(plan.work,plan.appDir()+"build/outputs/"+(job.bundle()?"bundle":"apk"));
-    if (prior.exists()) {
-      Plan.require(prior.getCanonicalFile().equals(prior.getAbsoluteFile()),"Invalid output path");
-      Fileset.erase(prior);
-    }
+    Fileset.checkedChild(plan.work,prior,"Invalid output path");
+    if (prior.exists()) Fileset.erase(prior);
     run(plan.work, args, 3000);
     job.check();
+    Fileset.checkedChild(plan.work,prior,"Invalid output path");
     job.phase("验证产物 / Verify output");
     File folder=prior;
     String suffix=job.bundle()?".aab":".apk";
@@ -230,7 +229,7 @@ final class Engine {
         boolean match=requested.isEmpty()?variant.endsWith(job.variant()):
             variant.equals(requested+job.variant()) || (variant.equals(job.variant()) &&
               p.getParent().getParent().getFileName().toString().equalsIgnoreCase(requested));
-        if(match && p.toFile().getCanonicalPath().startsWith(plan.work.getCanonicalPath()+File.separator))outputs.add(p.toFile());
+        if(match) outputs.add(Fileset.checkedChild(plan.work,p.toFile(),"Invalid output path"));
       }
     }
     Plan.require(outputs.size()==1,"请检查渠道名或 ABI 拆分 / Expected one output, check flavor and splits · "+job.target+" · "+outputs.size());

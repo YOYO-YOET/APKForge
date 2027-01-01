@@ -123,6 +123,7 @@ final class Setup {
   Setup(File base, Job job) throws IOException {
     this.base = base;
     this.job = job;
+    if (Files.isSymbolicLink(base.toPath())) throw new IOException("Invalid tool path");
     Fileset.mkdir(base);
     archive = new File(base, "pending.part");
     stage = new File(base, "staging");
@@ -135,16 +136,26 @@ final class Setup {
   }
 
   static boolean ready(File base, Part p) {
-    File dest = new File(base, p.target);
-    if (!new File(dest,p.probe).isFile() || Files.isSymbolicLink(dest.toPath())) return false;
-    if (!p.digest.isEmpty()) return new File(dest,".forge-"+p.digest).isFile();
-    return installedHash(dest).length()>0;
+    try {
+      File dest = Fileset.checkedChild(base, new File(base,p.target),"Invalid tool path");
+      if (!Fileset.checkedChild(dest,new File(dest,p.probe),"Invalid tool path").isFile()) return false;
+      if (!p.digest.isEmpty())
+        return Fileset.checkedChild(dest,new File(dest,".forge-"+p.digest),"Invalid tool path").isFile();
+      return installedHash(dest).length()>0;
+    } catch(IOException | SecurityException invalid) {
+      return false;
+    }
   }
 
   static String installedHash(File dest) {
     String[] markers=dest.list((dir,name)->name.matches("[.]forge-(?:[a-f0-9]{40}|[a-f0-9]{64})"));
-    if (markers==null || markers.length!=1 || !new File(dest,markers[0]).isFile()) return "";
-    return markers[0].substring(7);
+    if (markers==null || markers.length!=1) return "";
+    try {
+      if (!Fileset.checkedChild(dest,new File(dest,markers[0]),"Invalid tool path").isFile()) return "";
+      return markers[0].substring(7);
+    } catch(IOException | SecurityException invalid) {
+      return "";
+    }
   }
 
   static long missing(File base) {
@@ -170,7 +181,10 @@ final class Setup {
     if (!hash.equals(p.digest) || p.bytes>0 && archive.length()!=p.bytes)
       throw new IOException("工具包校验失败，已拒绝安装");
     job.phase("安装 " + p.label);
-    File src = new File(stage,p.folder), dest = new File(base,p.target);
+    File src = new File(stage,p.folder);
+    File dest = Fileset.checkedChild(base,new File(base,p.target),"Invalid tool path");
+    File previous = Fileset.checkedChild(base,new File(dest.getParentFile(),dest.getName()+".previous"),
+        "Invalid tool path");
     if (p==ArmJdk.JAVA21) ArmJdk.extract(job,archive,src);
     else Fileset.unpack(job,archive,stage,false);
     if (p.folder.isEmpty()) {
@@ -182,8 +196,8 @@ final class Setup {
     Fileset.write(new File(src, ".forge-" + p.digest), p.label);
     job.check();
     if (!ready(base, p)) {
-      Plan.require(dest.getCanonicalFile().equals(dest.getAbsoluteFile()),"Invalid tool path");
-      File previous=new File(dest.getParentFile(),dest.getName()+".previous");
+      Fileset.checkedChild(base,dest,"Invalid tool path");
+      Fileset.checkedChild(base,previous,"Invalid tool path");
       if (!dest.exists() && previous.isDirectory() && !Files.isSymbolicLink(previous.toPath()))
         Fileset.move(previous,dest);
       if (dest.exists()) {
@@ -248,10 +262,12 @@ final class Setup {
         job.log("已安装 " + p.label);
         continue;
       }
+      boolean downloaded = false;
       try {
         for (int i = 1; ; i++) {
           try {
             download(p);
+            downloaded = true;
             break;
           } catch (IOException e) {
             job.check();
@@ -262,30 +278,53 @@ final class Setup {
           }
         }
         install(p);
+      } catch (Exception failure) {
+        // A verified download that failed during installation is reusable.
+        // On retry ModelStore will check the exact size and digest again.
+        if (downloaded && archive.isFile()) {
+          try {
+            File partial = downloadFile(p);
+            if (!Files.exists(partial.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+              Fileset.move(archive,partial);
+              job.log("已保留下载缓存，下次重试重新校验 / Download cached for verified retry");
+            }
+          } catch (IOException cacheFailure) {
+            failure.addSuppressed(cacheFailure);
+          }
+        }
+        throw failure;
       } finally {
         clear();
       }
     }
   }
 
+  File downloadFile(Part p) throws IOException {
+    Plan.require(p.digest.matches("[a-f0-9]{40}|[a-f0-9]{64}"),"Invalid tool digest");
+    return Fileset.checkedChild(base,new File(base,"downloads/"+p.digest+".part"),"Invalid tool path");
+  }
+
   void download(Part p) throws Exception {
     job.phase("下载 " + p.label + (p.bytes>0?" · "+Fileset.mb(p.bytes):""));
-    File partial=new File(base,"downloads/"+p.digest+".part");
+    File partial=downloadFile(p);
     ModelStore.fetch(job,p.url,partial,p.bytes,p.digest);
     Fileset.move(partial,archive);
   }
 
   void runtime(InputStream asset, String sha) throws Exception {
     try (InputStream in = asset) {
-      File dest = new File(base, "arm");
-      if (new File(dest, ".forge-" + sha).exists() && new File(dest, "jdk/lib/modules").isFile())
+      File dest = Fileset.checkedChild(base,new File(base,"arm"),"Invalid tool path");
+      File old = Fileset.checkedChild(base,new File(base,"arm.previous"),"Invalid tool path");
+      if (Fileset.checkedChild(dest,new File(dest,".forge-"+sha),"Invalid tool path").isFile()
+          && Fileset.checkedChild(dest,new File(dest,"jdk/lib/modules"),"Invalid tool path").isFile())
         return;
       job.phase("准备内置 ARM64 OpenJDK 17");
       Fileset.receive(job, in, archive, 130 * Fileset.M, -1);
       if (!Fileset.hash(archive).equals(sha)) throw new IOException("内置运行时校验失败");
       Fileset.unpack(job, archive, stage, false);
       Fileset.write(new File(stage, ".forge-" + sha), "17");
-      File old = new File(base,"arm.previous");
+      Fileset.checkedChild(base,dest,"Invalid tool path");
+      Fileset.checkedChild(base,old,"Invalid tool path");
       if (!dest.exists() && old.isDirectory()) Fileset.move(old,dest);
       if (dest.exists()) {
         Fileset.erase(old);

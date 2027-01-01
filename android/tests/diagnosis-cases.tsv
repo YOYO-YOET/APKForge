@@ -37,3 +37,4 @@ sign	Failed to read key from keystore
 timeout	超过构建时间限制
 launch	系统没有解出可执行入口
 unknown	FAILURE: Build failed with an exception.
+toolpath	java.io.IOException: Invalid tool path

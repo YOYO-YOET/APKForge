@@ -15,6 +15,29 @@ final class Fileset {
     if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建目录或空间不足 · " + d.getName());
   }
 
+  /**
+   * Validate a strict descendant of a trusted app-owned root. Android may expose
+   * the same data directory through an OS alias in the root's ancestors
+   * (e.g. /data/user/0 and /data/data). Compare relative paths beneath the
+   * canonical root, not the global absolute and canonical path spellings.
+   * Still reject traversal and every symbolic link at or below the root,
+   * including dangling links and links that happen to stay inside the root.
+   */
+  static File checkedChild(File root, File child, String message) throws IOException {
+    Path base = root.getAbsoluteFile().toPath();
+    Path target = child.getAbsoluteFile().toPath();
+    if (!base.equals(base.normalize()) || !target.equals(target.normalize())
+        || !target.startsWith(base) || target.equals(base)
+        || Files.isSymbolicLink(base)) throw new IOException(message);
+    Path current = root.getCanonicalFile().toPath();
+    for (Path component : base.relativize(target)) {
+      current = current.resolve(component);
+      if (Files.isSymbolicLink(current)) throw new IOException(message);
+    }
+    if (!child.getCanonicalFile().toPath().equals(current)) throw new IOException(message);
+    return child;
+  }
+
   static void erase(File file) throws IOException {
     if (!Files.isSymbolicLink(file.toPath()) && file.isDirectory()) {
       File[] children = file.listFiles();
